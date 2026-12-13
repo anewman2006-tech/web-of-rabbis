@@ -1,0 +1,10 @@
+/d3.min.js
+  Cache-Control: public, max-age=31536000, immutable
+/data.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/notes.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/index.html
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400

@@ -72,21 +72,37 @@ def from_public_csv(csv_base):
 
 
 def build(tables, snapshot):
-    """Convert sheet rows to the site's runtime shape.
+    """Convert sheet rows to the site's slim runtime shape.
 
-    people: [id, hebrew, english, other names, born, died, places, notes, unsure, era]
-    books:  [id, hebrew title, english title, author id, year, notes]
-    links:  [from id, to id, type, main, note, unsure]
-    'unsure' is left blank: cell colours from the sheet are not exported.
+    data.json (initial payload, kept small):
+      people: [id, hebrew, english, other names, born, died, places, era]
+      books:  [id, hebrew title, english title, author id, year]
+      links:  [from index, to index, type index] into people+books ids / types
+      Link notes and the Main column are not displayed by the site, so they
+      are not shipped. Main=yes is still counted for validation.
+    notes.json (lazy-loaded after first paint):
+      {"p": {person id: notes}, "b": {book id: notes}}
     """
     people = [[cell(r, 0), cell(r, 1), cell(r, 2), cell(r, 3), cell(r, 4),
-               cell(r, 5), cell(r, 6), cell(r, 7), "", cell(r, 8)]
+               cell(r, 5), cell(r, 6), cell(r, 8)]
               for r in tables["people"] if cell(r, 0)]
-    books = [[cell(r, 0), cell(r, 1), cell(r, 2), cell(r, 3), cell(r, 4), cell(r, 5)]
+    books = [[cell(r, 0), cell(r, 1), cell(r, 2), cell(r, 3), cell(r, 4)]
              for r in tables["books"] if cell(r, 0)]
-    links = [[cell(r, 0), cell(r, 1), cell(r, 2), cell(r, 3), cell(r, 4), 0]
-             for r in tables["links"] if cell(r, 0) and cell(r, 1)]
-    return {"snapshot": snapshot, "people": people, "books": books, "links": links}
+    raw_links = [[cell(r, 0), cell(r, 1), cell(r, 2), cell(r, 3)]
+                 for r in tables["links"] if cell(r, 0) and cell(r, 1)]
+    types = sorted({l[2] for l in raw_links})
+    index = {row[0]: i for i, row in enumerate(people + books)}
+    links = [[index.get(l[0], -1), index.get(l[1], -1), types.index(l[2])]
+             for l in raw_links]
+    data = {"snapshot": snapshot, "types": types, "people": people,
+            "books": books, "links": links,
+            "_main_yes": sum(1 for l in raw_links if l[3] == "yes"),
+            "_raw_links": raw_links}
+    notes = {"p": {cell(r, 0): cell(r, 7) for r in tables["people"]
+                   if cell(r, 0) and cell(r, 7)},
+             "b": {cell(r, 0): cell(r, 5) for r in tables["books"]
+                   if cell(r, 0) and cell(r, 5)}}
+    return data, notes
 
 
 def validate(data):
@@ -98,23 +114,22 @@ def validate(data):
         if dup:
             errors.append(f"duplicate {name} IDs: {dup[:10]}")
     known = set(pids) | set(bids)
-    orphans = [(l[0], l[1], l[2]) for l in data["links"]
+    orphans = [(l[0], l[1], l[2]) for l in data["_raw_links"]
                if l[0] not in known or l[1] not in known]
     if orphans:
         errors.append(f"orphan link endpoints: {orphans[:10]}")
-    bad_types = Counter(l[2] for l in data["links"] if l[2] not in LINK_TYPES)
+    bad_types = Counter(l[2] for l in data["_raw_links"] if l[2] not in LINK_TYPES)
     if bad_types:
         errors.append(f"unknown link types: {dict(bad_types)}")
-    triples = Counter((l[0], l[1], l[2]) for l in data["links"])
+    triples = Counter((l[0], l[1], l[2]) for l in data["_raw_links"])
     dup_links = [t for t, n in triples.items() if n > 1]
     if dup_links:
         warnings.append(f"duplicate link triples: {dup_links[:10]}")
-    main_yes = sum(1 for l in data["links"] if l[3] == "yes")
     summary = {
         "people": len(pids), "books": len(bids), "links": len(data["links"]),
-        "link_types": dict(Counter(l[2] for l in data["links"])),
-        "eras": dict(Counter(p[9] or "(blank)" for p in data["people"])),
-        "main_yes": main_yes,
+        "link_types": dict(Counter(l[2] for l in data["_raw_links"])),
+        "eras": dict(Counter(p[7] or "(blank)" for p in data["people"])),
+        "main_yes": data["_main_yes"],
     }
     return summary, errors, warnings
 
@@ -143,7 +158,7 @@ def main():
                   '/export?format=csv&gid="', file=sys.stderr)
             return 1
 
-    data = build(tables, args.snapshot)
+    data, notes = build(tables, args.snapshot)
     summary, errors, warnings = validate(data)
     print(f"Source: {route}")
     print(f"Snapshot: {args.snapshot}")
@@ -158,8 +173,16 @@ def main():
             print(f"ERROR: {e}", file=sys.stderr)
         print("data.json NOT written.", file=sys.stderr)
         return 1
-    Path(args.out).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    print(f"Wrote {args.out}")
+    payload = {k: v for k, v in data.items() if not k.startswith("_")}
+    Path(args.out).write_text(
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8")
+    notes_path = Path(args.out).with_name("notes.json")
+    notes_path.write_text(
+        json.dumps(notes, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8")
+    print(f"Wrote {args.out} ({Path(args.out).stat().st_size} bytes)")
+    print(f"Wrote {notes_path} ({notes_path.stat().st_size} bytes, lazy-loaded)")
     return 0
 
 

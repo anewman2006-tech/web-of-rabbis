@@ -89,6 +89,41 @@ svg{width:100%;height:100%;display:block;touch-action:none}
 details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
 .empty{padding:30px;text-align:center;color:var(--muted)}
 .foot{margin-top:10px;font-size:12px;color:var(--muted)}
+.toolbtn{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.toolbtn:hover{border-color:var(--teach)}
+.toolbtn.primary{background:var(--teach);color:var(--bg);border-color:var(--teach);font-weight:600}
+.edge.pending{stroke:var(--sel);stroke-dasharray:3 5;stroke-width:2.6;opacity:1}
+.years{font-size:15px;color:var(--muted);font-weight:400;white-space:nowrap}
+.overlay{position:fixed;inset:0;background:rgba(20,14,6,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.modal{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;max-width:640px;width:100%;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.modal h2{margin:0 0 4px;font-size:20px}
+.modal .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.tabs{display:flex;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
+.tabs button{flex:1;background:var(--panel);border:0;padding:8px}
+.tabs button[aria-pressed="true"]{background:var(--teach);color:var(--bg)}
+.fld{margin:10px 0;position:relative}
+.fld label{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.fld input[type=text],.fld input[type=search],.fld select,.fld textarea{width:100%;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;font:inherit}
+.pickres{position:absolute;z-index:5;left:0;right:0;top:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px;max-height:40vh;overflow:auto}
+.pickres button{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-bottom:1px solid var(--line)}
+.pickres button:hover{background:var(--chip)}
+.pickres small{color:var(--muted)}
+.picked{display:inline-block;background:var(--chip);border:1px solid var(--teach);border-radius:14px;padding:3px 12px;margin-top:5px}
+.picked button{border:0;background:none;color:var(--muted);margin-left:6px}
+.sentence{background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;margin:12px 0}
+.warn{background:#f7e3c3;color:#5c3d00;border:1px solid #d9a441;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .warn{background:#3d2f14;color:#f2d492}}
+.err{background:#f6d5d3;color:#6e1712;border:1px solid #c0504a;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
+.guide{font-size:13px;color:var(--muted)}
+.rowbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.rowbtns .sp{flex:1}
+.pend{border-top:1px solid var(--line);margin-top:16px;padding-top:10px}
+.pend h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.penditem{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.penditem button{border:0;background:none;color:var(--missing)}
+.pathstep{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.pathstep .rel{color:var(--muted);font-style:italic;font-size:13px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:8px;z-index:60;font-size:14px}
 @media (max-width:820px){
   .main{grid-template-columns:minmax(0,1fr)}
   #stage{height:58vh;min-height:340px}
@@ -101,6 +136,10 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
   <h1>Web of Rabbis <small id="snap"></small></h1>
   <span class="counts" id="counts"></span>
   <div class="search"><input id="q" type="search" placeholder="Search a name, in English or Hebrew…" autocomplete="off"><div class="results" id="res" hidden></div></div>
+  <button id="addlink" class="toolbtn primary">＋ Add a link</button>
+  <button id="connect" class="toolbtn">How are they connected?</button>
+  <button id="random" class="toolbtn">Random rabbi</button>
+  <button id="share" class="toolbtn">Share</button>
   <button id="reset" class="resetbtn" hidden>⟲ Reset to big web</button>
   <div class="seg" id="mode"><button data-v="web" aria-pressed="true">Web</button><button data-v="tree" aria-pressed="false">Tree</button></div>
   <div class="seg" id="lang"><button data-v="en" aria-pressed="true">English</button><button data-v="he" aria-pressed="false">עברית</button></div>
@@ -111,11 +150,43 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
   <label><input type="checkbox" id="f-fam" checked><span class="sw" style="border-top-style:dashed;border-color:var(--fam)"></span>Family</label>
   <label><input type="checkbox" id="f-succ" checked><span class="sw" style="border-top-style:dotted;border-color:var(--succ)"></span>Succession in office</label>
   <span>Arrows point teacher → student, parent → child, predecessor → successor.</span>
+  <label>Era <select id="era"><option value="">All eras</option></select></label>
+  <span>Press <b>/</b> to search.</span>
 </div>
 <div class="main">
   <div id="stage"><svg id="svg"></svg><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
   <aside class="panel" id="panel"><div class="empty">Loading the web…</div></aside>
 </div>
+<div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="true">
+  <h2 id="mtitle">Add a link</h2>
+  <p class="sub">Suggested links go for review before entering the database, so nobody can vandalize it. Your suggestion shows here as a dashed gold preview until then.</p>
+  <div class="tabs"><button id="tab-add" aria-pressed="true">＋ Add a link</button><button id="tab-path" aria-pressed="false">How are they connected?</button></div>
+  <div id="pane-add">
+    <div class="fld"><label>Person A</label><input type="search" id="pick-a" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-a" hidden></div><span id="chosen-a"></span></div>
+    <div class="fld"><label>Relationship — A is the … of B</label>
+      <select id="reltype"><option value="teacher of">teacher of</option><option value="parent of">parent of</option><option value="sibling of">sibling of</option><option value="passed office to">predecessor in office to (passed office to)</option></select></div>
+    <div class="fld"><label>Person B</label><input type="search" id="pick-b" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-b" hidden></div><span id="chosen-b"></span></div>
+    <div class="rowbtns"><button class="toolbtn" id="swap">⇅ Swap A and B</button></div>
+    <div class="sentence" id="sentence">Pick two people to see the link.</div>
+    <p class="guide" id="guide">Only documented personal study counts as a teacher link — not correspondence, influence, or learning from books.</p>
+    <div id="formmsg"></div>
+    <div class="fld"><label>Note / source (how do you know?)</label><textarea id="linknote" rows="2" placeholder="e.g. Studied in his shiur at RIETS, per YU biography"></textarea></div>
+    <div class="fld"><label>Your name (optional)</label><input type="text" id="linkby" placeholder=""></div>
+    <div class="rowbtns">
+      <button class="toolbtn primary" id="suggest">Add suggestion</button>
+      <button class="toolbtn" id="sendgh">Send for review (GitHub)</button>
+      <button class="toolbtn" id="copysug">Copy suggestion</button>
+      <span class="sp"></span><button class="toolbtn" id="close1">Close</button>
+    </div>
+    <div class="pend" id="pendwrap"><h3>Pending suggestions (on this device)</h3><div id="pendlist"></div></div>
+  </div>
+  <div id="pane-path" hidden>
+    <div class="fld"><label>First person</label><input type="search" id="pick-c" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-c" hidden></div><span id="chosen-c"></span></div>
+    <div class="fld"><label>Second person</label><input type="search" id="pick-d" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-d" hidden></div><span id="chosen-d"></span></div>
+    <div class="rowbtns"><button class="toolbtn primary" id="findpath">Find connection</button><span class="sp"></span><button class="toolbtn" id="close2">Close</button></div>
+    <div id="pathout" style="margin-top:12px"></div>
+  </div>
+</div></div>
 <div class="foot">A snapshot of the “Web of Rabbis” database. Dates and relationships are sourced where possible; biblical-era dates follow traditional chronology and are labeled as such in the notes. <span class="tag m">red</span> means not yet filled in. Corrections and additions are welcome.</div>
 
 <script src="d3.min.js"></script>
@@ -133,7 +204,9 @@ const TONE_ORDER={teach:0,succ:1,fam:2,work:3};
 const sid=x=>x&&typeof x==='object'?x.id:x;
 const $=s=>document.querySelector(s);
 let P=new Map(),B=new Map(),L=[],ADJ=new Map(),PAR=new Map(),CHI=new Map(),SIB=new Map();
-let state={sel:null,reach:2,mode:'web',lang:'en',f:{teach:true,fam:true,succ:true,work:true}};
+let state={sel:null,reach:2,mode:'web',lang:'en',era:'',f:{teach:true,fam:true,succ:true,work:true}};
+let PENDING=[];try{PENDING=JSON.parse(localStorage.getItem('wor-pending')||'[]')}catch(e){PENDING=[]}
+const savePending=()=>{try{localStorage.setItem('wor-pending',JSON.stringify(PENDING))}catch(e){}};
 let sim=null,zoomer=null;
 
 fetch('data.json').then(r=>r.json()).then(init).catch(e=>{$('#panel').innerHTML='<div class="empty">Could not load data.json ('+e+')</div>'});
@@ -160,6 +233,9 @@ function init(d){
     Object.entries(nt.b||{}).forEach(([id,v])=>{if(B.has(id))B.get(id).note=v});
     if(state.sel)drawPanel()}).catch(()=>{NOTES={p:{},b:{}}});
   if(window.requestIdleCallback)requestIdleCallback(loadNotes,{timeout:2500});else setTimeout(loadNotes,300);
+  const eras=[...new Set([...P.values()].map(n=>n.era).filter(Boolean))];
+  $('#era').innerHTML='<option value="">All eras</option>'+eras.map(e=>`<option>${esc(e)}</option>`).join('');
+  PENDING=PENDING.filter(x=>P.has(x.a)&&P.has(x.b));
   const h=location.hash.slice(1);if(h&&(P.has(h)||B.has(h)))state.sel=h;
   bind();render();
 }
@@ -182,6 +258,7 @@ function bind(){
     res.hidden=false},70)});
   res.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;go(b.dataset.id);res.hidden=true;q.value=''});
   document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.hidden=true});
+  bindTools();
 }
 function go(id){state.sel=id;try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}render()}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -189,10 +266,11 @@ function allowed(l){return state.f[REL[l.type].tone]===true}
 
 function visible(){
   if(!state.sel){
-    const ids=new Set([...P.keys()]);
+    const ids=new Set([...P.values()].filter(n=>!state.era||n.era===state.era).map(n=>n.id));
     const edges=new Map();
     L.forEach(l=>{if(!allowed(l)||!ids.has(l.a)||!ids.has(l.b))return;
       const k=[l.a,l.b].sort().join('|');if(!edges.has(k))edges.set(k,{a:l.a,b:l.b,links:[]});edges.get(k).links.push(l)});
+    PENDING.forEach(x=>{if(ids.has(x.a)&&ids.has(x.b))edges.set('pend|'+x.a+'|'+x.b,{a:x.a,b:x.b,links:[{a:x.a,b:x.b,type:x.type}],pending:true})});
     return {ids,edges:[...edges.values()],dist:new Map()};
   }
   const dist=new Map([[state.sel,0]]),q=[state.sel];
@@ -200,11 +278,13 @@ function visible(){
     if(B.has(id)&&id!==state.sel)continue;
     (ADJ.get(id)||[]).forEach(l=>{if(!allowed(l))return;const o=l.a===id?l.b:l.a;
       if(B.has(o)&&d+1>1)return;
-      if(!dist.has(o)){dist.set(o,d+1);q.push(o)}})}
+      if(!dist.has(o)){dist.set(o,d+1);q.push(o)}});
+    PENDING.forEach(x=>{const o=x.a===id?x.b:x.b===id?x.a:null;if(o&&!dist.has(o)){dist.set(o,d+1);q.push(o)}})}
   const ids=new Set(dist.keys());
   const edges=new Map();
   L.forEach(l=>{if(!allowed(l)||!ids.has(l.a)||!ids.has(l.b))return;
     const k=[l.a,l.b].sort().join('|');if(!edges.has(k))edges.set(k,{a:l.a,b:l.b,links:[]});edges.get(k).links.push(l)});
+  PENDING.forEach(x=>{if(ids.has(x.a)&&ids.has(x.b))edges.set('pend|'+x.a+'|'+x.b,{a:x.a,b:x.b,links:[{a:x.a,b:x.b,type:x.type}],pending:true})});
   return {ids,edges:[...edges.values()],dist};
 }
 function layers(ids,edges){
@@ -240,7 +320,7 @@ function drawGraph(){
   const byId=new Map(nodes.map(n=>[n.id,n]));
   const links=edges.map(e=>{const dl=e.links.filter(l=>REL[l.type].dir).sort((x,y)=>TONE_ORDER[REL[x.type].tone]-TONE_ORDER[REL[y.type].tone])[0];
     const tone=e.links.map(l=>REL[l.type].tone).sort((x,y)=>TONE_ORDER[x]-TONE_ORDER[y])[0];
-    return {source:dl?dl.a:e.a,target:dl?dl.b:e.b,e,tone,dir:!!dl}});
+    return {source:dl?dl.a:e.a,target:dl?dl.b:e.b,e,tone,dir:!!dl,pending:!!e.pending}});
   const g=svg.append('g');
   const defs=svg.append('defs');
   ['teach','fam','succ','work'].forEach(t=>defs.append('marker').attr('id','arr-'+t)
@@ -248,7 +328,7 @@ function drawGraph(){
     .append('path').attr('d','M0,-5L10,0L0,5').attr('fill','var(--'+t+')'));
   zoomer=d3.zoom().scaleExtent([.25,3]).on('zoom',ev=>g.attr('transform',ev.transform));
   svg.call(zoomer).on('dblclick.zoom',null);
-  const le=g.append('g').selectAll('path').data(links).join('line').attr('class',d=>'edge '+d.tone).attr('marker-end',d=>d.dir?'url(#arr-'+d.tone+')':null);
+  const le=g.append('g').selectAll('path').data(links).join('line').attr('class',d=>'edge '+d.tone+(d.pending?' pending':'')).attr('marker-end',d=>d.dir?'url(#arr-'+d.tone+')':null);
   const ll=g.append('g').selectAll('text').data(links.filter(d=>sid(d.source)===state.sel||sid(d.target)===state.sel)).join('text').attr('class','elabel')
     .text(d=>uniq(d.e.links.map(l=>describe(l,state.sel===sid(d.source)?sid(d.source):sid(d.target)))).join(' · ').replace(/^/,'')).each(function(d){
       // label is from the selected person's point of view
@@ -364,7 +444,7 @@ function connections(id){
 }
 function drawPanel(){
   const n=node(state.sel),el=$('#panel');
-  if(!state.sel){el.innerHTML=`<h2>The big web</h2><p class="note">${P.size.toLocaleString()} people, from Adam HaRishon to today. Click any name in the web to see that person and how they connect to others. Everything is described from the point of view of the person you click.</p><p class="also">Use the search box to jump to someone. “Reset to big web” appears once you pick a person.</p>`;return}
+  if(!state.sel){el.innerHTML=`<h2>The big web</h2><p class="note">${P.size.toLocaleString()} people, from Adam HaRishon to today. Click any name in the web to see that person and how they connect to others. Everything is described from the point of view of the person you click.</p><p class="also">Use the search box to jump to someone, <b>＋ Add a link</b> to suggest a connection, or <b>How are they connected?</b> to trace a path between two people.</p>${PENDING.length?`<div class="pend"><h3>Pending link suggestions</h3>${PENDING.map((x,i)=>`<div class="penditem"><span>${esc(sentence(x.a,x.b,x.type))}</span><button data-pend="${i}" title="Remove">✕</button></div>`).join('')}</div>`:''}`;el.querySelectorAll('[data-pend]').forEach(b=>b.onclick=()=>{PENDING.splice(+b.dataset.pend,1);savePending();render()});return}
   if(!n){el.innerHTML='<div class="empty">Pick a name</div>';return}
   let h='';
   if(n.kind==='b'){
@@ -380,7 +460,7 @@ function drawPanel(){
     if(n.note)h+=sec('Notes',`<div class="note">${esc(n.note)}</div>`);else if(!NOTES)h+=sec('Notes','<div class="miss">Loading notes…</div>');
   }else{
     h+=`<p class="heb">${esc(n.he||'')}</p>`;
-    h+=`<h2>${esc(n.en||n.he)}</h2>`;
+    h+=`<h2>${esc(n.en||n.he)}${(n.born||n.died)?` <span class="years">(${esc(n.born||'?')} – ${esc(n.died||'present')})</span>`:''}</h2>`;
     h+=n.he?'':`<div class="also">${miss('Hebrew name')}</div>`;
     if(n.other)h+=`<div class="also">Also known as: ${esc(n.other.split(';').map(s=>s.trim()).join(' · '))}</div>`;
     else h+=`<div class="also">${miss('Other names')}</div>`;
@@ -420,6 +500,125 @@ function family(id){
   const groups=[['Parents',par],['Spouse',sp],['Siblings',sib],['Children',chi],['Grandparents',gp],['Uncles and aunts',unc],['Cousins',cou],['Grandchildren',gc]].filter(g=>g[1].length);
   if(!groups.length)return miss('Family');
   return groups.map(([t,a])=>`<div class="grp">${t}</div><div class="chips">${a.map(x=>chip(x)).join('')}</div>`).join('');
+}
+/* ---------- add-a-link + path finder ---------- */
+const yrs=n=>n&&(n.born||n.died)?` (${n.born||'?'} – ${n.died||'present'})`:'';
+const pname=id=>{const n=P.get(id);return n?nm(n)+yrs(n):id};
+function parseYear(s){if(!s)return null;const m=String(s).match(/(\d{1,4})/);if(!m)return null;let y=+m[1];if(/BCE/i.test(s))y=-y;return y}
+const RELWORD={'teacher of':'is the teacher of','parent of':'is the parent of','sibling of':'is the sibling of','passed office to':'passed office to'};
+const sentence=(a,b,t)=>a&&b?`${pname(a)} ${RELWORD[t]||t} ${pname(b)}`:'Pick two people to see the link.';
+let pick={a:null,b:null,c:null,d:null};
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function setupPicker(key){
+  const inp=$('#pick-'+key),res=$('#res-'+key),ch=$('#chosen-'+key);let tm=null;
+  const show=()=>{ch.innerHTML=pick[key]?`<span class="picked">${esc(pname(pick[key]))}<button data-clear="${key}" title="Clear">✕</button></span>`:'';
+    const c=ch.querySelector('[data-clear]');if(c)c.onclick=()=>{pick[key]=null;inp.value='';show();refreshForm()}};
+  inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{const v=inp.value.trim().toLowerCase();if(!v){res.hidden=true;return}
+    const hits=[];for(const e of SEARCH){if(e.n.kind!=='p')continue;if(e.hay.includes(v)){hits.push(e.n);if(hits.length>=10)break}}
+    res.innerHTML=hits.map(n=>`<button data-id="${n.id}">${esc(nm(n))}${esc(yrs(n))}${n.other?'<br><small>'+esc(n.other.split(';').slice(0,2).join(';'))+'</small>':''}</button>`).join('')||'<div class="empty">No match</div>';
+    res.hidden=false},60)});
+  res.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick[key]=b.dataset.id;inp.value='';res.hidden=true;show();refreshForm()});
+  inp.addEventListener('blur',()=>setTimeout(()=>res.hidden=true,180));
+  return show;
+}
+let showPickers={};
+function linkWarnings(a,b,t){
+  const w=[];if(!a||!b)return w;
+  if(a===b){w.push(['err','That is the same person twice — pick two different people.']);return w}
+  L.forEach(l=>{if((l.a===a&&l.b===b)||(l.a===b&&l.b===a)){
+    if(l.a===a&&l.b===b&&l.type===t)w.push(['warn',`This link already exists: ${pname(a)} ${RELWORD[l.type]||l.type} ${pname(b)}.`]);
+    else w.push(['warn',`A link already exists between them: ${pname(l.a)} ${RELWORD[l.type]||l.type} ${pname(l.b)}.`])}});
+  if(PENDING.some(x=>x.a===a&&x.b===b&&x.type===t))w.push(['warn','You already suggested this exact link (see Pending suggestions below).']);
+  const A=P.get(a),B=P.get(b),ab=parseYear(A.born),ad=parseYear(A.died),bb=parseYear(B.born),bd=parseYear(B.died);
+  if(t==='teacher of'){
+    if(ab!=null&&bd!=null&&ab>bd)w.push(['err',`Chronology problem: the teacher was born (${A.born}) after the student died (${B.died}).`]);
+    else if(ad!=null&&bb!=null&&ad<bb+5)w.push(['err',`Chronology problem: the teacher died (${A.died}) before the student (${B.born}) could have studied with him.`]);
+    else if(ab!=null&&bb!=null&&ab>bb+10)w.push(['warn','The teacher is more than 10 years younger than the student — possible, but double-check the direction.'])}
+  if(t==='parent of'){
+    if(ab!=null&&bb!=null&&(bb-ab<13||bb-ab>90))w.push(['warn',`Chronology looks off for a parent: born ${A.born} and ${B.born}. Double-check.`]);
+    if(ad!=null&&bb!=null&&ad<bb-1)w.push(['err',`Chronology problem: the parent died (${A.died}) before the child was born (${B.born}).`])}
+  if(t==='passed office to'&&ad!=null&&bb!=null&&ad<bb)w.push(['warn','The predecessor died before the successor was born — double-check.']);
+  return w;
+}
+function refreshForm(){
+  const t=$('#reltype').value;
+  $('#sentence').textContent=sentence(pick.a,pick.b,t);
+  $('#guide').textContent=t==='teacher of'?'Only documented personal study counts as a teacher link — not correspondence, influence, or learning from books.':t==='sibling of'?'Sibling links are used when the shared parent is not in the database.':t==='passed office to'?'Succession in office only — this does not claim he taught him.':'';
+  const w=linkWarnings(pick.a,pick.b,t);
+  $('#formmsg').innerHTML=w.map(([k,m])=>`<div class="${k}">${esc(m)}</div>`).join('');
+  renderPending();
+}
+function renderPending(){
+  $('#pendlist').innerHTML=PENDING.length?PENDING.map((x,i)=>`<div class="penditem"><span>${esc(sentence(x.a,x.b,x.type))}${x.note?' — '+esc(x.note):''}</span><button data-pend="${i}" title="Remove">✕ remove</button></div>`).join(''):'<div class="miss">None yet.</div>';
+  $('#pendlist').querySelectorAll('[data-pend]').forEach(b=>b.onclick=()=>{PENDING.splice(+b.dataset.pend,1);savePending();refreshForm();drawGraph();drawPanel()});
+}
+function suggestionText(){
+  const t=$('#reltype').value,note=$('#linknote').value.trim(),by=$('#linkby').value.trim();
+  return `Link suggestion for Web of Rabbis\n${sentence(pick.a,pick.b,t)}\nFrom ID: ${pick.a}\nTo ID: ${pick.b}\nType: ${t}${note?'\nNote/source: '+note:''}${by?'\nSuggested by: '+by:''}`;
+}
+function validForm(){const w=linkWarnings(pick.a,pick.b,$('#reltype').value);
+  if(!pick.a||!pick.b){toast('Pick both people first');return false}
+  if(w.some(x=>x[0]==='err')){toast('Fix the problem shown above first');return false}
+  return true}
+function findPath(a,b){
+  if(!a||!b)return null;if(a===b)return [];
+  const prev=new Map([[a,null]]),q=[a];
+  while(q.length){const id=q.shift();
+    for(const l of (ADJ.get(id)||[])){if(l.type==='wrote'||l.type==='commentary on')continue;
+      const o=l.a===id?l.b:l.a;if(prev.has(o))continue;prev.set(o,{from:id,link:l});
+      if(o===b){const steps=[];let cur=b;while(prev.get(cur)){steps.unshift(prev.get(cur));cur=prev.get(cur).from}return steps}
+      q.push(o)}}
+  return null;
+}
+function openTool(tab){
+  $('#overlay').hidden=false;
+  const add=tab!=='path';
+  $('#pane-add').hidden=!add;$('#pane-path').hidden=add;
+  $('#tab-add').setAttribute('aria-pressed',add);$('#tab-path').setAttribute('aria-pressed',!add);
+  $('#mtitle').textContent=add?'Add a link':'How are they connected?';
+  if(add){if(state.sel&&P.has(state.sel)&&!pick.a){pick.a=state.sel;showPickers.a()}refreshForm()}
+}
+function bindTools(){
+  ['a','b','c','d'].forEach(k=>showPickers[k]=setupPicker(k));
+  $('#addlink').onclick=()=>openTool('add');
+  $('#connect').onclick=()=>openTool('path');
+  $('#tab-add').onclick=()=>openTool('add');
+  $('#tab-path').onclick=()=>openTool('path');
+  const close=()=>{$('#overlay').hidden=true};
+  $('#close1').onclick=close;$('#close2').onclick=close;
+  $('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')close()});
+  $('#reltype').onchange=refreshForm;
+  $('#swap').onclick=()=>{[pick.a,pick.b]=[pick.b,pick.a];showPickers.a();showPickers.b();refreshForm()};
+  $('#suggest').onclick=()=>{if(!validForm())return;
+    PENDING.push({a:pick.a,b:pick.b,type:$('#reltype').value,note:$('#linknote').value.trim(),by:$('#linkby').value.trim(),ts:Date.now()});
+    savePending();refreshForm();drawGraph();drawPanel();
+    toast('Suggestion added as a dashed preview — now send it for review')};
+  $('#sendgh').onclick=()=>{if(!validForm())return;
+    const t=$('#reltype').value;
+    const title=`Link suggestion: ${pname(pick.a)} ${RELWORD[t]||t} ${pname(pick.b)}`;
+    window.open('https://github.com/anewman2006-tech/web-of-rabbis/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(suggestionText()),'_blank')};
+  $('#copysug').onclick=async()=>{if(!validForm())return;
+    try{await navigator.clipboard.writeText(suggestionText());toast('Copied — paste it to Aaron / Muse')}catch(e){prompt('Copy this suggestion:',suggestionText())}};
+  $('#findpath').onclick=()=>{
+    const out=$('#pathout');
+    if(!pick.c||!pick.d){out.innerHTML='<div class="warn">Pick both people first.</div>';return}
+    const steps=findPath(pick.c,pick.d);
+    if(steps===null){out.innerHTML=`<div class="warn">No connection found between ${esc(pname(pick.c))} and ${esc(pname(pick.d))} through teacher, family or succession links. They may be in separate islands of the web — a missing link suggestion could join them.</div>`;return}
+    if(!steps.length){out.innerHTML='<div class="sentence">That is the same person.</div>';return}
+    let cur=pick.c;
+    out.innerHTML=`<p class="guide">${steps.length} step${steps.length>1?'s':''} from ${esc(pname(pick.c))} to ${esc(pname(pick.d))}:</p>`+
+      `<div class="pathstep"><button class="chip" data-go="${cur}">${esc(pname(cur))}</button></div>`+
+      steps.map(s=>{const o=s.link.a===cur?s.link.b:s.link.a;const lab=describe(s.link,cur);cur=o;
+        return `<div class="pathstep"><span class="rel">— ${esc(lab)} →</span><button class="chip" data-go="${o}">${esc(pname(o))}</button></div>`}).join('');
+    out.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('#overlay').hidden=true;go(b.dataset.go)})};
+  $('#random').onclick=()=>{const ids=[...P.keys()];go(ids[Math.floor(Math.random()*ids.length)])};
+  $('#share').onclick=async()=>{const url=location.href;
+    try{await navigator.clipboard.writeText(url);toast(state.sel?'Link to this page copied':'Link copied')}catch(e){prompt('Copy this link:',url)}};
+  $('#era').onchange=e=>{state.era=e.target.value;if(state.sel)resetAll();else render()};
+  document.addEventListener('keydown',e=>{
+    const tag=(e.target.tagName||'').toLowerCase(),typing=tag==='input'||tag==='textarea'||tag==='select';
+    if(e.key==='/'&&!typing){e.preventDefault();$('#q').focus()}
+    if(e.key==='Escape'){$('#res').hidden=true;$('#overlay').hidden=true;if(typing)e.target.blur()}});
 }
 let __lw=innerWidth,__lh=innerHeight;addEventListener('resize',()=>{if(Math.abs(innerWidth-__lw)<40&&Math.abs(innerHeight-__lh)<40)return;__lw=innerWidth;__lh=innerHeight;clearTimeout(window.__rz);window.__rz=setTimeout(drawGraph,200)});
 </script>

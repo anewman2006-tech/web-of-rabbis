@@ -828,7 +828,7 @@ function bindTools(){
     if(!pick.c||!pick.d){out.innerHTML='<div class="warn">Pick both people first.</div>';return}
     const mode=$('#pathmode').value;
     const steps=findPath(pick.c,pick.d,mode);
-    if(steps===null){out.innerHTML=`<div class="warn">No ${mode==='all'?'connection':'teacher chain'} found between ${esc(pname(pick.c))} and ${esc(pname(pick.d))}.${mode!=='all'?' That means the second person is not in the first person's teacher lineage. Try “Teachers only, any direction” or “All relationships” if you want a sideways connection.':' They may be in separate islands of the web — a missing link suggestion could join them.'}</div>`;return}
+    if(steps===null){out.innerHTML=`<div class="warn">No ${mode==='all'?'connection':'teacher chain'} found between ${esc(pname(pick.c))} and ${esc(pname(pick.d))}.${mode!=='all'?' That means the second person is not in the teacher lineage of the first person. Try “Teachers only, any direction” or “All relationships” if you want a sideways connection.':' They may be in separate islands of the web — a missing link suggestion could join them.'}</div>`;return}
     if(!steps.length){out.innerHTML='<div class="sentence">That is the same person.</div>';return}
     let cur=pick.c;
     const lids=[pick.c],lsteps=[];

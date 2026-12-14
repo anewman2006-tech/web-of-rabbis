@@ -94,6 +94,19 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
 .toolbtn:hover{border-color:var(--teach)}
 .toolbtn.primary{background:var(--teach);color:var(--bg);border-color:var(--teach);font-weight:600}
 .edge.pending{stroke:var(--sel);stroke-dasharray:3 5;stroke-width:2.6;opacity:1}
+.edge.lineage{stroke:var(--sel);stroke-width:3.4;opacity:1;stroke-dasharray:none}
+.lnode{cursor:pointer}
+.lnode rect{fill:var(--chip);stroke:var(--line);stroke-width:1.5}
+.lnode.end rect{fill:var(--teach);stroke:var(--sel);stroke-width:3}
+.lnode text{font-family:var(--serif);fill:var(--ink);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--panel);stroke-width:3px}
+.lnode.end text{fill:var(--bg);stroke:none}
+.lnode .lname{font-size:14px;font-weight:600}
+.lnode .lyears{font-size:11px;fill:var(--muted)}
+.lnode.end .lyears{fill:var(--bg);opacity:.85}
+.lnode .lstep{font-size:10px;fill:var(--muted)}
+#lineagebar{position:absolute;top:10px;left:10px;z-index:5;background:var(--panel);border:1px solid var(--sel);border-radius:8px;padding:7px 12px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:calc(100% - 20px)}
+#lineagebar[hidden]{display:none}
+#lineagebar button{margin-left:10px;border:1px solid var(--line);background:var(--chip);border-radius:6px;padding:2px 10px}
 .years{font-size:15px;color:var(--muted);font-weight:400;white-space:nowrap}
 .overlay{position:fixed;top:0;right:0;bottom:0;width:min(450px,94vw);z-index:50;overflow:auto;background:var(--panel);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.35)}
 .overlay[hidden]{display:none}
@@ -160,7 +173,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
   <span>Press <b>/</b> to search.</span>
 </div>
 <div class="main">
-  <div id="stage"><svg id="svg"></svg><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
+  <div id="stage"><svg id="svg"></svg><div id="lineagebar" hidden></div><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
   <aside class="panel" id="panel"><div class="empty">Loading the web…</div></aside>
 </div>
 <div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="false">
@@ -242,6 +255,7 @@ let state={sel:null,reach:2,mode:'web',lang:'en',era:'',f:{teach:true,fam:true,s
 let PENDING=[];try{PENDING=JSON.parse(localStorage.getItem('wor-pending')||'[]')}catch(e){PENDING=[]}
 const savePending=()=>{try{localStorage.setItem('wor-pending',JSON.stringify(PENDING))}catch(e){}};
 let sim=null,zoomer=null;
+let lineage=null; // {ids:[],steps:[{from,to,link,label}]} — connection chain shown on the map
 
 fetch('data.json').then(r=>r.json()).then(init).catch(e=>{$('#panel').innerHTML='<div class="empty">Could not load data.json ('+e+')</div>'});
 
@@ -282,7 +296,7 @@ function bind(){
     $(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));state[key]=key==='reach'?+b.dataset.v:b.dataset.v;fn()});
   seg('#mode','mode',render);seg('#lang','lang',render);seg('#reach','reach',render);
   ['teach','fam','succ'].forEach(k=>$('#f-'+k).addEventListener('change',e=>{state.f[k]=e.target.checked;render()}));
-  addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&node(h)&&h!==state.sel){state.sel=h;render()}else if(!h&&state.sel){state.sel=null;render()}});
+  addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&node(h)&&h!==state.sel){lineage=null;state.sel=h;render()}else if(!h&&state.sel){state.sel=null;render()}});
   $('#reset').addEventListener('click',resetAll);
   const q=$('#q'),res=$('#res');
   let qt=null;
@@ -294,7 +308,7 @@ function bind(){
   document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.hidden=true});
   bindTools();
 }
-function go(id){state.sel=id;try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}render()}
+function go(id){lineage=null;state.sel=id;try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}render()}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function allowed(l){return state.f[REL[l.type].tone]===true}
 
@@ -338,13 +352,19 @@ function layers(ids,edges){
 }
 function describe(l,from){const r=REL[l.type];return l.a===from?r.fwd:r.back}
 
-function resetAll(){state.sel=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}$('#q').value='';render()}
+function resetAll(){lineage=null;state.sel=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}$('#q').value='';render()}
 function render(){
   document.title='Web of Rabbis';
-  $('#reset').hidden=!state.sel;$('#reachwrap').style.visibility=state.sel?'visible':'hidden';
+  $('#reset').hidden=!(state.sel||lineage);$('#reachwrap').style.visibility=(state.sel&&!lineage)?'visible':'hidden';
+  const bar=$('#lineagebar');
+  if(lineage){bar.hidden=false;bar.innerHTML=`<b>Lineage:</b> ${esc(nm(node(lineage.ids[0])))} → ${esc(nm(node(lineage.ids[lineage.ids.length-1])))} · ${lineage.steps.length} step${lineage.steps.length>1?'s':''} · drag to pan, scroll to zoom<button id="lineageclose">✕ Close lineage</button>`;
+    $('#lineageclose').onclick=resetAll;}
+  else bar.hidden=true;
   drawPanel();drawGraph();
 }
+function setLineage(ids,steps){lineage={ids,steps};state.sel=null;render()}
 function drawGraph(){
+  if(lineage)return drawLineage();
   if(state.mode==='tree')return drawTree();
   const svg=d3.select('#svg');svg.selectAll('*').remove();if(sim)sim.stop();
   const W=$('#stage').clientWidth,H=$('#stage').clientHeight;
@@ -411,6 +431,76 @@ function drawGraph(){
     svg.call(zoomer.transform,d3.zoomIdentity.translate(W/2-sc*(x0+x1)/2,H/2-sc*(y0+y1)/2).scale(sc));
   }
 }
+function drawLineage(){
+  const svg=d3.select('#svg');svg.selectAll('*').remove();if(sim){sim.stop();sim=null}
+  const W=$('#stage').clientWidth,H=$('#stage').clientHeight;
+  const ids=lineage.ids,steps=lineage.steps,n=ids.length;
+  const BW=232,BH=52,GX=54,GY=40,CW=BW+GX,RH=BH+GY;
+  // Short chains: one vertical column, student at the bottom, teacher at the top.
+  // Long chains: serpentine columns so labels stay readable; pan/zoom to follow.
+  let cols=1,rows=n;
+  if(n>14){rows=Math.max(8,Math.floor(H/ (RH*0.62)));cols=Math.ceil(n/rows);rows=Math.ceil(n/cols)}
+  const pos=new Map();
+  ids.forEach((id,i)=>{
+    const col=Math.floor(i/rows),within=i%rows;
+    const row=(col%2===0)?(rows-1-within):within; // alternate direction per column
+    pos.set(id,{x:col*CW,y:row*RH,i});
+  });
+  const g=svg.append('g');
+  const defs=svg.append('defs');
+  defs.append('marker').attr('id','arr-lineage')
+    .attr('viewBox','0 -5 10 10').attr('refX',9).attr('refY',0).attr('markerWidth',6).attr('markerHeight',6).attr('orient','auto')
+    .append('path').attr('d','M0,-5L10,0L0,5').attr('fill','var(--sel)');
+  zoomer=d3.zoom().scaleExtent([.12,3]).on('zoom',ev=>g.attr('transform',ev.transform));
+  svg.call(zoomer).on('dblclick.zoom',null);
+  // edges between consecutive people, arrow in the direction of the link itself
+  steps.forEach(st=>{
+    const pa=pos.get(st.from),pb=pos.get(st.to);
+    // draw from link.a to link.b so arrowheads mean teacher->student etc.
+    const p1=pos.get(st.link.a),p2=pos.get(st.link.b);
+    let x1=p1.x,y1=p1.y,x2=p2.x,y2=p2.y;
+    if(x1===x2){ // vertical: trim to box edges
+      const dir=y2>y1?1:-1;y1+=dir*BH/2;y2-=dir*(BH/2+4);
+    }else if(y1===y2){ // horizontal hop between columns
+      const dir=x2>x1?1:-1;x1+=dir*BW/2;x2-=dir*(BW/2+4);
+    }else{ // diagonal column hop: trim roughly
+      const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1;
+      x1+=dx/len*BW/2*.8;y1+=dy/len*BH/2;x2-=dx/len*(BW/2*.8+4);y2-=dy/len*BH/2;
+    }
+    g.append('line').attr('class','edge lineage')
+      .attr('x1',x1).attr('y1',y1).attr('x2',x2).attr('y2',y2)
+      .attr('marker-end',REL[st.link.type].dir?'url(#arr-lineage)':null);
+    if(n<=25){
+      g.append('text').attr('class','elabel')
+        .attr('x',(pa.x+pb.x)/2+(pa.x===pb.x?10:0)).attr('y',(pa.y+pb.y)/2-4)
+        .attr('text-anchor',pa.x===pb.x?'start':'middle')
+        .text(st.label);
+    }
+  });
+  const ng=g.selectAll('.lnode').data(ids).join('g')
+    .attr('class',(id,i)=>'lnode'+((i===0||i===n-1)?' end':''))
+    .attr('transform',id=>{const p=pos.get(id);return `translate(${p.x},${p.y})`})
+    .on('click',(ev,id)=>go(id));
+  ng.append('rect').attr('x',-BW/2).attr('y',-BH/2).attr('width',BW).attr('height',BH).attr('rx',9);
+  ng.append('text').attr('class','lstep').attr('x',-BW/2+8).attr('y',-BH/2+13).attr('text-anchor','start')
+    .style('text-anchor','start').text((id,i)=>'#'+(i+1));
+  ng.append('text').attr('class',id=>'lname'+(state.lang==='he'&&node(id).he?' he':'')).attr('y',-2)
+    .text(id=>short(nm(node(id))).slice(0,30));
+  ng.append('text').attr('class','lyears').attr('y',15)
+    .text(id=>{const p=node(id);return (p.born||p.died)?`${p.born||'?'} – ${p.died||'present'}`:''});
+  // initial view: fit whole chain when readable, otherwise readable zoom on the start
+  const xs=ids.map(id=>pos.get(id).x),ys=ids.map(id=>pos.get(id).y);
+  const x0=Math.min(...xs)-BW/2-24,x1=Math.max(...xs)+BW/2+24;
+  const y0=Math.min(...ys)-BH/2-24,y1=Math.max(...ys)+BH/2+24;
+  let sc=Math.min(1.15,(W-24)/(x1-x0),(H-24)/(y1-y0));
+  if(sc>=0.55){
+    svg.call(zoomer.transform,d3.zoomIdentity.translate(W/2-sc*(x0+x1)/2,H/2-sc*(y0+y1)/2).scale(sc));
+  }else{
+    sc=0.62;const p0=pos.get(ids[0]);
+    svg.call(zoomer.transform,d3.zoomIdentity.translate(W/2-sc*p0.x,H*0.72-sc*p0.y).scale(sc));
+  }
+}
+
 function drawTree(){
   const svg=d3.select('#svg');svg.selectAll('*').remove();if(sim){sim.stop();sim=null}
   const W=$('#stage').clientWidth,H=$('#stage').clientHeight;
@@ -491,6 +581,11 @@ function connections(id){
 }
 function drawPanel(){
   const n=node(state.sel),el=$('#panel');
+  if(!state.sel&&lineage){
+    el.innerHTML=`<h2>Lineage</h2><p class="note">${lineage.steps.length} step${lineage.steps.length>1?'s':''} from ${esc(nm(node(lineage.ids[0])))} to ${esc(nm(node(lineage.ids[lineage.ids.length-1])))}. The map beside this panel shows the chain; click any name to open that rabbi, or Reset to return to the big web.</p>`+
+      `<div class="pathstep"><button class="chip" data-go="${lineage.ids[0]}">${esc(pname(lineage.ids[0]))}</button></div>`+
+      lineage.steps.map(st=>`<div class="pathstep"><span class="rel">— ${esc(st.label)} →</span><button class="chip" data-go="${st.to}">${esc(pname(st.to))}</button></div>`).join('');
+    el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));return}
   if(!state.sel){el.innerHTML=`<h2>The big web</h2><p class="note">${P.size.toLocaleString()} people, from Adam HaRishon to today. Click any name in the web to see that person and how they connect to others. Everything is described from the point of view of the person you click.</p><p class="also">Use the search box to jump to someone, <b>＋ Add a link</b> or <b>＋ Add a rabbi</b> to suggest an addition, or <b>How are they connected?</b> to trace a path between two people.</p>${PENDING.length?`<div class="pend"><h3>Pending link suggestions</h3>${PENDING.map((x,i)=>`<div class="penditem"><span>${esc(sentence(x.a,x.b,x.type))}</span><button data-pend="${i}" title="Remove">✕</button></div>`).join('')}</div>`:''}`;el.querySelectorAll('[data-pend]').forEach(b=>b.onclick=()=>{PENDING.splice(+b.dataset.pend,1);savePending();render()});return}
   if(!n){el.innerHTML='<div class="empty">Pick a name</div>';return}
   let h='';
@@ -736,15 +831,20 @@ function bindTools(){
     if(steps===null){out.innerHTML=`<div class="warn">No ${mode==='all'?'connection':'teacher chain'} found between ${esc(pname(pick.c))} and ${esc(pname(pick.d))}.${mode!=='all'?' Try “All relationships” to include family and succession links.':' They may be in separate islands of the web — a missing link suggestion could join them.'}</div>`;return}
     if(!steps.length){out.innerHTML='<div class="sentence">That is the same person.</div>';return}
     let cur=pick.c;
-    out.innerHTML=`<p class="guide">${steps.length} step${steps.length>1?'s':''} from ${esc(pname(pick.c))} to ${esc(pname(pick.d))}:</p>`+
-      `<div class="pathstep"><button class="chip" data-go="${cur}">${esc(pname(cur))}</button></div>`+
-      steps.map(s=>{const o=s.link.a===cur?s.link.b:s.link.a;const lab=describe(s.link,cur);cur=o;
-        return `<div class="pathstep"><span class="rel">— ${esc(lab)} →</span><button class="chip" data-go="${o}">${esc(pname(o))}</button></div>`}).join('');
-    out.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeTool();go(b.dataset.go)})};
+    const lids=[pick.c],lsteps=[];
+    const rows=steps.map(s=>{const o=s.link.a===cur?s.link.b:s.link.a;const lab=describe(s.link,cur);
+      lsteps.push({from:cur,to:o,link:s.link,label:lab});lids.push(o);cur=o;
+      return `<div class="pathstep"><span class="rel">— ${esc(lab)} →</span><button class="chip" data-go="${o}">${esc(pname(o))}</button></div>`}).join('');
+    out.innerHTML=`<p class="guide">${steps.length} step${steps.length>1?'s':''} from ${esc(pname(pick.c))} to ${esc(pname(pick.d))} — shown as a lineage on the map:</p>`+
+      `<div class="rowbtns" style="margin:8px 0"><button class="toolbtn primary" id="showlineage">Show lineage on map</button></div>`+
+      `<div class="pathstep"><button class="chip" data-go="${pick.c}">${esc(pname(pick.c))}</button></div>`+rows;
+    out.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeTool();go(b.dataset.go)});
+    $('#showlineage').onclick=()=>{setLineage(lids,lsteps);closeTool()};
+    setLineage(lids,lsteps)};
   $('#random').onclick=()=>{const ids=[...P.keys()];go(ids[Math.floor(Math.random()*ids.length)])};
   $('#share').onclick=async()=>{const url=location.href;
     try{await navigator.clipboard.writeText(url);toast(state.sel?'Link to this page copied':'Link copied')}catch(e){prompt('Copy this link:',url)}};
-  $('#era').onchange=e=>{state.era=e.target.value;if(state.sel)resetAll();else render()};
+  $('#era').onchange=e=>{state.era=e.target.value;if(state.sel||lineage)resetAll();else render()};
   document.addEventListener('keydown',e=>{
     const tag=(e.target.tagName||'').toLowerCase(),typing=tag==='input'||tag==='textarea'||tag==='select';
     if(e.key==='/'&&!typing){e.preventDefault();$('#q').focus()}

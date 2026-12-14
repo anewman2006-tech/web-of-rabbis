@@ -471,16 +471,29 @@ const miss=t=>`<span class="miss">${t} <span class="tag m">not yet filled in</sp
 const unsure=(n,k)=>n.unsure&&n.unsure.has(k)?'<span class="tag u">unsure</span>':'';
 function chip(id){const n=node(id);const yrs=n.kind==='p'&&n.born?' <small>('+esc(n.born)+(n.died?'–'+esc(n.died):'–')+')</small>':'';return `<button class="chip" data-go="${id}">${esc(nm(n))}${yrs}</button>`}
 function connections(id){
-  const m=new Map();
-  (ADJ.get(id)||[]).forEach(l=>{if(l.type==='wrote'||l.type==='commentary on')return;const o=l.a===id?l.b:l.a;if(!m.has(o))m.set(o,[]);m.get(o).push(l)});
-  if(!m.size)return miss('Connections');
-  const me=nm(node(id));
-  const pr={'teacher of':1,'parent of':2};
-  const rows=[...m.entries()].sort((x,y)=>Math.min(...x[1].map(l=>(l.b===id?0:3)+(pr[l.type]||5)))-Math.min(...y[1].map(l=>(l.b===id?0:3)+(pr[l.type]||5))));
-  return `<div class="persp">Each line reads from ${esc(me)}'s side.</div>`+rows.map(([o,ls])=>{
-    const lab=uniq(ls.map(l=>describe(l,id))).join(' · ');
-    const un=ls.some(l=>l.unsure)?'<span class="tag u">unsure</span>':'';
-    return `<div class="conn"><span class="rel">${esc(me)} is ${esc(lab)}</span><button class="chip" data-go="${o}">${esc(nm(node(o)))}</button>${un}</div>`}).join('');
+  const adj=ADJ.get(id)||[];
+  const pickIds=(type,dir)=>uniq(adj.filter(l=>l.type===type&&(dir==='in'?l.b===id:l.a===id)).map(l=>dir==='in'?l.a:l.b));
+  const byYear=a=>[...a].sort((x,y)=>{
+    const nx=P.get(x),ny=P.get(y);
+    const bx=nx?parseInt(String(nx.born).replace(/[^0-9]/g,''))||9999:9999;
+    const by2=ny?parseInt(String(ny.born).replace(/[^0-9]/g,''))||9999:9999;
+    return bx-by2||nm(nx||{}).localeCompare(nm(ny||{}))});
+  const cats=[
+    ['Student of:',pickIds('teacher of','in')],
+    ['Teacher of:',pickIds('teacher of','out')],
+    ['Son of:',uniq(PAR.get(id)||[])],
+    ['Father of:',uniq(CHI.get(id)||[])],
+    ['Brother of:',uniq(SIB.get(id)||[])],
+    ['Succeeded in office after:',pickIds('passed office to','in')],
+    ['Passed office to:',pickIds('passed office to','out')]
+  ].filter(([,a])=>a.length);
+  if(!cats.length)return miss('Connections');
+  return cats.map(([label,ids])=>{
+    const sorted=byYear(ids);
+    const shown=sorted.slice(0,20),rest=sorted.slice(20);
+    return `<div class="grp">${label}</div><div class="chips">${shown.map(x=>chip(x)).join('')}</div>`+
+      (rest.length?`<details><summary>${rest.length} more</summary><div class="chips" style="margin-top:6px">${rest.map(x=>chip(x)).join('')}</div></details>`:'');
+  }).join('');
 }
 function drawPanel(){
   const n=node(state.sel),el=$('#panel');
@@ -511,34 +524,23 @@ function drawPanel(){
     h+=sec('Lived in',n.places?esc(n.places.split(';').map(s=>s.trim()).join(' · '))+unsure(n,'places'):miss('Places'));
     const bk=(ADJ.get(n.id)||[]).filter(l=>l.type==='wrote'&&l.a===n.id).map(l=>l.b);
     h+=sec('Books',bk.length?`<div class="chips">${bk.map(b=>chip(b)).join('')}</div>`:miss('Books'));
-    const tl=(ADJ.get(n.id)||[]).filter(l=>l.type==='teacher of'&&l.b===n.id);
-    h+=sec('Teachers — they taught '+esc(nm(n)),tl.length?`<div class="chips">${tl.map(l=>chip(l.a)+(l.unsure?'<span class="tag u">unsure</span>':'')).join('')}</div>`:miss('Teachers'));
-    const sl=(ADJ.get(n.id)||[]).filter(l=>l.type==='teacher of'&&l.a===n.id);
-    let sh='';
-    if(!sl.length)sh=miss('Students');
-    else if(sl.length<=16)sh=`<div class="chips">${sl.map(l=>chip(l.b)+(l.unsure?'<span class="tag u">unsure</span>':'')).join('')}</div>`;
-    else sh=`<div class="chips">${sl.slice(0,16).map(l=>chip(l.b)).join('')}</div><details><summary>${sl.length-16} more students</summary><div class="chips" style="margin-top:6px">${sl.slice(16).map(l=>chip(l.b)).join('')}</div></details>`;
-    h+=sec('Students — '+esc(nm(n))+' taught them',sh);
-    const succTo=(ADJ.get(n.id)||[]).filter(l=>l.type==='passed office to'&&l.a===n.id);
-    if(succTo.length)h+=sec('Passed office to',`<div class="chips">${succTo.map(l=>chip(l.b)).join('')}</div>`);
-    const succFrom=(ADJ.get(n.id)||[]).filter(l=>l.type==='passed office to'&&l.b===n.id);
-    if(succFrom.length)h+=sec('Succeeded in office after',`<div class="chips">${succFrom.map(l=>chip(l.a)).join('')}</div>`);
-    h+=sec('Family',family(n.id));
+    const mf=moreFamily(n.id);
+    if(mf)h+=sec('More family',mf);
     if(n.note)h+=sec('Notes',`<div class="note">${esc(n.note)}</div>${unsure(n,'note')}`);else if(!NOTES)h+=sec('Notes','<div class="miss">Loading notes…</div>');
   }
   el.innerHTML=h;
   el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 }
 function sec(t,body){return `<div class="sec"><h3>${t}</h3>${body}</div>`}
-function family(id){
-  const par=PAR.get(id)||[],chi=CHI.get(id)||[],sib=SIB.get(id)||[];
+function moreFamily(id){
+  const par=PAR.get(id)||[],chi=CHI.get(id)||[];
   const sp=uniq((ADJ.get(id)||[]).filter(l=>l.type==='spouse of').map(l=>l.a===id?l.b:l.a));
   const gp=uniq(par.flatMap(p=>PAR.get(p)||[]));
   const unc=uniq(par.flatMap(p=>SIB.get(p)||[]).filter(x=>!par.includes(x)));
   const cou=uniq(unc.flatMap(u=>CHI.get(u)||[]));
   const gc=uniq(chi.flatMap(c=>CHI.get(c)||[]));
-  const groups=[['Parents',par],['Spouse',sp],['Siblings',sib],['Children',chi],['Grandparents',gp],['Uncles and aunts',unc],['Cousins',cou],['Grandchildren',gc]].filter(g=>g[1].length);
-  if(!groups.length)return miss('Family');
+  const groups=[['Spouse of:',sp],['Grandson of:',gp],['Nephew of:',unc],['Cousin of:',cou],['Grandfather of:',gc]].filter(g=>g[1].length);
+  if(!groups.length)return '';
   return groups.map(([t,a])=>`<div class="grp">${t}</div><div class="chips">${a.map(x=>chip(x)).join('')}</div>`).join('');
 }
 /* ---------- add-a-link + path finder ---------- */

@@ -178,7 +178,7 @@ function bind(){
   let qt=null;
   q.addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>{const v=q.value.trim().toLowerCase();if(!v){res.hidden=true;return}
     const hits=[];for(const e of SEARCH){if(e.hay.includes(v)){hits.push(e.n);if(hits.length>=12)break}}
-    res.innerHTML=hits.map(n=>`<button data-id="${n.id}">${esc(nm(n))}${n.kind==='b'?' <small>(book)</small>':''}${n.other?'<br><small>'+esc(n.other.split(';').slice(0,3).join(';'))+'</small>':''}</button>`).join('')||'<div class="empty">No match</div>';
+    res.innerHTML=hits.map(n=>{const yrs=n.kind==='p'?((n.born||n.died)?' <small>('+esc(n.born||'?')+' – '+esc(n.died||'present')+')</small>':''):(n.year?' <small>('+esc(n.year)+')</small>':'');return `<button data-id="${n.id}">${esc(nm(n))}${yrs}${n.kind==='b'?' <small>(book)</small>':''}${n.other?'<br><small>'+esc(n.other.split(';').slice(0,3).join(';'))+'</small>':''}</button>`}).join('')||'<div class="empty">No match</div>';
     res.hidden=false},70)});
   res.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;go(b.dataset.id);res.hidden=true;q.value=''});
   document.addEventListener('click',e=>{if(!e.target.closest('.search'))res.hidden=true});
@@ -349,7 +349,7 @@ function short(s){return s.length>26?s.slice(0,25)+'…':s}
 /* ---------- rabbi page ---------- */
 const miss=t=>`<span class="miss">${t} <span class="tag m">not yet filled in</span></span>`;
 const unsure=(n,k)=>n.unsure&&n.unsure.has(k)?'<span class="tag u">unsure</span>':'';
-function chip(id){const n=node(id);return `<button class="chip" data-go="${id}">${esc(nm(n))}</button>`}
+function chip(id){const n=node(id);const yrs=n.kind==='p'&&n.born?' <small>('+esc(n.born)+(n.died?'–'+esc(n.died):'–')+')</small>':'';return `<button class="chip" data-go="${id}">${esc(nm(n))}${yrs}</button>`}
 function connections(id){
   const m=new Map();
   (ADJ.get(id)||[]).forEach(l=>{if(l.type==='wrote'||l.type==='commentary on')return;const o=l.a===id?l.b:l.a;if(!m.has(o))m.set(o,[]);m.get(o).push(l)});

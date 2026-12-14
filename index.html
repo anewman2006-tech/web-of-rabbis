@@ -776,7 +776,7 @@ function findPath(a,b,mode){
     // student -> teacher, all the way up: Hershel Schachter -> The Rav -> Moshe Soloveitchik -> ...
     const up=id=>(ADJ.get(id)||[]).filter(l=>l.type==='teacher of'&&l.b===id).map(l=>({o:l.a,link:l}));
     const down=id=>(ADJ.get(id)||[]).filter(l=>l.type==='teacher of'&&l.a===id).map(l=>({o:l.b,link:l}));
-    return bfs(a,b,up)||bfs(b,a,up)?.slice().reverse().map((s,i,arr)=>({from:i===0?a:arr[i-1].link.a,link:s.link}))||bfs(a,b,id=>[...up(id),...down(id)]);
+    return bfs(a,b,up)||bfs(b,a,up)?.slice().reverse().map((s,i,arr)=>({from:i===0?a:arr[i-1].link.a,link:s.link}));
   }
   const allowedTypes=mode==='teachers'?new Set(['teacher of']):null;
   return bfs(a,b,id=>(ADJ.get(id)||[])
@@ -828,7 +828,7 @@ function bindTools(){
     if(!pick.c||!pick.d){out.innerHTML='<div class="warn">Pick both people first.</div>';return}
     const mode=$('#pathmode').value;
     const steps=findPath(pick.c,pick.d,mode);
-    if(steps===null){out.innerHTML=`<div class="warn">No ${mode==='all'?'connection':'teacher chain'} found between ${esc(pname(pick.c))} and ${esc(pname(pick.d))}.${mode!=='all'?' Try “All relationships” to include family and succession links.':' They may be in separate islands of the web — a missing link suggestion could join them.'}</div>`;return}
+    if(steps===null){out.innerHTML=`<div class="warn">No ${mode==='all'?'connection':'teacher chain'} found between ${esc(pname(pick.c))} and ${esc(pname(pick.d))}.${mode!=='all'?' That means the second person is not in the first person's teacher lineage. Try “Teachers only, any direction” or “All relationships” if you want a sideways connection.':' They may be in separate islands of the web — a missing link suggestion could join them.'}</div>`;return}
     if(!steps.length){out.innerHTML='<div class="sentence">That is the same person.</div>';return}
     let cur=pick.c;
     const lids=[pick.c],lsteps=[];

@@ -94,8 +94,12 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
 .toolbtn.primary{background:var(--teach);color:var(--bg);border-color:var(--teach);font-weight:600}
 .edge.pending{stroke:var(--sel);stroke-dasharray:3 5;stroke-width:2.6;opacity:1}
 .years{font-size:15px;color:var(--muted);font-weight:400;white-space:nowrap}
-.overlay{position:fixed;inset:0;background:rgba(20,14,6,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
-.modal{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;max-width:640px;width:100%;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.overlay{position:fixed;top:0;right:0;bottom:0;width:min(450px,94vw);z-index:50;overflow:auto;background:var(--panel);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.35)}
+.overlay[hidden]{display:none}
+.modal{background:var(--panel);color:var(--ink);padding:18px 20px 40px;position:relative}
+.modal .x{position:absolute;top:10px;right:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:50%;width:34px;height:34px;font-size:17px;line-height:1;cursor:pointer}
+.sidetab{position:fixed;right:0;top:38%;z-index:49;writing-mode:vertical-rl;background:var(--teach);color:var(--bg);border:0;border-radius:8px 0 0 8px;padding:14px 8px;font:inherit;font-weight:600;cursor:pointer;box-shadow:-4px 4px 14px rgba(0,0,0,.25)}
+.sidetab[hidden]{display:none}
 .modal h2{margin:0 0 4px;font-size:20px}
 .modal .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
 .tabs{display:flex;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
@@ -157,7 +161,9 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
   <div id="stage"><svg id="svg"></svg><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
   <aside class="panel" id="panel"><div class="empty">Loading the web…</div></aside>
 </div>
-<div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="true">
+<button class="sidetab" id="sidetab" title="Add a link / find a connection">＋ Add a link · Connections</button>
+<div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="false">
+  <button class="x" id="closex" title="Close" aria-label="Close">✕</button>
   <h2 id="mtitle">Add a link</h2>
   <p class="sub">Suggested links go for review before entering the database, so nobody can vandalize it. Your suggestion shows here as a dashed gold preview until then.</p>
   <div class="tabs"><button id="tab-add" aria-pressed="true">＋ Add a link</button><button id="tab-path" aria-pressed="false">How are they connected?</button></div>
@@ -181,8 +187,8 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
     <div class="pend" id="pendwrap"><h3>Pending suggestions (on this device)</h3><div id="pendlist"></div></div>
   </div>
   <div id="pane-path" hidden>
-    <div class="fld"><label>First person</label><input type="search" id="pick-c" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-c" hidden></div><span id="chosen-c"></span></div>
-    <div class="fld"><label>Second person</label><input type="search" id="pick-d" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-d" hidden></div><span id="chosen-d"></span></div>
+    <div class="fld"><label>From — the student</label><input type="search" id="pick-c" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-c" hidden></div><span id="chosen-c"></span></div>
+    <div class="fld"><label>Up to — the teacher</label><input type="search" id="pick-d" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-d" hidden></div><span id="chosen-d"></span></div>
     <div class="fld"><label>Connection type</label><select id="pathmode"><option value="up" selected>Teacher chain — student up to teacher (default)</option><option value="teachers">Teachers only, any direction</option><option value="all">All relationships (family &amp; succession too)</option></select></div>
     <div class="rowbtns"><button class="toolbtn primary" id="findpath">Find connection</button><span class="sp"></span><button class="toolbtn" id="close2">Close</button></div>
     <div id="pathout" style="margin-top:12px"></div>
@@ -583,7 +589,7 @@ function findPath(a,b,mode){
     .map(l=>({o:l.a===id?l.b:l.a,link:l})));
 }
 function openTool(tab){
-  $('#overlay').hidden=false;
+  $('#overlay').hidden=false;$('#sidetab').hidden=true;
   const add=tab!=='path';
   $('#pane-add').hidden=!add;$('#pane-path').hidden=add;
   $('#tab-add').setAttribute('aria-pressed',add);$('#tab-path').setAttribute('aria-pressed',!add);
@@ -596,8 +602,9 @@ function bindTools(){
   $('#connect').onclick=()=>openTool('path');
   $('#tab-add').onclick=()=>openTool('add');
   $('#tab-path').onclick=()=>openTool('path');
-  const close=()=>{$('#overlay').hidden=true};
-  $('#close1').onclick=close;$('#close2').onclick=close;
+  const close=()=>{$('#overlay').hidden=true;$('#sidetab').hidden=false};
+  $('#close1').onclick=close;$('#close2').onclick=close;$('#closex').onclick=close;
+  $('#sidetab').onclick=()=>openTool('add');
   $('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')close()});
   $('#reltype').onchange=refreshForm;
   $('#swap').onclick=()=>{[pick.a,pick.b]=[pick.b,pick.a];showPickers.a();showPickers.b();refreshForm()};
@@ -623,7 +630,7 @@ function bindTools(){
       `<div class="pathstep"><button class="chip" data-go="${cur}">${esc(pname(cur))}</button></div>`+
       steps.map(s=>{const o=s.link.a===cur?s.link.b:s.link.a;const lab=describe(s.link,cur);cur=o;
         return `<div class="pathstep"><span class="rel">— ${esc(lab)} →</span><button class="chip" data-go="${o}">${esc(pname(o))}</button></div>`}).join('');
-    out.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('#overlay').hidden=true;go(b.dataset.go)})};
+    out.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('#overlay').hidden=true;$('#sidetab').hidden=false;go(b.dataset.go)})};
   $('#random').onclick=()=>{const ids=[...P.keys()];go(ids[Math.floor(Math.random()*ids.length)])};
   $('#share').onclick=async()=>{const url=location.href;
     try{await navigator.clipboard.writeText(url);toast(state.sel?'Link to this page copied':'Link copied')}catch(e){prompt('Copy this link:',url)}};
@@ -631,7 +638,7 @@ function bindTools(){
   document.addEventListener('keydown',e=>{
     const tag=(e.target.tagName||'').toLowerCase(),typing=tag==='input'||tag==='textarea'||tag==='select';
     if(e.key==='/'&&!typing){e.preventDefault();$('#q').focus()}
-    if(e.key==='Escape'){$('#res').hidden=true;$('#overlay').hidden=true;if(typing)e.target.blur()}});
+    if(e.key==='Escape'){$('#res').hidden=true;$('#overlay').hidden=true;$('#sidetab').hidden=false;if(typing)e.target.blur()}});
 }
 let __lw=innerWidth,__lh=innerHeight;addEventListener('resize',()=>{if(Math.abs(innerWidth-__lw)<40&&Math.abs(innerHeight-__lh)<40)return;__lw=innerWidth;__lh=innerHeight;clearTimeout(window.__rz);window.__rz=setTimeout(drawGraph,200)});
 </script>

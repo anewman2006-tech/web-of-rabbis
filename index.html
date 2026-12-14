@@ -164,11 +164,6 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
   <div id="stage"><svg id="svg"></svg><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
   <aside class="panel" id="panel"><div class="empty">Loading the web…</div></aside>
 </div>
-<div class="sidetabs" id="sidetabs">
-  <button class="sidetab" data-tool="add" title="Add a link">＋ Add a link</button>
-  <button class="sidetab" data-tool="rabbi" title="Add a rabbi">＋ Add a rabbi</button>
-  <button class="sidetab alt" data-tool="path" title="How are they connected?">How are they connected?</button>
-</div>
 <div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="false">
   <button class="x" id="closex" title="Close" aria-label="Close">✕</button>
   <h2 id="mtitle">Add a link</h2>
@@ -696,7 +691,7 @@ function findPath(a,b,mode){
 }
 const TOOLTITLES={add:'＋ Add a link',rabbi:'＋ Add a rabbi',path:'How are they connected?'};
 function openTool(tool){
-  $('#overlay').hidden=false;$('#sidetabs').hidden=true;
+  $('#overlay').hidden=false;
   $('#pane-add').hidden=tool!=='add';
   $('#pane-rabbi').hidden=tool!=='rabbi';
   $('#pane-path').hidden=tool!=='path';
@@ -704,13 +699,12 @@ function openTool(tool){
   if(tool==='add'){if(state.sel&&P.has(state.sel)&&!pick.a){pick.a=state.sel;showPickers.a()}refreshForm()}
   if(tool==='rabbi')refreshRabbi();
 }
-function closeTool(){$('#overlay').hidden=true;$('#sidetabs').hidden=false}
+function closeTool(){$('#overlay').hidden=true}
 function bindTools(){
   ['a','b','c','d','e'].forEach(k=>showPickers[k]=setupPicker(k));
   $('#addlink').onclick=()=>openTool('add');
   $('#addrabbi').onclick=()=>openTool('rabbi');
   $('#connect').onclick=()=>openTool('path');
-  document.querySelectorAll('#sidetabs .sidetab').forEach(b=>b.onclick=()=>openTool(b.dataset.tool));
   $('#close1').onclick=closeTool;$('#close2').onclick=closeTool;$('#close3').onclick=closeTool;$('#closex').onclick=closeTool;
   ['r-name','r-heb','r-other','r-born','r-died','r-places','r-notes','r-books','r-source','r-by'].forEach(id=>$('#'+id).addEventListener('input',refreshRabbi));
   $('#r-era').onchange=refreshRabbi;$('#r-rel').onchange=refreshRabbi;

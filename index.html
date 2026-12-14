@@ -98,16 +98,19 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
 .overlay[hidden]{display:none}
 .modal{background:var(--panel);color:var(--ink);padding:18px 20px 40px;position:relative}
 .modal .x{position:absolute;top:10px;right:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:50%;width:34px;height:34px;font-size:17px;line-height:1;cursor:pointer}
-.sidetab{position:fixed;right:0;top:38%;z-index:49;writing-mode:vertical-rl;background:var(--teach);color:var(--bg);border:0;border-radius:8px 0 0 8px;padding:14px 8px;font:inherit;font-weight:600;cursor:pointer;box-shadow:-4px 4px 14px rgba(0,0,0,.25)}
-.sidetab[hidden]{display:none}
+.sidetabs{position:fixed;right:0;top:30%;z-index:49;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.sidetabs[hidden]{display:none}
+.sidetab{writing-mode:vertical-rl;background:var(--teach);color:var(--bg);border:0;border-radius:8px 0 0 8px;padding:14px 8px;font:inherit;font-weight:600;cursor:pointer;box-shadow:-4px 4px 14px rgba(0,0,0,.25)}
+.sidetab.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-right:0}
+.modal [hidden]{display:none!important}
+.dupbox{background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
+.dupbox ul{margin:4px 0;padding-left:18px}
+.idprev{font-family:monospace;font-size:13px;color:var(--muted)}
 .modal h2{margin:0 0 4px;font-size:20px}
 .modal .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
-.tabs{display:flex;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
-.tabs button{flex:1;background:var(--panel);border:0;padding:8px}
-.tabs button[aria-pressed="true"]{background:var(--teach);color:var(--bg)}
 .fld{margin:10px 0;position:relative}
 .fld label{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
-.fld input[type=text],.fld input[type=search],.fld select,.fld textarea{width:100%;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;font:inherit}
+.fld input[type=text],.fld input[type=search],.fld input[type=number],.fld select,.fld textarea{width:100%;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;font:inherit}
 .pickres{position:absolute;z-index:5;left:0;right:0;top:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px;max-height:40vh;overflow:auto}
 .pickres button{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-bottom:1px solid var(--line)}
 .pickres button:hover{background:var(--chip)}
@@ -141,6 +144,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
   <span class="counts" id="counts"></span>
   <div class="search"><input id="q" type="search" placeholder="Search a name, in English or Hebrew…" autocomplete="off"><div class="results" id="res" hidden></div></div>
   <button id="addlink" class="toolbtn primary">＋ Add a link</button>
+  <button id="addrabbi" class="toolbtn">＋ Add a rabbi</button>
   <button id="connect" class="toolbtn">How are they connected?</button>
   <button id="random" class="toolbtn">Random rabbi</button>
   <button id="share" class="toolbtn">Share</button>
@@ -160,13 +164,16 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
   <div id="stage"><svg id="svg"></svg><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
   <aside class="panel" id="panel"><div class="empty">Loading the web…</div></aside>
 </div>
-<button class="sidetab" id="sidetab" title="Add a link / find a connection">＋ Add a link · Connections</button>
+<div class="sidetabs" id="sidetabs">
+  <button class="sidetab" data-tool="add" title="Add a link">＋ Add a link</button>
+  <button class="sidetab" data-tool="rabbi" title="Add a rabbi">＋ Add a rabbi</button>
+  <button class="sidetab alt" data-tool="path" title="How are they connected?">How are they connected?</button>
+</div>
 <div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="false">
   <button class="x" id="closex" title="Close" aria-label="Close">✕</button>
   <h2 id="mtitle">Add a link</h2>
-  <p class="sub">Suggested links go for review before entering the database, so nobody can vandalize it. Your suggestion shows here as a dashed gold preview until then.</p>
-  <div class="tabs"><button id="tab-add" aria-pressed="true">＋ Add a link</button><button id="tab-path" aria-pressed="false">How are they connected?</button></div>
   <div id="pane-add">
+    <p class="sub">Suggested links go for review before entering the database, so nobody can vandalize it. Your suggestion shows here as a dashed gold preview until then.</p>
     <div class="fld"><label>Person A</label><input type="search" id="pick-a" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-a" hidden></div><span id="chosen-a"></span></div>
     <div class="fld"><label>Relationship — A is the … of B</label>
       <select id="reltype"><option value="teacher of">teacher of</option><option value="parent of">parent of</option><option value="sibling of">sibling of</option><option value="passed office to">predecessor in office to (passed office to)</option></select></div>
@@ -185,7 +192,34 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
     </div>
     <div class="pend" id="pendwrap"><h3>Pending suggestions (on this device)</h3><div id="pendlist"></div></div>
   </div>
+  <div id="pane-rabbi" hidden>
+    <p class="sub">Suggested rabbis go for review before entering the database, so nobody can vandalize it. Nothing is added until it is checked and approved.</p>
+    <div class="fld"><label>English / main name *</label><input type="text" id="r-name" placeholder="e.g. Rav Hershel Schachter" autocomplete="off"><p class="guide">Use the name most people know him by — formal names go in Other names.</p></div>
+    <div id="rdup"></div>
+    <div class="idprev" id="rid"></div>
+    <div class="fld"><label>Hebrew name</label><input type="text" id="r-heb" placeholder="e.g. צבי שכטר" autocomplete="off"></div>
+    <div class="fld"><label>Other names</label><input type="text" id="r-other" placeholder="Full name; acronyms; titles; alternate spellings — separated by semicolons" autocomplete="off"></div>
+    <div class="fld"><label>Born (year)</label><input type="text" id="r-born" placeholder="e.g. 1941, or c. 1040" autocomplete="off"></div>
+    <div class="fld"><label>Died (year — blank if living)</label><input type="text" id="r-died" placeholder="e.g. 2013" autocomplete="off"></div>
+    <div class="fld"><label>Places lived</label><input type="text" id="r-places" placeholder="e.g. Scranton; New York" autocomplete="off"></div>
+    <div class="fld"><label>Era</label><select id="r-era"><option value="">— choose —</option><option>Biblical</option><option>Navi</option><option>Tanna</option><option>Amora</option><option>Savora</option><option>Gaon</option><option>Rishon</option><option selected>Acharon</option></select></div>
+    <div class="fld"><label>Notes</label><textarea id="r-notes" rows="3" placeholder="Who was he? Where did he learn and teach?"></textarea></div>
+    <div class="fld"><label>Books he wrote (optional)</label><input type="text" id="r-books" placeholder="Titles, separated by semicolons" autocomplete="off"></div>
+    <div class="fld"><label>Connect him to someone already in the web (optional)</label><input type="search" id="pick-e" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-e" hidden></div><span id="chosen-e"></span></div>
+    <div class="fld"><label>That person is his…</label><select id="r-rel"><option value="teacher">teacher</option><option value="father">father</option><option value="student">student</option><option value="son">son</option></select></div>
+    <div class="fld"><label>Source — how do you know? *</label><textarea id="r-source" rows="2" placeholder="e.g. Yeshiva University biography; Wikipedia; Jewish Encyclopedia"></textarea></div>
+    <div class="fld"><label>Your name (optional)</label><input type="text" id="r-by" placeholder="" autocomplete="off"></div>
+    <div id="rmsg"></div>
+    <div class="rowbtns">
+      <button class="toolbtn primary" id="rsuggest">Add suggestion</button>
+      <button class="toolbtn" id="rsendgh">Send for review (GitHub)</button>
+      <button class="toolbtn" id="rcopysug">Copy suggestion</button>
+      <span class="sp"></span><button class="toolbtn" id="close3">Close</button>
+    </div>
+    <div class="pend"><h3>Pending rabbi suggestions (on this device)</h3><div id="rpendlist"></div></div>
+  </div>
   <div id="pane-path" hidden>
+    <p class="sub">Trace the chain between two people — by default, student up to teacher, all the way up.</p>
     <div class="fld"><label>From — the student</label><input type="search" id="pick-c" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-c" hidden></div><span id="chosen-c"></span></div>
     <div class="fld"><label>Up to — the teacher</label><input type="search" id="pick-d" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-d" hidden></div><span id="chosen-d"></span></div>
     <div class="fld"><label>Connection type</label><select id="pathmode"><option value="up" selected>Teacher chain — student up to teacher (default)</option><option value="teachers">Teachers only, any direction</option><option value="all">All relationships (family &amp; succession too)</option></select></div>
@@ -450,7 +484,7 @@ function connections(id){
 }
 function drawPanel(){
   const n=node(state.sel),el=$('#panel');
-  if(!state.sel){el.innerHTML=`<h2>The big web</h2><p class="note">${P.size.toLocaleString()} people, from Adam HaRishon to today. Click any name in the web to see that person and how they connect to others. Everything is described from the point of view of the person you click.</p><p class="also">Use the search box to jump to someone, <b>＋ Add a link</b> to suggest a connection, or <b>How are they connected?</b> to trace a path between two people.</p>${PENDING.length?`<div class="pend"><h3>Pending link suggestions</h3>${PENDING.map((x,i)=>`<div class="penditem"><span>${esc(sentence(x.a,x.b,x.type))}</span><button data-pend="${i}" title="Remove">✕</button></div>`).join('')}</div>`:''}`;el.querySelectorAll('[data-pend]').forEach(b=>b.onclick=()=>{PENDING.splice(+b.dataset.pend,1);savePending();render()});return}
+  if(!state.sel){el.innerHTML=`<h2>The big web</h2><p class="note">${P.size.toLocaleString()} people, from Adam HaRishon to today. Click any name in the web to see that person and how they connect to others. Everything is described from the point of view of the person you click.</p><p class="also">Use the search box to jump to someone, <b>＋ Add a link</b> or <b>＋ Add a rabbi</b> to suggest an addition, or <b>How are they connected?</b> to trace a path between two people.</p>${PENDING.length?`<div class="pend"><h3>Pending link suggestions</h3>${PENDING.map((x,i)=>`<div class="penditem"><span>${esc(sentence(x.a,x.b,x.type))}</span><button data-pend="${i}" title="Remove">✕</button></div>`).join('')}</div>`:''}`;el.querySelectorAll('[data-pend]').forEach(b=>b.onclick=()=>{PENDING.splice(+b.dataset.pend,1);savePending();render()});return}
   if(!n){el.innerHTML='<div class="empty">Pick a name</div>';return}
   let h='';
   if(n.kind==='b'){
@@ -513,17 +547,19 @@ const pname=id=>{const n=P.get(id);return n?nm(n)+yrs(n):id};
 function parseYear(s){if(!s)return null;const m=String(s).match(/(\d{1,4})/);if(!m)return null;let y=+m[1];if(/BCE/i.test(s))y=-y;return y}
 const RELWORD={'teacher of':'is the teacher of','parent of':'is the parent of','sibling of':'is the sibling of','passed office to':'passed office to'};
 const sentence=(a,b,t)=>a&&b?`${pname(a)} ${RELWORD[t]||t} ${pname(b)}`:'Pick two people to see the link.';
-let pick={a:null,b:null,c:null,d:null};
+let pick={a:null,b:null,c:null,d:null,e:null};
+let PENDING_RABBIS=[];try{PENDING_RABBIS=JSON.parse(localStorage.getItem('wor-pending-rabbis')||'[]')}catch(e){PENDING_RABBIS=[]}
+const savePendingRabbis=()=>{try{localStorage.setItem('wor-pending-rabbis',JSON.stringify(PENDING_RABBIS))}catch(e){}};
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 function setupPicker(key){
   const inp=$('#pick-'+key),res=$('#res-'+key),ch=$('#chosen-'+key);let tm=null;
   const show=()=>{ch.innerHTML=pick[key]?`<span class="picked">${esc(pname(pick[key]))}<button data-clear="${key}" title="Clear">✕</button></span>`:'';
-    const c=ch.querySelector('[data-clear]');if(c)c.onclick=()=>{pick[key]=null;inp.value='';show();refreshForm()}};
+    const c=ch.querySelector('[data-clear]');if(c)c.onclick=()=>{pick[key]=null;inp.value='';show();refreshForm();refreshRabbi()}};
   inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{const v=inp.value.trim().toLowerCase();if(!v){res.hidden=true;return}
     const hits=[];for(const e of SEARCH){if(e.n.kind!=='p')continue;if(e.hay.includes(v)){hits.push(e.n);if(hits.length>=10)break}}
     res.innerHTML=hits.map(n=>`<button data-id="${n.id}">${esc(nm(n))}${esc(yrs(n))}${n.other?'<br><small>'+esc(n.other.split(';').slice(0,2).join(';'))+'</small>':''}</button>`).join('')||'<div class="empty">No match</div>';
     res.hidden=false},60)});
-  res.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick[key]=b.dataset.id;inp.value='';res.hidden=true;show();refreshForm()});
+  res.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick[key]=b.dataset.id;inp.value='';res.hidden=true;show();refreshForm();refreshRabbi()});
   inp.addEventListener('blur',()=>setTimeout(()=>res.hidden=true,180));
   return show;
 }
@@ -566,6 +602,75 @@ function validForm(){const w=linkWarnings(pick.a,pick.b,$('#reltype').value);
   if(!pick.a||!pick.b){toast('Pick both people first');return false}
   if(w.some(x=>x[0]==='err')){toast('Fix the problem shown above first');return false}
   return true}
+function slugify(name){
+  let base=(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+    .replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  if(!base)base='rabbi';
+  let id=base,n=2;
+  while(P.has(id)||B.has(id)||PENDING_RABBIS.some(x=>x.id===id)){id=base+'-'+n;n++}
+  return id;
+}
+function rabbiFields(){
+  const v=id=>$('#'+id).value.trim();
+  return {name:v('r-name'),heb:v('r-heb'),other:v('r-other'),born:v('r-born'),died:v('r-died'),
+    places:v('r-places'),era:$('#r-era').value,notes:v('r-notes'),books:v('r-books'),
+    source:v('r-source'),by:v('r-by'),connect:pick.e,rel:$('#r-rel').value};
+}
+function duplicateMatches(f){
+  const phrases=[f.name,...f.other.split(';')].map(x=>x.trim().toLowerCase()).filter(x=>x.length>=3);
+  if(!phrases.length)return [];
+  const hits=[];
+  for(const e of SEARCH){if(e.n.kind!=='p')continue;
+    if(phrases.some(ph=>e.hay.includes(ph))){hits.push(e.n);if(hits.length>=6)break}}
+  return hits;
+}
+function refreshRabbi(){
+  const f=rabbiFields();
+  const dup=f.name?duplicateMatches(f):[];
+  $('#rdup').innerHTML=dup.length?`<div class="dupbox"><b>Already in the web?</b> Possible matches — check the years before adding a duplicate:<ul>${dup.map(n=>`<li>${esc(nm(n))}${esc(yrs(n))}${n.other?' — <small>'+esc(n.other.split(';').slice(0,2).join(';'))+'</small>':''}</li>`).join('')}</ul></div>`:'';
+  $('#rid').textContent=f.name?'Proposed ID: '+slugify(f.name):'';
+  const w=[],by=parseYear(f.born),dy=parseYear(f.died);
+  if(by!=null&&dy!=null&&by>dy)w.push(['err',`Chronology problem: born (${f.born}) after he died (${f.died}).`]);
+  if(f.name&&!f.source)w.push(['warn','Please add a source — where does this information come from?']);
+  $('#rmsg').innerHTML=w.map(([k,m])=>`<div class="${k}">${esc(m)}</div>`).join('');
+  renderRabbiPending();
+}
+function renderRabbiPending(){
+  $('#rpendlist').innerHTML=PENDING_RABBIS.length?PENDING_RABBIS.map((x,i)=>`<div class="penditem"><span>${esc(x.name)}${x.born||x.died?' ('+esc(x.born||'?')+' – '+esc(x.died||'present')+')':''} <small>${esc(x.id)}</small></span><button data-rpend="${i}" title="Remove">✕ remove</button></div>`).join(''):'<div class="miss">None yet.</div>';
+  $('#rpendlist').querySelectorAll('[data-rpend]').forEach(b=>b.onclick=()=>{PENDING_RABBIS.splice(+b.dataset.rpend,1);savePendingRabbis();refreshRabbi()});
+}
+function rabbiSuggestion(){
+  const f=rabbiFields();f.id=slugify(f.name);return f;
+}
+function rabbiText(){
+  const f=rabbiSuggestion();
+  const lines=[`Rabbi suggestion for Web of Rabbis`,`Proposed ID: ${f.id}`,`English/main name: ${f.name}`];
+  if(f.heb)lines.push('Hebrew name: '+f.heb);
+  if(f.other)lines.push('Other names: '+f.other);
+  if(f.born)lines.push('Born: '+f.born);
+  lines.push('Died: '+(f.died||'(living / unknown)'));
+  if(f.places)lines.push('Places lived: '+f.places);
+  if(f.era)lines.push('Era: '+f.era);
+  if(f.notes)lines.push('Notes: '+f.notes);
+  if(f.books)lines.push('Books: '+f.books);
+  if(f.connect){
+    const relMap={teacher:['teacher of',f.connect,f.id],father:['parent of',f.connect,f.id],
+      student:['teacher of',f.id,f.connect],son:['parent of',f.id,f.connect]};
+    const [type,from,to]=relMap[f.rel];
+    lines.push(`Connection: ${pname(f.connect)} is his ${f.rel}`);
+    lines.push(`Link: From ID: ${from} / To ID: ${to} / Type: ${type}`);
+  }
+  if(f.source)lines.push('Source: '+f.source);
+  if(f.by)lines.push('Suggested by: '+f.by);
+  return lines.join('\n');
+}
+function validRabbi(){
+  const f=rabbiFields();
+  if(!f.name){toast('Enter his name first');return false}
+  const by=parseYear(f.born),dy=parseYear(f.died);
+  if(by!=null&&dy!=null&&by>dy){toast('Fix the born/died years first');return false}
+  return true;
+}
 function findPath(a,b,mode){
   if(!a||!b)return null;if(a===b)return [];
   mode=mode||'up';
@@ -587,24 +692,35 @@ function findPath(a,b,mode){
     .filter(l=>l.type!=='wrote'&&l.type!=='commentary on'&&(!allowedTypes||allowedTypes.has(l.type)))
     .map(l=>({o:l.a===id?l.b:l.a,link:l})));
 }
-function openTool(tab){
-  $('#overlay').hidden=false;$('#sidetab').hidden=true;
-  const add=tab!=='path';
-  $('#pane-add').hidden=!add;$('#pane-path').hidden=add;
-  $('#tab-add').setAttribute('aria-pressed',add);$('#tab-path').setAttribute('aria-pressed',!add);
-  $('#mtitle').textContent=add?'Add a link':'How are they connected?';
-  if(add){if(state.sel&&P.has(state.sel)&&!pick.a){pick.a=state.sel;showPickers.a()}refreshForm()}
+const TOOLTITLES={add:'＋ Add a link',rabbi:'＋ Add a rabbi',path:'How are they connected?'};
+function openTool(tool){
+  $('#overlay').hidden=false;$('#sidetabs').hidden=true;
+  $('#pane-add').hidden=tool!=='add';
+  $('#pane-rabbi').hidden=tool!=='rabbi';
+  $('#pane-path').hidden=tool!=='path';
+  $('#mtitle').textContent=TOOLTITLES[tool]||tool;
+  if(tool==='add'){if(state.sel&&P.has(state.sel)&&!pick.a){pick.a=state.sel;showPickers.a()}refreshForm()}
+  if(tool==='rabbi')refreshRabbi();
 }
+function closeTool(){$('#overlay').hidden=true;$('#sidetabs').hidden=false}
 function bindTools(){
-  ['a','b','c','d'].forEach(k=>showPickers[k]=setupPicker(k));
+  ['a','b','c','d','e'].forEach(k=>showPickers[k]=setupPicker(k));
   $('#addlink').onclick=()=>openTool('add');
+  $('#addrabbi').onclick=()=>openTool('rabbi');
   $('#connect').onclick=()=>openTool('path');
-  $('#tab-add').onclick=()=>openTool('add');
-  $('#tab-path').onclick=()=>openTool('path');
-  const close=()=>{$('#overlay').hidden=true;$('#sidetab').hidden=false};
-  $('#close1').onclick=close;$('#close2').onclick=close;$('#closex').onclick=close;
-  $('#sidetab').onclick=()=>openTool('add');
-  $('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')close()});
+  document.querySelectorAll('#sidetabs .sidetab').forEach(b=>b.onclick=()=>openTool(b.dataset.tool));
+  $('#close1').onclick=closeTool;$('#close2').onclick=closeTool;$('#close3').onclick=closeTool;$('#closex').onclick=closeTool;
+  ['r-name','r-heb','r-other','r-born','r-died','r-places','r-notes','r-books','r-source','r-by'].forEach(id=>$('#'+id).addEventListener('input',refreshRabbi));
+  $('#r-era').onchange=refreshRabbi;$('#r-rel').onchange=refreshRabbi;
+  $('#rsuggest').onclick=()=>{if(!validRabbi())return;
+    PENDING_RABBIS.push({...rabbiSuggestion(),ts:Date.now()});
+    savePendingRabbis();refreshRabbi();
+    toast('Rabbi suggestion saved — now send it for review')};
+  $('#rsendgh').onclick=()=>{if(!validRabbi())return;
+    const title='Rabbi suggestion: '+rabbiFields().name;
+    window.open('https://github.com/anewman2006-tech/web-of-rabbis/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(rabbiText()),'_blank')};
+  $('#rcopysug').onclick=async()=>{if(!validRabbi())return;
+    try{await navigator.clipboard.writeText(rabbiText());toast('Copied — paste it to Aaron / Muse')}catch(e){prompt('Copy this suggestion:',rabbiText())}};
   $('#reltype').onchange=refreshForm;
   $('#swap').onclick=()=>{[pick.a,pick.b]=[pick.b,pick.a];showPickers.a();showPickers.b();refreshForm()};
   $('#suggest').onclick=()=>{if(!validForm())return;
@@ -629,7 +745,7 @@ function bindTools(){
       `<div class="pathstep"><button class="chip" data-go="${cur}">${esc(pname(cur))}</button></div>`+
       steps.map(s=>{const o=s.link.a===cur?s.link.b:s.link.a;const lab=describe(s.link,cur);cur=o;
         return `<div class="pathstep"><span class="rel">— ${esc(lab)} →</span><button class="chip" data-go="${o}">${esc(pname(o))}</button></div>`}).join('');
-    out.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('#overlay').hidden=true;$('#sidetab').hidden=false;go(b.dataset.go)})};
+    out.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeTool();go(b.dataset.go)})};
   $('#random').onclick=()=>{const ids=[...P.keys()];go(ids[Math.floor(Math.random()*ids.length)])};
   $('#share').onclick=async()=>{const url=location.href;
     try{await navigator.clipboard.writeText(url);toast(state.sel?'Link to this page copied':'Link copied')}catch(e){prompt('Copy this link:',url)}};
@@ -637,7 +753,7 @@ function bindTools(){
   document.addEventListener('keydown',e=>{
     const tag=(e.target.tagName||'').toLowerCase(),typing=tag==='input'||tag==='textarea'||tag==='select';
     if(e.key==='/'&&!typing){e.preventDefault();$('#q').focus()}
-    if(e.key==='Escape'){$('#res').hidden=true;$('#overlay').hidden=true;$('#sidetab').hidden=false;if(typing)e.target.blur()}});
+    if(e.key==='Escape'){$('#res').hidden=true;closeTool();if(typing)e.target.blur()}});
 }
 let __lw=innerWidth,__lh=innerHeight;addEventListener('resize',()=>{if(Math.abs(innerWidth-__lw)<40&&Math.abs(innerHeight-__lh)<40)return;__lw=innerWidth;__lh=innerHeight;clearTimeout(window.__rz);window.__rz=setTimeout(drawGraph,200)});
 </script>

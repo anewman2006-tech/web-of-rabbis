@@ -1,0 +1,1 @@
+{"description":"Web of Rabbis static site (Cloudflare Workers static assets)","devDependencies":{"wrangler":"^4.0.0"},"name":"web-of-rabbis","private":true,"scripts":{"deploy":"npx wrangler deploy","dev":"npx wrangler dev"},"version":"1.0.0"}

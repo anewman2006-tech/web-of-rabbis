@@ -183,6 +183,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
   <div id="pane-path" hidden>
     <div class="fld"><label>First person</label><input type="search" id="pick-c" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-c" hidden></div><span id="chosen-c"></span></div>
     <div class="fld"><label>Second person</label><input type="search" id="pick-d" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-d" hidden></div><span id="chosen-d"></span></div>
+    <div class="fld"><label>Connection type</label><select id="pathmode"><option value="up" selected>Teacher chain — student up to teacher (default)</option><option value="teachers">Teachers only, any direction</option><option value="all">All relationships (family &amp; succession too)</option></select></div>
     <div class="rowbtns"><button class="toolbtn primary" id="findpath">Find connection</button><span class="sp"></span><button class="toolbtn" id="close2">Close</button></div>
     <div id="pathout" style="margin-top:12px"></div>
   </div>
@@ -560,15 +561,26 @@ function validForm(){const w=linkWarnings(pick.a,pick.b,$('#reltype').value);
   if(!pick.a||!pick.b){toast('Pick both people first');return false}
   if(w.some(x=>x[0]==='err')){toast('Fix the problem shown above first');return false}
   return true}
-function findPath(a,b){
+function findPath(a,b,mode){
   if(!a||!b)return null;if(a===b)return [];
-  const prev=new Map([[a,null]]),q=[a];
-  while(q.length){const id=q.shift();
-    for(const l of (ADJ.get(id)||[])){if(l.type==='wrote'||l.type==='commentary on')continue;
-      const o=l.a===id?l.b:l.a;if(prev.has(o))continue;prev.set(o,{from:id,link:l});
-      if(o===b){const steps=[];let cur=b;while(prev.get(cur)){steps.unshift(prev.get(cur));cur=prev.get(cur).from}return steps}
-      q.push(o)}}
-  return null;
+  mode=mode||'up';
+  const bfs=(start,goal,neighbors)=>{
+    const prev=new Map([[start,null]]),q=[start];
+    while(q.length){const id=q.shift();
+      for(const {o,link} of neighbors(id)){if(prev.has(o))continue;prev.set(o,{from:id,link});
+        if(o===goal){const steps=[];let cur=goal;while(prev.get(cur)){steps.unshift(prev.get(cur));cur=prev.get(cur).from}return steps}
+        q.push(o)}}
+    return null};
+  if(mode==='up'){
+    // student -> teacher, all the way up: Hershel Schachter -> The Rav -> Moshe Soloveitchik -> ...
+    const up=id=>(ADJ.get(id)||[]).filter(l=>l.type==='teacher of'&&l.b===id).map(l=>({o:l.a,link:l}));
+    const down=id=>(ADJ.get(id)||[]).filter(l=>l.type==='teacher of'&&l.a===id).map(l=>({o:l.b,link:l}));
+    return bfs(a,b,up)||bfs(b,a,up)?.slice().reverse().map((s,i,arr)=>({from:i===0?a:arr[i-1].link.a,link:s.link}))||bfs(a,b,id=>[...up(id),...down(id)]);
+  }
+  const allowedTypes=mode==='teachers'?new Set(['teacher of']):null;
+  return bfs(a,b,id=>(ADJ.get(id)||[])
+    .filter(l=>l.type!=='wrote'&&l.type!=='commentary on'&&(!allowedTypes||allowedTypes.has(l.type)))
+    .map(l=>({o:l.a===id?l.b:l.a,link:l})));
 }
 function openTool(tab){
   $('#overlay').hidden=false;
@@ -602,8 +614,9 @@ function bindTools(){
   $('#findpath').onclick=()=>{
     const out=$('#pathout');
     if(!pick.c||!pick.d){out.innerHTML='<div class="warn">Pick both people first.</div>';return}
-    const steps=findPath(pick.c,pick.d);
-    if(steps===null){out.innerHTML=`<div class="warn">No connection found between ${esc(pname(pick.c))} and ${esc(pname(pick.d))} through teacher, family or succession links. They may be in separate islands of the web — a missing link suggestion could join them.</div>`;return}
+    const mode=$('#pathmode').value;
+    const steps=findPath(pick.c,pick.d,mode);
+    if(steps===null){out.innerHTML=`<div class="warn">No ${mode==='all'?'connection':'teacher chain'} found between ${esc(pname(pick.c))} and ${esc(pname(pick.d))}.${mode!=='all'?' Try “All relationships” to include family and succession links.':' They may be in separate islands of the web — a missing link suggestion could join them.'}</div>`;return}
     if(!steps.length){out.innerHTML='<div class="sentence">That is the same person.</div>';return}
     let cur=pick.c;
     out.innerHTML=`<p class="guide">${steps.length} step${steps.length>1?'s':''} from ${esc(pname(pick.c))} to ${esc(pname(pick.d))}:</p>`+

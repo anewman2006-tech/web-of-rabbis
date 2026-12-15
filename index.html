@@ -142,21 +142,21 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:8px;z-index:60;font-size:14px}
 
 /* ---------- welcome screen ---------- */
-#welcome{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:hidden;cursor:pointer;
+#welcome{position:fixed;inset:0;z-index:100;background:#04122e;overflow:hidden;cursor:pointer;
   transition:opacity .65s ease}
 #welcome.gone{opacity:0;pointer-events:none}
 #welcome[hidden]{display:none}
 #welcomecv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .welcome-text{position:absolute;left:0;right:0;bottom:9vh;text-align:center;padding:0 20px;pointer-events:none;
-  text-shadow:0 1px 0 var(--bg),0 0 22px var(--bg),0 0 42px var(--bg);background:radial-gradient(ellipse 62% 105% at 50% 55%,color-mix(in srgb,var(--bg) 72%,transparent),transparent 72%);padding-top:26px;padding-bottom:10px}
-.welcome-text h2{font-size:clamp(38px,7vw,72px);margin:0;font-weight:600;letter-spacing:.01em;color:var(--ink)}
-.welcome-text p{margin:6px 0 0;font-size:clamp(15px,2.4vw,20px);color:var(--muted);font-style:italic}
-.welcome-text .wcounts{font-style:normal;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-top:10px}
-#enterweb{pointer-events:auto;margin-top:22px;background:var(--teach);color:var(--bg);border:0;border-radius:999px;
-  padding:13px 34px;font-size:17px;font-weight:600;box-shadow:0 8px 28px rgba(60,40,0,.35)}
-#enterweb:hover{filter:brightness(1.12)}
-.welcome-skip{position:absolute;top:16px;right:20px;font-size:13px;color:var(--muted);pointer-events:none;
-  text-shadow:0 1px 0 var(--bg),0 0 14px var(--bg)}
+  text-shadow:0 1px 0 rgba(2,10,32,.9),0 0 22px rgba(2,10,32,.9),0 0 42px rgba(2,10,32,.8);background:radial-gradient(ellipse 62% 105% at 50% 55%,rgba(3,15,40,.66),transparent 72%);padding-top:26px;padding-bottom:10px}
+.welcome-text h2{font-size:clamp(38px,7vw,72px);margin:0;font-weight:600;letter-spacing:.01em;color:#eaf4ff}
+.welcome-text p{margin:6px 0 0;font-size:clamp(15px,2.4vw,20px);color:#a9c8f2;font-style:italic}
+.welcome-text .wcounts{font-style:normal;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-top:10px;color:#8fb6ea}
+#enterweb{pointer-events:auto;margin-top:22px;background:#cfe8ff;color:#06204d;border:0;border-radius:999px;
+  padding:13px 34px;font-size:17px;font-weight:600;box-shadow:0 8px 32px rgba(90,160,255,.45)}
+#enterweb:hover{filter:brightness(1.08)}
+.welcome-skip{position:absolute;top:16px;right:20px;font-size:13px;color:#9fc2ee;pointer-events:none;
+  text-shadow:0 1px 0 rgba(2,10,32,.9),0 0 14px rgba(2,10,32,.9)}
 @media (prefers-reduced-motion:reduce){#welcome{transition:none}}
 @media (max-width:820px){
   .main{grid-template-columns:minmax(0,1fr)}
@@ -194,11 +194,11 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
   <aside class="panel" id="panel"><div class="empty">Loading the web…</div></aside>
 </div>
 
-<div id="welcome" role="dialog" aria-label="Welcome to the Web of Rabbis">
+<div id="welcome" role="dialog" aria-label="Welcome to Our Mesorah">
   <canvas id="welcomecv"></canvas>
   <div class="welcome-skip">click anywhere to enter</div>
   <div class="welcome-text">
-    <h2>Web of Rabbis</h2>
+    <h2>Our Mesorah</h2>
     <p>Teachers, students and family — from Adam to today</p>
     <p class="wcounts" id="welcomecounts"></p>
     <button id="enterweb">Enter the web</button>
@@ -545,7 +545,7 @@ function paintBoxNodes(C,inView){
       ctx.fillStyle=end?C.bg:C.muted;ctx.fillText(n.sub,n.x,n.y+13);ctx.globalAlpha=1}});
 }
 
-/* ---------- welcome screen: the web, drifting, filled by a beam of light ---------- */
+/* ---------- welcome screen: blue web, one line of light filling it ---------- */
 let welcomeRaf=0,welcomeDone=false;
 function startWelcome(){
   const ov=$('#welcome');
@@ -554,88 +554,163 @@ function startWelcome(){
   const nodes=scene.nodes,edges=scene.edges;
   const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);
   const bx0=Math.min(...xs),bx1=Math.max(...xs),by0=Math.min(...ys),by1=Math.max(...ys);
-  const bcx=(bx0+bx1)/2,bcy=(by0+by1)/2,bw=Math.max(1,bx1-bx0),bh=Math.max(1,by1-by0);
-  // focal areas: famous hubs spread across the web, falling back to quadrants
-  const byIdW=new Map(nodes.map(n=>[n.id,n]));
-  let focals=['adam-harishon','rashi','rambam','vilna-gaon','baal-shem-tov','hershel-schachter','moshe-rabbeinu','rabbeinu-tam']
-    .map(id=>byIdW.get(id)).filter(Boolean).map(n=>({x:n.x,y:n.y}));
-  if(focals.length<3)focals=[{x:bcx-bw/4,y:bcy-bh/4},{x:bcx+bw/4,y:bcy-bh/5},{x:bcx,y:bcy+bh/4},{x:bcx,y:bcy}];
-  focals=[{x:bcx,y:bcy},...focals,{x:bcx,y:bcy}];
-  const lit=new Float32Array(nodes.length);
-  // map edge endpoints to node indices by matching coordinates once
+  const bw=Math.max(1,bx1-bx0),bh=Math.max(1,by1-by0);
+  // adjacency from scene edges (source point is exact, target point is trimmed)
   const coordIdx=new Map(nodes.map((n,i)=>[n.x.toFixed(2)+','+n.y.toFixed(2),i]));
-  const eIdx=edges.map(e=>[coordIdx.get(e.pts[0].x.toFixed(2)+','+e.pts[0].y.toFixed(2)),e]);
+  const cell=60,grid=new Map();
+  nodes.forEach((n,i)=>{const key=Math.floor(n.x/cell)+','+Math.floor(n.y/cell);
+    if(!grid.has(key))grid.set(key,[]);grid.get(key).push(i)});
+  const nearest=(x,y)=>{let best=-1,bd=1e18;const gx=Math.floor(x/cell),gy=Math.floor(y/cell);
+    for(let r=0;r<4&&best<0;r++)for(let i=gx-r;i<=gx+r;i++)for(let j=gy-r;j<=gy+r;j++){
+      const bucket=grid.get(i+','+j);if(!bucket)continue;
+      bucket.forEach(idx=>{const d=(nodes[idx].x-x)**2+(nodes[idx].y-y)**2;
+        if(d<bd){bd=d;best=idx}})}
+    return best};
+  const adj=nodes.map(()=>[]),edgeEnds=new Array(edges.length).fill(null);
+  edges.forEach((e,ei)=>{const a=coordIdx.get(e.pts[0].x.toFixed(2)+','+e.pts[0].y.toFixed(2));
+    const b=nearest(e.pts[e.pts.length-1].x,e.pts[e.pts.length-1].y);
+    if(a==null||b<0||a===b)return;
+    edgeEnds[ei]=[a,b];adj[a].push([b,ei]);adj[b].push([a,ei])});
+  // one line of light: depth-first walk spot to spot along the connections,
+  // jumping between separate clusters, until the whole web is lit
+  const visited=new Uint8Array(nodes.length),walk=[];
+  const nodeLitAt=new Float64Array(nodes.length).fill(Infinity);
+  const edgeLitAt=new Float64Array(edges.length).fill(Infinity);
+  const edgeLitFrom=new Int32Array(edges.length).fill(-1);
+  const starts=nodes.map((n,i)=>i).sort((a,b)=>nodes[b].deg-nodes[a].deg);
+  let clock=0,prevNode=-1;
+  const pushSeg=(a,b,ei,back)=>{
+    const len=Math.hypot(nodes[b].x-nodes[a].x,nodes[b].y-nodes[a].y)||1;
+    const dur=len*(back?0.45:1);
+    walk.push({a,b,ei,len,t0:clock,dur});
+    if(ei>=0&&edgeLitAt[ei]===Infinity){edgeLitAt[ei]=clock;edgeLitFrom[ei]=a}
+    clock+=dur;
+    if(nodeLitAt[b]===Infinity)nodeLitAt[b]=clock;
+  };
+  starts.forEach(start=>{
+    if(visited[start])return;
+    visited[start]=1;
+    if(prevNode>=0)pushSeg(prevNode,start,-1,true);
+    else nodeLitAt[start]=0;
+    let cur=start;
+    const stack=[[start,0,-1]];
+    while(stack.length){
+      const top=stack[stack.length-1];
+      if(top[1]<adj[cur].length){
+        const [nb,ei]=adj[cur][top[1]++];
+        if(visited[nb])continue;
+        visited[nb]=1;pushSeg(cur,nb,ei,false);cur=nb;stack.push([nb,0,ei]);
+      }else{
+        stack.pop();
+        if(stack.length){const parent=stack[stack.length-1][0];
+          pushSeg(cur,parent,top[2],true);cur=parent}
+      }
+    }
+    prevNode=cur;
+  });
+  // scale the walk to a calm ~45 second fill, then hold, fade back to blue, repeat
+  const FILL=45000,HOLD=2800,FADE=1700,scale=FILL/Math.max(1,clock),CYCLE=FILL+HOLD+FADE;
+  walk.forEach(s=>{s.t0*=scale;s.dur*=scale});
+  for(let i=0;i<nodes.length;i++)if(nodeLitAt[i]<Infinity)nodeLitAt[i]*=scale;
+  for(let i=0;i<edges.length;i++)if(edgeLitAt[i]<Infinity)edgeLitAt[i]*=scale;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SEG=6500;let t0=performance.now();
-  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  window.__welcome={segments:walk.length,fillMs:FILL,
+    visited:nodes.reduce((s,_,i)=>s+(nodeLitAt[i]<Infinity?1:0),0),nodes:nodes.length};
+  const serif=getComputedStyle(document.documentElement).getPropertyValue('--serif');
+  let t0=performance.now(),segI=0,lastCycle=-1,camX=nodes[walk[0].a].x,camY=nodes[walk[0].a].y,lastNow=0;
   function frame(now){
     if(welcomeDone)return;
     const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
     if(cvw.width!==Math.round(W*dpr)||cvw.height!==Math.round(H*dpr)){cvw.width=Math.round(W*dpr);cvw.height=Math.round(H*dpr)}
-    const C=cssColors();
+    const elapsed=reduced?FILL*0.45:Math.max(0,(now||t0)-t0);
+    const cycle=reduced?0:Math.floor(elapsed/CYCLE),ct=reduced?elapsed:elapsed%CYCLE;
+    if(cycle!==lastCycle){lastCycle=cycle;segI=0}
+    while(segI<walk.length-1&&walk[segI].t0+walk[segI].dur<ct)segI++;
+    const seg=walk[segI];
+    const sf=ct>=FILL?1:Math.min(1,Math.max(0,(ct-seg.t0)/Math.max(1,seg.dur)));
+    const hx=nodes[seg.a].x+(nodes[seg.b].x-nodes[seg.a].x)*sf;
+    const hy=nodes[seg.a].y+(nodes[seg.b].y-nodes[seg.a].y)*sf;
+    // lit brightness: full while filling/holding, fading back to blue at reset
+    const litA=ct<FILL+HOLD?1:Math.max(0,1-(ct-FILL-HOLD)/FADE);
+    // zoomed well in, web spilling past every edge; camera follows the light
     const fitK=Math.min(W/(bw*1.12),H/(bh*1.12));
-    let camX=bcx,camY=bcy,k=fitK*1.02,beamX=bcx,beamY=bcy;
-    const elapsed=reduced?SEG*1.5:Math.max(0,(now||t0)-t0);
-    if(!reduced){
-      const total=SEG*(focals.length-1),tt=(elapsed%total)/SEG,seg=Math.floor(tt),f=ease(tt-seg);
-      const a=focals[seg],b=focals[seg+1];
-      camX=a.x+(b.x-a.x)*f;camY=a.y+(b.y-a.y)*f;
-      const zoomIn=seg===0?1.02+0.68*f:(seg===focals.length-2?1.70-0.68*f:1.55+0.18*Math.sin(elapsed/5200));
-      k=fitK*zoomIn;
-      // beam sweeps ahead of the camera, across the visible field
-      const sweep=Math.sin(elapsed/3400)*0.42;
-      beamX=camX+Math.cos(elapsed/9000)*bw*0.16+sweep*(W/k)*0.55;
-      beamY=camY+Math.sin(elapsed/7400)*bh*0.14-Math.cos(elapsed/4100)*(H/k)*0.22;
-    }else{beamX=bcx;beamY=bcy}
-    const beamR=Math.max(W,H)/k*0.52;
-    // parchment ground with a soft golden beam
+    const breathe=reduced?1:1+0.045*Math.sin(elapsed/9000);
+    const k=Math.max(fitK*3.3,W/(bw*0.9),H/(bh*0.9))*breathe;
+    const driftX=reduced?0:Math.sin(elapsed/13000)*W/k*0.035;
+    const driftY=reduced?0:Math.cos(elapsed/11000)*H/k*0.035;
+    let tx=hx+driftX,ty=hy+driftY;
+    const mx=W/k/2,my=H/k/2;
+    tx=bw>2*mx?Math.min(bx1-mx,Math.max(bx0+mx,tx)):(bx0+bx1)/2;
+    ty=bh>2*my?Math.min(by1-my,Math.max(by0+my,ty)):(by0+by1)/2;
+    const dt=lastNow?Math.min(80,(now||t0)-lastNow):16;lastNow=now||t0;
+    const easeCam=reduced?1:1-Math.pow(0.0018,dt/1000);
+    camX+=(tx-camX)*easeCam;camY+=(ty-camY)*easeCam;
+    // deep blue ground
     cx.setTransform(dpr,0,0,dpr,0,0);
-    cx.fillStyle=C.bg;cx.fillRect(0,0,W,H);
-    const bsx=W/2+(beamX-camX)*k,bsy=H/2+(beamY-camY)*k;
-    let g=cx.createRadialGradient(bsx,bsy,0,bsx,bsy,beamR*k);
-    g.addColorStop(0,'rgba(255,214,120,0.38)');g.addColorStop(0.45,'rgba(246,196,92,0.18)');g.addColorStop(1,'rgba(246,196,92,0)');
+    let g=cx.createRadialGradient(W/2,H*0.42,0,W/2,H*0.42,Math.max(W,H)*0.85);
+    g.addColorStop(0,'#0a2a63');g.addColorStop(0.55,'#051a42');g.addColorStop(1,'#020a20');
     cx.fillStyle=g;cx.fillRect(0,0,W,H);
     cx.translate(W/2-camX*k,H/2-camY*k);cx.scale(k,k);
-    const vx0=camX-W/k/2-60,vx1=camX+W/k/2+60,vy0=camY-H/k/2-60,vy1=camY+H/k/2+60;
-    // update how lit each node is — light stays behind the beam
-    for(let i=0;i<nodes.length;i++){const n=nodes[i];
-      const d=Math.hypot(n.x-beamX,n.y-beamY)/beamR;
-      const v=d>=1?0:Math.pow(1-d,1.6);
-      if(v>lit[i])lit[i]=v;else if(!reduced)lit[i]=Math.max(v,lit[i]*0.9992);}
-    // edges: dim base, then golden where lit
-    cx.lineWidth=1.15/k*1.6;cx.setLineDash([]);
-    cx.strokeStyle=C.teach;cx.globalAlpha=0.20;cx.beginPath();
-    edges.forEach(e=>{const a=e.pts[0],b=e.pts[e.pts.length-1];
-      if((a.x<vx0&&b.x<vx0)||(a.x>vx1&&b.x>vx1)||(a.y<vy0&&b.y<vy0)||(a.y>vy1&&b.y>vy1))return;
+    const vx0=camX-mx-40,vx1=camX+mx+40,vy0=camY-my-40,vy1=camY+my+40;
+    const inView=(x,y)=>x>vx0&&x<vx1&&y>vy0&&y<vy1;
+    // unlit blue web
+    cx.lineWidth=1.15/k;cx.setLineDash([]);
+    cx.strokeStyle='rgba(84,146,232,0.34)';cx.beginPath();
+    edges.forEach((e,ei)=>{const ends=edgeEnds[ei];if(!ends)return;
+      const a=nodes[ends[0]],b=nodes[ends[1]];
+      if(!inView(a.x,a.y)&&!inView(b.x,b.y))return;
       cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y)});
-    cx.stroke();cx.globalAlpha=1;
-    cx.strokeStyle='#c9930a';cx.lineWidth=1.7/k*1.6;
-    eIdx.forEach(([i,e])=>{if(i==null)return;const l=lit[i];if(l<0.06)return;
-      const a=e.pts[0],b=e.pts[e.pts.length-1];
-      if((a.x<vx0&&b.x<vx0)||(a.x>vx1&&b.x>vx1)||(a.y<vy0&&b.y<vy0)||(a.y>vy1&&b.y>vy1))return;
-      cx.globalAlpha=Math.min(0.65,l);cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()});
-    cx.globalAlpha=1;
-    // nodes
-    nodes.forEach((n,i)=>{if(n.x<vx0||n.x>vx1||n.y<vy0||n.y>vy1)return;
-      const l=lit[i];
-      if(l>0.25){cx.fillStyle='rgba(255,205,90,'+(0.35*l)+')';
-        cx.beginPath();cx.arc(n.x,n.y,n.r*0.6+4*l/k*1.6,0,6.2832);cx.fill()}
-      cx.fillStyle=l>0.45?'#b8860b':C.teach;
-      cx.globalAlpha=0.35+0.65*Math.max(l,0.25);
-      cx.beginPath();cx.arc(n.x,n.y,n.r*0.62*(1+0.3*l),0,6.2832);cx.fill();cx.globalAlpha=1});
-    // hub labels, brighter in the light
-    const serif=getComputedStyle(document.documentElement).getPropertyValue('--serif');
+    cx.stroke();
+    // lit portion, pale ice-blue, with a soft glow pass
+    if(litA>0){
+      for(const [wdt,alpha] of [[4.6,0.16],[1.8,0.92]]){
+        cx.lineWidth=wdt/k;cx.strokeStyle='rgba(205,235,255,'+(alpha*litA)+')';cx.beginPath();
+        edges.forEach((e,ei)=>{const ends=edgeEnds[ei];if(!ends)return;
+          const lt=edgeLitAt[ei];if(lt===Infinity||ct<lt)return;
+          const a=nodes[ends[0]],b=nodes[ends[1]];
+          if(!inView(a.x,a.y)&&!inView(b.x,b.y))return;
+          const from=edgeLitFrom[ei]===ends[0]?a:b,to=from===a?b:a;
+          const dur=Math.hypot(b.x-a.x,b.y-a.y)*scale;
+          const f=Math.min(1,(ct-lt)/Math.max(1,dur));
+          cx.moveTo(from.x,from.y);
+          cx.lineTo(from.x+(to.x-from.x)*f,from.y+(to.y-from.y)*f)});
+        cx.stroke();
+      }
+    }
+    // nodes: blue, turning bright as the light reaches them
+    nodes.forEach((n,i)=>{if(!inView(n.x,n.y))return;
+      const l=nodeLitAt[i]===Infinity?0:Math.min(1,Math.max(0,(ct-nodeLitAt[i])/650))*litA;
+      const sr=Math.min(10,Math.max(2.2,n.r*0.62*k))*(1+0.3*l)/k;
+      if(l>0.03){cx.fillStyle='rgba(170,220,255,'+(0.30*l)+')';
+        cx.beginPath();cx.arc(n.x,n.y,sr+7*l/k,0,6.2832);cx.fill()}
+      cx.fillStyle=l>0.5?'#eaf7ff':'#4d8fe8';
+      cx.globalAlpha=0.55+0.45*l;
+      cx.beginPath();cx.arc(n.x,n.y,sr,0,6.2832);cx.fill();cx.globalAlpha=1});
+    // hub labels in blue-white, brighter once lit
     cx.textAlign='center';cx.textBaseline='top';
-    nodes.forEach((n,i)=>{if(n.deg<14||n.x<vx0||n.x>vx1||n.y<vy0||n.y>vy1)return;
+    nodes.forEach((n,i)=>{if(n.deg<(W<600?24:15)||!inView(n.x,n.y))return;
+      const l=nodeLitAt[i]===Infinity?0:Math.min(1,Math.max(0,(ct-nodeLitAt[i])/650))*litA;
       cx.font='600 '+(13/k)+'px '+serif;
-      cx.globalAlpha=0.45+0.55*lit[i];
-      cx.lineWidth=3.5/k;cx.strokeStyle=C.bg;
+      cx.lineWidth=3/k;cx.strokeStyle='rgba(2,10,32,0.75)';
       const t=short(nm(n.n));cx.strokeText(t,n.x,n.y+n.r+3/k);
-      cx.fillStyle=C.ink;cx.fillText(t,n.x,n.y+n.r+3/k);cx.globalAlpha=1});
-    // soft vignette so text sits calmly
+      cx.fillStyle='rgba('+(150+105*l|0)+','+(195+60*l|0)+',255,'+(0.55+0.45*l)+')';
+      cx.fillText(t,n.x,n.y+n.r+3/k)});
+    // the one line of light: bright head with a halo
     cx.setTransform(dpr,0,0,dpr,0,0);
-    g=cx.createLinearGradient(0,H*0.55,0,H);
-    g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(58,42,16,0.20)');
+    const hsx=W/2+(hx-camX)*k,hsy=H/2+(hy-camY)*k;
+    const headA=ct<FILL?1:litA;
+    if(headA>0){
+      g=cx.createRadialGradient(hsx,hsy,0,hsx,hsy,110);
+      g.addColorStop(0,'rgba(230,246,255,'+(0.75*headA)+')');
+      g.addColorStop(0.25,'rgba(150,205,255,'+(0.32*headA)+')');
+      g.addColorStop(1,'rgba(150,205,255,0)');
+      cx.fillStyle=g;cx.fillRect(hsx-110,hsy-110,220,220);
+      cx.fillStyle='rgba(255,255,255,'+headA+')';
+      cx.beginPath();cx.arc(hsx,hsy,3.2,0,6.2832);cx.fill();
+    }
+    // gentle vignette so the title sits calmly
+    g=cx.createLinearGradient(0,H*0.5,0,H);
+    g.addColorStop(0,'rgba(1,6,20,0)');g.addColorStop(1,'rgba(1,6,20,0.55)');
     cx.fillStyle=g;cx.fillRect(0,0,W,H);
     if(!reduced)welcomeRaf=requestAnimationFrame(frame);
   }
@@ -650,7 +725,6 @@ function startWelcome(){
   addEventListener('keydown',onKey,true);
   addEventListener('wheel',onWheel,{capture:true,passive:true});
 }
-
 function drawGraph(){
   if(lineage)return drawLineage();
   if(state.mode==='tree')return drawTree();

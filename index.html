@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Web of Rabbis — teachers, students and family from Adam to today</title>
-<meta name="description" content="An interactive web of rabbis and biblical figures: who taught whom, family lines, succession in office, and their books — from Adam HaRishon to today's roshei yeshiva.">
-<meta property="og:title" content="Web of Rabbis">
+<title>Our Mesorah — teachers, students and family from Adam to today</title>
+<meta name="description" content="Our Mesorah — an interactive web of rabbis and biblical figures: who taught whom, family lines, succession in office, and their books — from Adam HaRishon to today's roshei yeshiva.">
+<meta property="og:title" content="Our Mesorah">
 <meta property="og:description" content="Who taught whom, from Adam to today. Explore the connections between rabbis, their teachers, students, family and books.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
@@ -180,7 +180,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
 </head>
 <body>
 <header>
-  <h1>Web of Rabbis <small id="snap"></small></h1>
+  <h1>Our Mesorah <small id="snap"></small></h1>
   <span class="counts" id="counts"></span>
   <div class="search"><input id="q" type="search" placeholder="Search a name, in English or Hebrew…" autocomplete="off"><div class="results" id="res" hidden></div></div>
   <div class="tools">
@@ -203,7 +203,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
   <span>Press <b>/</b> to search.</span>
 </div>
 <div class="main">
-  <div id="stage"><canvas id="cv" data-renderer="canvas-v1" aria-label="Interactive web of rabbis"></canvas><div id="lineagebar" hidden></div><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
+  <div id="stage"><canvas id="cv" data-renderer="canvas-v1" aria-label="Our Mesorah — interactive web of rabbis"></canvas><div id="lineagebar" hidden></div><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
   <aside class="panel" id="panel"><div class="empty">Loading the web…</div></aside>
 </div>
 
@@ -276,7 +276,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
     <div id="pathout" style="margin-top:12px"></div>
   </div>
 </div></div>
-<div class="foot">A snapshot of the “Web of Rabbis” database. Dates and relationships are sourced where possible; biblical-era dates follow traditional chronology and are labeled as such in the notes. <span class="tag m">red</span> means not yet filled in. Corrections and additions are welcome.</div>
+<div class="foot">A snapshot of the “Our Mesorah” database. Dates and relationships are sourced where possible; biblical-era dates follow traditional chronology and are labeled as such in the notes. <span class="tag m">red</span> means not yet filled in. Corrections and additions are welcome.</div>
 
 <script src="d3.min.js"></script>
 <script>
@@ -399,7 +399,7 @@ function describe(l,from){const r=REL[l.type];return l.a===from?r.fwd:r.back}
 
 function resetAll(){lineage=null;state.sel=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}$('#q').value='';render()}
 function render(){
-  document.title='Web of Rabbis';
+  document.title='Our Mesorah';
   $('#reset').hidden=!(state.sel||lineage);$('#reachwrap').style.visibility=(state.sel&&!lineage)?'visible':'hidden';
   const bar=$('#lineagebar');
   if(lineage){bar.hidden=false;bar.innerHTML=`<b>Lineage:</b> ${esc(nm(node(lineage.ids[0])))} → ${esc(nm(node(lineage.ids[lineage.ids.length-1])))} · ${lineage.steps.length} step${lineage.steps.length>1?'s':''} · drag to pan, scroll to zoom<button id="lineageclose">✕ Close lineage</button>`;
@@ -586,50 +586,60 @@ function startWelcome(){
     if(a==null||b<0||a===b)return;
     edgeEnds[ei]=[a,b];adj[a].push([b,ei]);adj[b].push([a,ei])});
   // one line of light: depth-first walk spot to spot along the connections,
-  // jumping between separate clusters, until the whole web is lit
-  const visited=new Uint8Array(nodes.length),walk=[];
-  const nodeLitAt=new Float64Array(nodes.length).fill(Infinity);
-  const edgeLitAt=new Float64Array(edges.length).fill(Infinity);
-  const edgeLitFrom=new Int32Array(edges.length).fill(-1);
-  const starts=nodes.map((n,i)=>i).sort((a,b)=>nodes[b].deg-nodes[a].deg);
-  let clock=0,prevNode=-1;
-  const pushSeg=(a,b,ei,back)=>{
-    const len=Math.hypot(nodes[b].x-nodes[a].x,nodes[b].y-nodes[a].y)||1;
-    const dur=len*(back?0.45:1);
-    walk.push({a,b,ei,len,t0:clock,dur});
-    if(ei>=0&&edgeLitAt[ei]===Infinity){edgeLitAt[ei]=clock;edgeLitFrom[ei]=a}
-    clock+=dur;
-    if(nodeLitAt[b]===Infinity)nodeLitAt[b]=clock;
-  };
-  starts.forEach(start=>{
-    if(visited[start])return;
-    visited[start]=1;
-    if(prevNode>=0)pushSeg(prevNode,start,-1,true);
-    else nodeLitAt[start]=0;
-    let cur=start;
-    const stack=[[start,0,-1]];
-    while(stack.length){
-      const top=stack[stack.length-1];
-      if(top[1]<adj[cur].length){
-        const [nb,ei]=adj[cur][top[1]++];
-        if(visited[nb])continue;
-        visited[nb]=1;pushSeg(cur,nb,ei,false);cur=nb;stack.push([nb,0,ei]);
-      }else{
-        stack.pop();
-        if(stack.length){const parent=stack[stack.length-1][0];
-          pushSeg(cur,parent,top[2],true);cur=parent}
+  // jumping between separate clusters, until the whole web is lit.
+  // Each cycle starts from a RANDOM place in the web.
+  const FILL=3600000,HOLD=30000,FADE=12000,CYCLE=FILL+HOLD+FADE;
+  let walk=[],nodeLitAt=null,edgeLitAt=null,edgeLitFrom=null,scale=1,startNode=0;
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  function buildWalk(){
+    const visited=new Uint8Array(nodes.length);
+    walk=[];nodeLitAt=new Float64Array(nodes.length).fill(Infinity);
+    edgeLitAt=new Float64Array(edges.length).fill(Infinity);
+    edgeLitFrom=new Int32Array(edges.length).fill(-1);
+    const radj=adj.map(list=>shuffle(list.slice()));
+    startNode=Math.floor(Math.random()*nodes.length);
+    const rest=shuffle(nodes.map((n,i)=>i).filter(i=>i!==startNode));
+    const starts=[startNode,...rest];
+    let clock=0,prevNode=-1;
+    const pushSeg=(a,b,ei,back)=>{
+      const len=Math.hypot(nodes[b].x-nodes[a].x,nodes[b].y-nodes[a].y)||1;
+      const dur=len*(back?0.45:1);
+      walk.push({a,b,ei,len,t0:clock,dur});
+      if(ei>=0&&edgeLitAt[ei]===Infinity){edgeLitAt[ei]=clock;edgeLitFrom[ei]=a}
+      clock+=dur;
+      if(nodeLitAt[b]===Infinity)nodeLitAt[b]=clock;
+    };
+    starts.forEach(start=>{
+      if(visited[start])return;
+      visited[start]=1;
+      if(prevNode>=0)pushSeg(prevNode,start,-1,true);
+      else nodeLitAt[start]=0;
+      let cur=start;
+      const stack=[[start,0,-1]];
+      while(stack.length){
+        const top=stack[stack.length-1];
+        if(top[1]<radj[cur].length){
+          const [nb,ei]=radj[cur][top[1]++];
+          if(visited[nb])continue;
+          visited[nb]=1;pushSeg(cur,nb,ei,false);cur=nb;stack.push([nb,0,ei]);
+        }else{
+          stack.pop();
+          if(stack.length){const parent=stack[stack.length-1][0];
+            pushSeg(cur,parent,top[2],true);cur=parent}
+        }
       }
-    }
-    prevNode=cur;
-  });
-  // scale the walk to a very slow ~1 hour fill, then hold, fade back to blue, repeat
-  const FILL=3600000,HOLD=30000,FADE=12000,scale=FILL/Math.max(1,clock),CYCLE=FILL+HOLD+FADE;
-  walk.forEach(s=>{s.t0*=scale;s.dur*=scale});
-  for(let i=0;i<nodes.length;i++)if(nodeLitAt[i]<Infinity)nodeLitAt[i]*=scale;
-  for(let i=0;i<edges.length;i++)if(edgeLitAt[i]<Infinity)edgeLitAt[i]*=scale;
+      prevNode=cur;
+    });
+    // scale the walk to a very slow ~1 hour fill, then hold, fade back to blue, repeat
+    scale=FILL/Math.max(1,clock);
+    walk.forEach(sg=>{sg.t0*=scale;sg.dur*=scale});
+    for(let i=0;i<nodes.length;i++)if(nodeLitAt[i]<Infinity)nodeLitAt[i]*=scale;
+    for(let i=0;i<edges.length;i++)if(edgeLitAt[i]<Infinity)edgeLitAt[i]*=scale;
+    window.__welcome={segments:walk.length,fillMs:FILL,startNode,
+      visited:nodes.reduce((sum,_,i)=>sum+(nodeLitAt[i]<Infinity?1:0),0),nodes:nodes.length};
+  }
+  buildWalk();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.__welcome={segments:walk.length,fillMs:FILL,
-    visited:nodes.reduce((s,_,i)=>s+(nodeLitAt[i]<Infinity?1:0),0),nodes:nodes.length};
   const serif=getComputedStyle(document.documentElement).getPropertyValue('--serif');
   let t0=performance.now(),segI=0,lastCycle=-1,camX=nodes[walk[0].a].x,camY=nodes[walk[0].a].y,lastNow=0;
   function frame(now){
@@ -638,7 +648,8 @@ function startWelcome(){
     if(cvw.width!==Math.round(W*dpr)||cvw.height!==Math.round(H*dpr)){cvw.width=Math.round(W*dpr);cvw.height=Math.round(H*dpr)}
     const elapsed=reduced?FILL*0.45:Math.max(0,(now||t0)-t0);
     const cycle=reduced?0:Math.floor(elapsed/CYCLE),ct=reduced?elapsed:elapsed%CYCLE;
-    if(cycle!==lastCycle){lastCycle=cycle;segI=0}
+    if(cycle!==lastCycle){const restart=lastCycle>=0;lastCycle=cycle;segI=0;
+      if(restart&&!reduced){buildWalk();camX=nodes[startNode].x;camY=nodes[startNode].y}}
     while(segI<walk.length-1&&walk[segI].t0+walk[segI].dur<ct)segI++;
     const seg=walk[segI];
     const sf=ct>=FILL?1:Math.min(1,Math.max(0,(ct-seg.t0)/Math.max(1,seg.dur)));
@@ -700,15 +711,25 @@ function startWelcome(){
       cx.fillStyle=l>0.5?'#eaf7ff':'#4d8fe8';
       cx.globalAlpha=0.55+0.45*l;
       cx.beginPath();cx.arc(n.x,n.y,sr,0,6.2832);cx.fill();cx.globalAlpha=1});
-    // hub labels in blue-white, brighter once lit
+    // names pop up ONLY when the light hits a dot — unlit nodes show no name.
+    // Newly-hit name is prominent (pop scale + full brightness), then settles
+    // slightly faded while lit; all names vanish on reset to blue (litA fade).
     cx.textAlign='center';cx.textBaseline='top';
-    nodes.forEach((n,i)=>{if(n.deg<(W<600?24:15)||!inView(n.x,n.y))return;
-      const l=nodeLitAt[i]===Infinity?0:Math.min(1,Math.max(0,(ct-nodeLitAt[i])/650))*litA;
-      cx.font='600 '+(13/k)+'px '+serif;
-      cx.lineWidth=3/k;cx.strokeStyle='rgba(2,10,32,0.75)';
-      const t=short(nm(n.n));cx.strokeText(t,n.x,n.y+n.r+3/k);
-      cx.fillStyle='rgba('+(150+105*l|0)+','+(195+60*l|0)+',255,'+(0.55+0.45*l)+')';
-      cx.fillText(t,n.x,n.y+n.r+3/k)});
+    if(litA>0)nodes.forEach((n,i)=>{
+      if(nodeLitAt[i]===Infinity||ct<nodeLitAt[i]||!inView(n.x,n.y))return;
+      const age=ct-nodeLitAt[i];
+      const pop=Math.min(1,age/900);                 // gentle pop/fade-in
+      const ease=1-Math.pow(1-pop,3);
+      const fresh=Math.max(0,1-age/20000);           // prominence decays over ~20s
+      const alpha=(0.42+0.58*fresh)*ease*litA;
+      if(alpha<0.02)return;
+      const size=(11.5+3.5*fresh)*(0.82+0.18*ease);
+      cx.font='600 '+(size/k)+'px '+serif;
+      cx.lineWidth=3/k;cx.strokeStyle='rgba(2,10,32,'+(0.78*alpha)+')';
+      const t=short(nm(n.n)),ty=n.y+n.r+3/k-(1-ease)*4/k;
+      cx.strokeText(t,n.x,ty);
+      cx.fillStyle='rgba(235,247,255,'+alpha+')';
+      cx.fillText(t,n.x,ty)});
     // the one line of light: bright head with a halo
     cx.setTransform(dpr,0,0,dpr,0,0);
     const hsx=W/2+(hx-camX)*k,hsy=H/2+(hy-camY)*k;
@@ -1027,7 +1048,7 @@ function renderPending(){
 }
 function suggestionText(){
   const t=$('#reltype').value,note=$('#linknote').value.trim(),by=$('#linkby').value.trim();
-  return `Link suggestion for Web of Rabbis\n${sentence(pick.a,pick.b,t)}\nFrom ID: ${pick.a}\nTo ID: ${pick.b}\nType: ${t}${note?'\nNote/source: '+note:''}${by?'\nSuggested by: '+by:''}`;
+  return `Link suggestion for Our Mesorah\n${sentence(pick.a,pick.b,t)}\nFrom ID: ${pick.a}\nTo ID: ${pick.b}\nType: ${t}${note?'\nNote/source: '+note:''}${by?'\nSuggested by: '+by:''}`;
 }
 function validForm(){const w=linkWarnings(pick.a,pick.b,$('#reltype').value);
   if(!pick.a||!pick.b){toast('Pick both people first');return false}
@@ -1075,7 +1096,7 @@ function rabbiSuggestion(){
 }
 function rabbiText(){
   const f=rabbiSuggestion();
-  const lines=[`Rabbi suggestion for Web of Rabbis`,`Proposed ID: ${f.id}`,`English/main name: ${f.name}`];
+  const lines=[`Rabbi suggestion for Our Mesorah`,`Proposed ID: ${f.id}`,`English/main name: ${f.name}`];
   if(f.heb)lines.push('Hebrew name: '+f.heb);
   if(f.other)lines.push('Other names: '+f.other);
   if(f.born)lines.push('Born: '+f.born);

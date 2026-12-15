@@ -359,6 +359,10 @@ function render(){
   if(lineage){bar.hidden=false;bar.innerHTML=`<b>Lineage:</b> ${esc(nm(node(lineage.ids[0])))} → ${esc(nm(node(lineage.ids[lineage.ids.length-1])))} · ${lineage.steps.length} step${lineage.steps.length>1?'s':''} · drag to pan, scroll to zoom<button id="lineageclose">✕ Close lineage</button>`;
     $('#lineageclose').onclick=resetAll;}
   else bar.hidden=true;
+  const hint=document.querySelector('.hint');
+  if(hint)hint.textContent=(!state.sel&&!lineage&&state.mode==='web')
+    ?'Full web: teacher lines only, in one colour. Click a name to see family and succession too. Drag to move, scroll to zoom.'
+    :'Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi\'s page.';
   drawPanel();drawGraph();
 }
 function setLineage(ids,steps){lineage={ids,steps};state.sel=null;render()}
@@ -443,8 +447,8 @@ function paint(){
     if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e)});
   groups.forEach((edges,key)=>{
     ctx.strokeStyle=key==='pending'||key==='lineage'?C.sel:C[key];
-    ctx.globalAlpha=key==='pending'||key==='lineage'?1:0.75;
-    ctx.lineWidth=key==='lineage'?3.4:key==='pending'?2.6:key==='teach'?2.2:key==='succ'?1.8:key==='work'?1.2:1.6;
+    ctx.globalAlpha=key==='pending'||key==='lineage'?1:(scene.big?0.55:0.75);
+    ctx.lineWidth=key==='lineage'?3.4:key==='pending'?2.6:key==='teach'?(scene.big?1.4:2.2):key==='succ'?1.8:key==='work'?1.2:1.6;
     ctx.setLineDash(key==='fam'?[5,4]:key==='succ'?[2,4]:key==='pending'?[3,5]:[]);
     ctx.beginPath();
     edges.forEach(e=>{e.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y))});
@@ -513,14 +517,25 @@ function drawGraph(){
   if(state.mode==='tree')return drawTree();
   ensureCanvas();if(sim){sim.stop();sim=null}
   const W=$('#stage').clientWidth,H=$('#stage').clientHeight;
-  const {ids,edges,dist}=visible();
+  const vis=visible();const ids=vis.ids,dist=vis.dist;
+  let edges=vis.edges;
+  if(!state.sel){
+    // Full web: layout from every person-to-person link (stable positioning),
+    // regardless of the Teachers/Family/Succession checkboxes, which govern
+    // the selected-person neighborhood view.
+    const all=new Map();
+    L.forEach(l=>{if(!ids.has(l.a)||!ids.has(l.b))return;
+      const k=[l.a,l.b].sort().join('|');if(!all.has(k))all.set(k,{a:l.a,b:l.b,links:[]});all.get(k).links.push(l)});
+    PENDING.forEach(x=>{if(ids.has(x.a)&&ids.has(x.b))all.set('pend|'+x.a+'|'+x.b,{a:x.a,b:x.b,links:[{a:x.a,b:x.b,type:x.type}],pending:true})});
+    edges=[...all.values()];
+  }
   const nodes=[...ids].map(id=>{const n=node(id);const deg=(ADJ.get(id)||[]).length;
     return {id,n,deg,r:state.sel?(n.kind==='b'?8:9+Math.min(14,deg*1.3)):4+Math.min(9,deg*.5),d:dist.get(id),x:0,y:0}});
   const byId=new Map(nodes.map(n=>[n.id,n]));
   const links=edges.map(e=>{const dl=e.links.filter(l=>REL[l.type].dir).sort((x,y)=>TONE_ORDER[REL[x.type].tone]-TONE_ORDER[REL[y.type].tone])[0];
     const tone=e.links.map(l=>REL[l.type].tone).sort((x,y)=>TONE_ORDER[x]-TONE_ORDER[y])[0];
     return {source:byId.get(dl?dl.a:e.a),target:byId.get(dl?dl.b:e.b),e,tone,dir:!!dl,pending:!!e.pending}});
-  const cacheKey=JSON.stringify(['web',state.sel,state.reach,state.era,state.f,PENDING.map(x=>x.a+x.b+x.type).join(',')]);
+  const cacheKey=JSON.stringify(['web',state.sel,state.sel?state.reach:0,state.era,state.sel?state.f:'big-teacher-only',PENDING.map(x=>x.a+x.b+x.type).join(',')]);
   const cached=layoutCache.get(cacheKey);
   if(cached&&nodes.every(n=>cached.has(n.id))){
     nodes.forEach(n=>{const p=cached.get(n.id);n.x=p[0];n.y=p[1]});
@@ -540,15 +555,16 @@ function drawGraph(){
     layoutCache.set(cacheKey,new Map(nodes.map(n=>[n.id,[n.x,n.y]])));
     if(layoutCache.size>24)layoutCache.delete(layoutCache.keys().next().value);
   }
-  const cedges=links.map(d=>{
+  const drawLinks=state.sel?links:links.filter(d=>d.e.links.some(l=>l.type==='teacher of'));
+  const cedges=drawLinks.map(d=>{
     const dx=d.target.x-d.source.x,dy=d.target.y-d.source.y,len=Math.hypot(dx,dy)||1;
     const trim=Math.min((d.target.r||8)+5,len/2);
     const label=(sid(d.source)===state.sel||sid(d.target)===state.sel)
       ?uniq(d.e.links.map(l=>describe(l,state.sel))).join(' · '):null;
     return {pts:[{x:d.source.x,y:d.source.y},{x:d.target.x-dx/len*trim,y:d.target.y-dy/len*trim}],
-      tone:d.tone,dir:d.dir,pending:d.pending,label,
+      tone:state.sel?d.tone:'teach',dir:d.dir,pending:state.sel?d.pending:false,label,
       lx:(d.source.x+d.target.x)/2,ly:(d.source.y+d.target.y)/2-4}});
-  setScene({kind:'web',key:cacheKey,cacheKey,nodes,edges:cedges,minK:.25,maxK:3},W,H,()=>{
+  setScene({kind:'web',big:!state.sel,key:cacheKey,cacheKey,nodes,edges:cedges,minK:.25,maxK:3},W,H,()=>{
     if(!state.sel&&nodes.length){
       const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);
       fitView(Math.min(...xs)-40,Math.max(...xs)+40,Math.min(...ys)-30,Math.max(...ys)+30,1.4,W,H);

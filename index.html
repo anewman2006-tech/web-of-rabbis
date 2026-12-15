@@ -141,6 +141,19 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
 .pathstep .rel{color:var(--muted);font-style:italic;font-size:13px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:8px;z-index:60;font-size:14px}
 
+
+/* ---------- rabbi portraits ---------- */
+.portrait{margin:0 0 12px;text-align:center}
+.portrait a{display:inline-block;line-height:0}
+.portrait img{max-width:min(100%,300px);max-height:340px;width:auto;height:auto;object-fit:contain;
+  border:1px solid var(--line);outline:4px solid var(--chip);outline-offset:-1px;border-radius:4px;
+  box-shadow:0 6px 20px rgba(60,45,20,.25);background:var(--chip)}
+.portrait figcaption{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.45}
+.portrait figcaption a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.monogram{width:84px;height:84px;margin:2px auto 10px;border:1px solid var(--line);border-radius:50%;
+  background:var(--chip);display:flex;align-items:center;justify-content:center;
+  font-family:var(--heb);font-size:36px;color:var(--muted);box-shadow:inset 0 0 0 4px var(--panel)}
+
 /* ---------- welcome screen ---------- */
 #welcome{position:fixed;inset:0;z-index:100;background:#04122e;overflow:hidden;cursor:pointer;
   transition:opacity .65s ease}
@@ -288,7 +301,7 @@ let lineage=null; // {ids:[],steps:[{from,to,link,label}]} — connection chain 
 
 fetch('data.json').then(r=>r.json()).then(init).catch(e=>{$('#panel').innerHTML='<div class="empty">Could not load data.json ('+e+')</div>'});
 
-let NOTES=null,SEARCH=[];
+let NOTES=null,SEARCH=[],IMAGES=null;
 function init(d){
   $('#snap').textContent='snapshot '+d.snapshot;
   $('#counts').textContent=d.people.length.toLocaleString()+' people · '+d.books.length.toLocaleString()+' sefarim · '+d.links.length.toLocaleString()+' links';
@@ -310,6 +323,7 @@ function init(d){
     Object.entries(nt.b||{}).forEach(([id,v])=>{if(B.has(id))B.get(id).note=v});
     if(state.sel)drawPanel()}).catch(()=>{NOTES={p:{},b:{}}});
   if(window.requestIdleCallback)requestIdleCallback(loadNotes,{timeout:2500});else setTimeout(loadNotes,300);
+  fetch('images.json').then(r=>r.ok?r.json():{}).then(im=>{IMAGES=im||{};if(state.sel)drawPanel()}).catch(()=>{IMAGES={}});
   const eras=[...new Set([...P.values()].map(n=>n.era).filter(Boolean))];
   $('#era').innerHTML='<option value="">All eras</option>'+eras.map(e=>`<option>${esc(e)}</option>`).join('');
   PENDING=PENDING.filter(x=>P.has(x.a)&&P.has(x.b));
@@ -890,6 +904,20 @@ function connections(id){
       (rest.length?`<details><summary>${rest.length} more</summary><div class="chips" style="margin-top:6px">${rest.map(x=>chip(x)).join('')}</div></details>`:'');
   }).join('');
 }
+
+function portraitHtml(n){
+  const im=IMAGES&&IMAGES[n.id];
+  if(!im||!im.url){
+    if(IMAGES===null)return '';
+    const ch=(n.he||n.en||'?').trim().charAt(0);
+    return `<div class="monogram" aria-hidden="true">${esc(ch)}</div>`;
+  }
+  const cap=[im.caption||'',im.artist?('· '+im.artist):'',im.license?('· '+im.license):''].join(' ').trim();
+  const src=im.source?` <a href="${esc(im.source)}" target="_blank" rel="noopener">Source</a>`:'';
+  const img=`<img src="${esc(im.url)}" alt="${esc(n.en||n.he||'')}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.portrait').style.display='none'">`;
+  const linked=im.source?`<a href="${esc(im.source)}" target="_blank" rel="noopener" title="Image source">${img}</a>`:img;
+  return `<figure class="portrait">${linked}<figcaption>${esc(cap)}${src}</figcaption></figure>`;
+}
 function drawPanel(){
   const n=node(state.sel),el=$('#panel');
   if(!state.sel&&lineage){
@@ -912,6 +940,7 @@ function drawPanel(){
     if(by.length)h+=sec('Commentaries on this book',`<div class="chips">${by.map(b=>chip(b)).join('')}</div>`);
     if(n.note)h+=sec('Notes',`<div class="note">${esc(n.note)}</div>`);else if(!NOTES)h+=sec('Notes','<div class="miss">Loading notes…</div>');
   }else{
+    h+=portraitHtml(n);
     h+=`<p class="heb">${esc(n.he||'')}</p>`;
     h+=`<h2>${esc(n.en||n.he)}${(n.born||n.died)?` <span class="years">(${esc(n.born||'?')} – ${esc(n.died||'present')})</span>`:''}</h2>`;
     h+=n.he?'':`<div class="also">${miss('Hebrew name')}</div>`;

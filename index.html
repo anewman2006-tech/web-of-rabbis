@@ -217,7 +217,6 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
     <button id="enterweb">Enter the web</button>
   </div>
 </div>
-<script>if(location.hash.length>1)document.getElementById('welcome').hidden=true;</script>
 <div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="false">
   <button class="x" id="closex" title="Close" aria-label="Close">✕</button>
   <h2 id="mtitle">Add a link</h2>
@@ -327,7 +326,7 @@ function init(d){
   const eras=[...new Set([...P.values()].map(n=>n.era).filter(Boolean))];
   $('#era').innerHTML='<option value="">All eras</option>'+eras.map(e=>`<option>${esc(e)}</option>`).join('');
   PENDING=PENDING.filter(x=>P.has(x.a)&&P.has(x.b));
-  const h=location.hash.slice(1);if(h&&(P.has(h)||B.has(h)))state.sel=h;
+  const h=location.hash.slice(1);if(h&&(P.has(h)||B.has(h)))welcomeRestore=h;
   bind();render();
   $('#welcomecounts').textContent=d.people.length.toLocaleString()+' people · '+d.books.length.toLocaleString()+' sefarim · '+d.links.length.toLocaleString()+' links';
   startWelcome();
@@ -560,10 +559,10 @@ function paintBoxNodes(C,inView){
 }
 
 /* ---------- welcome screen: blue web, one line of light filling it ---------- */
-let welcomeRaf=0,welcomeDone=false;
+let welcomeRaf=0,welcomeDone=false,welcomeRestore=null;
 function startWelcome(){
   const ov=$('#welcome');
-  if(!ov||ov.hidden||state.sel||lineage||!scene||scene.kind!=='web'||!scene.big){if(ov)ov.hidden=true;return}
+  if(!ov||ov.hidden||lineage||!scene||scene.kind!=='web'||!scene.big){if(ov)ov.hidden=true;return}
   const cvw=$('#welcomecv'),cx=cvw.getContext('2d');
   const nodes=scene.nodes,edges=scene.edges;
   const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);
@@ -752,7 +751,7 @@ function startWelcome(){
   welcomeRaf=requestAnimationFrame(frame);
   const dismiss=()=>{if(welcomeDone)return;welcomeDone=true;
     cancelAnimationFrame(welcomeRaf);ov.classList.add('gone');
-    setTimeout(()=>{ov.hidden=true;schedulePaint()},700);
+    setTimeout(()=>{ov.hidden=true;if(welcomeRestore){state.sel=welcomeRestore;welcomeRestore=null;render()}else schedulePaint()},700);
     removeEventListener('keydown',onKey,true);removeEventListener('wheel',onWheel,true)};
   const onKey=e=>{if(e.key==='Enter'||e.key==='Escape'||e.key===' '){e.preventDefault();dismiss()}};
   const onWheel=()=>dismiss();

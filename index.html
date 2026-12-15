@@ -50,7 +50,7 @@ h1 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
 .sw{width:18px;height:0;border-top:3px solid;display:inline-block}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:14px;align-items:start}
 #stage{position:relative;height:calc(100vh - 150px);min-height:420px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-svg{width:100%;height:100%;display:block;touch-action:none}
+#cv{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .hint{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--muted);pointer-events:none}
 .node{cursor:pointer}
 .node circle{stroke:var(--bg);stroke-width:2}
@@ -60,7 +60,6 @@ svg{width:100%;height:100%;display:block;touch-action:none}
 .node.sel text{font-weight:700}
 .node.big text{font-size:9px;display:none}
 .node.big.hub text{display:block}
-#svg>g{will-change:transform}
 .resetbtn{background:var(--teach);color:var(--bg);border:0;border-radius:6px;padding:6px 12px;font:inherit}
 .conn{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:4px 0}
 .conn .rel{color:var(--muted);font-size:13px;font-style:italic;min-width:0}
@@ -173,7 +172,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
   <span>Press <b>/</b> to search.</span>
 </div>
 <div class="main">
-  <div id="stage"><svg id="svg"></svg><div id="lineagebar" hidden></div><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
+  <div id="stage"><canvas id="cv" data-renderer="canvas-v1" aria-label="Interactive web of rabbis"></canvas><div id="lineagebar" hidden></div><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
   <aside class="panel" id="panel"><div class="empty">Loading the web…</div></aside>
 </div>
 <div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="false">
@@ -363,146 +362,237 @@ function render(){
   drawPanel();drawGraph();
 }
 function setLineage(ids,steps){lineage={ids,steps};state.sel=null;render()}
+/* ---------- canvas graph renderer (Option A: same look, smooth canvas) ---------- */
+let cv=null,ctx=null,scene=null,hoverNode=null,rafId=0;
+let view={x:0,y:0,k:1};
+const layoutCache=new Map();
+const pointers=new Map();let dragState=null,pinchState=null;
+function cssColors(){const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
+  return {bg:g('--bg'),panel:g('--panel'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),
+    teach:g('--teach'),fam:g('--fam'),work:g('--work'),succ:g('--succ'),sel:g('--sel'),chip:g('--chip'),unsure:g('--unsure')}}
+function ensureCanvas(){
+  if(cv)return cv;
+  cv=$('#cv');ctx=cv.getContext('2d');
+  cv.addEventListener('wheel',e=>{e.preventDefault();if(!scene)return;
+    const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+    zoomAt(mx,my,Math.exp(-e.deltaY*0.0015))},{passive:false});
+  cv.addEventListener('pointerdown',e=>{if(!scene)return;cv.setPointerCapture(e.pointerId);
+    const p=evPos(e);pointers.set(e.pointerId,p);
+    if(pointers.size===2){const ps=[...pointers.values()];
+      pinchState={d:Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y),mx:(ps[0].x+ps[1].x)/2,my:(ps[0].y+ps[1].y)/2,k:view.k,x:view.x,y:view.y};
+      dragState=null;return}
+    const w=toWorld(p.x,p.y),hit=hitNode(w.x,w.y);
+    dragState={sx:p.x,sy:p.y,lx:p.x,ly:p.y,moved:0,node:(hit&&scene.kind==='web')?hit:null,hit,
+      nx:hit?hit.x:0,ny:hit?hit.y:0,vx:view.x,vy:view.y};
+    cv.style.cursor=hit?'pointer':'grabbing'});
+  cv.addEventListener('pointermove',e=>{if(!scene)return;const p=evPos(e);
+    if(pointers.has(e.pointerId))pointers.set(e.pointerId,p);
+    if(pinchState&&pointers.size>=2){const ps=[...pointers.values()];
+      const d=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y),mx=(ps[0].x+ps[1].x)/2,my=(ps[0].y+ps[1].y)/2;
+      const k=clampK(pinchState.k*d/Math.max(1,pinchState.d));
+      const wx=(pinchState.mx-pinchState.x)/pinchState.k,wy=(pinchState.my-pinchState.y)/pinchState.k;
+      view={k,x:mx-wx*k,y:my-wy*k};schedulePaint();return}
+    if(dragState){const dx=p.x-dragState.sx,dy=p.y-dragState.sy;
+      dragState.moved=Math.max(dragState.moved,Math.hypot(dx,dy));
+      if(dragState.node&&dragState.moved>4){dragState.node.x=dragState.nx+dx/view.k;dragState.node.y=dragState.ny+dy/view.k;
+        if(scene.cacheKey&&layoutCache.has(scene.cacheKey))layoutCache.get(scene.cacheKey).set(dragState.node.id,[dragState.node.x,dragState.node.y])}
+      else if(!dragState.node){view.x=dragState.vx+dx;view.y=dragState.vy+dy}
+      schedulePaint();return}
+    if(e.pointerType==='mouse'){const w=toWorld(p.x,p.y),hit=hitNode(w.x,w.y);
+      if(hit!==hoverNode){hoverNode=hit;cv.style.cursor=hit?'pointer':'grab';schedulePaint()}}});
+  const endPointer=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchState=null;
+    if(dragState&&pointers.size===0){const ds=dragState;dragState=null;cv.style.cursor='grab';
+      if(ds.moved<6&&ds.hit)go(ds.hit.id)}};
+  cv.addEventListener('pointerup',endPointer);
+  cv.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);pinchState=null;dragState=null});
+  cv.addEventListener('pointerleave',()=>{if(hoverNode){hoverNode=null;schedulePaint()}});
+  return cv;
+}
+function evPos(e){const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+function clampK(k){const mn=scene?scene.minK:0.12,mx=scene?scene.maxK:3;return Math.min(mx,Math.max(mn,k))}
+function zoomAt(mx,my,f){const k=clampK(view.k*f),wx=(mx-view.x)/view.k,wy=(my-view.y)/view.k;
+  view={k,x:mx-wx*k,y:my-wy*k};schedulePaint()}
+function toWorld(x,y){return {x:(x-view.x)/view.k,y:(y-view.y)/view.k}}
+function hitNode(wx,wy){if(!scene)return null;
+  for(let i=scene.nodes.length-1;i>=0;i--){const n=scene.nodes[i];
+    if(n.w){if(Math.abs(wx-n.x)<=n.w/2&&Math.abs(wy-n.y)<=n.h/2)return n}
+    else{const tol=Math.max(n.r,11/view.k);if((wx-n.x)*(wx-n.x)+(wy-n.y)*(wy-n.y)<=tol*tol)return n}}
+  return null}
+function schedulePaint(){if(rafId)return;rafId=requestAnimationFrame(()=>{rafId=0;paint()})}
+function fitView(x0,x1,y0,y1,maxK,W,H){const sc=Math.min(maxK,(W-24)/Math.max(1,x1-x0),(H-24)/Math.max(1,y1-y0));
+  view={k:sc,x:W/2-sc*(x0+x1)/2,y:H/2-sc*(y0+y1)/2}}
+function setScene(s,W,H,fit){const same=scene&&scene.key===s.key;scene=s;hoverNode=null;
+  if(!same&&fit)fit();schedulePaint()}
+function arrowHead(x,y,ang,size,color){ctx.fillStyle=color;ctx.beginPath();
+  ctx.moveTo(x,y);ctx.lineTo(x-size*Math.cos(ang-0.42),y-size*Math.sin(ang-0.42));
+  ctx.lineTo(x-size*Math.cos(ang+0.42),y-size*Math.sin(ang+0.42));ctx.closePath();ctx.fill()}
+function paint(){
+  if(!scene)return;ensureCanvas();
+  const stage=$('#stage'),W=stage.clientWidth,H=stage.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const C=cssColors();
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  ctx.translate(view.x,view.y);ctx.scale(view.k,view.k);
+  const vx0=-view.x/view.k-80,vy0=-view.y/view.k-80,vx1=(W-view.x)/view.k+80,vy1=(H-view.y)/view.k+80;
+  const inView=(x,y,m)=>x>vx0-m&&x<vx1+m&&y>vy0-m&&y<vy1+m;
+  // edges, batched by style — no DOM writes per frame
+  const groups=new Map();
+  scene.edges.forEach(e=>{const a=e.pts[0],b=e.pts[e.pts.length-1];
+    if(!inView(a.x,a.y,300)&&!inView(b.x,b.y,300))return;
+    const key=e.pending?'pending':e.lineage?'lineage':e.tone;
+    if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e)});
+  groups.forEach((edges,key)=>{
+    ctx.strokeStyle=key==='pending'||key==='lineage'?C.sel:C[key];
+    ctx.globalAlpha=key==='pending'||key==='lineage'?1:0.75;
+    ctx.lineWidth=key==='lineage'?3.4:key==='pending'?2.6:key==='teach'?2.2:key==='succ'?1.8:key==='work'?1.2:1.6;
+    ctx.setLineDash(key==='fam'?[5,4]:key==='succ'?[2,4]:key==='pending'?[3,5]:[]);
+    ctx.beginPath();
+    edges.forEach(e=>{e.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y))});
+    ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    edges.forEach(e=>{if(!e.dir)return;const b=e.pts[e.pts.length-1],a=e.pts[e.pts.length-2]||e.pts[0];
+      arrowHead(b.x,b.y,Math.atan2(b.y-a.y,b.x-a.x),key==='lineage'?11:9,
+        key==='pending'||key==='lineage'?C.sel:C[key])});
+  });
+  // edge labels (selected neighborhood / lineage)
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  scene.edges.forEach(e=>{if(!e.label||!inView(e.lx,e.ly,80))return;
+    ctx.font='italic 11px '+getComputedStyle(document.documentElement).getPropertyValue('--serif');
+    ctx.lineWidth=3;ctx.strokeStyle=C.panel;ctx.strokeText(e.label,e.lx,e.ly);
+    ctx.fillStyle=C.muted;ctx.fillText(e.label,e.lx,e.ly)});
+  if(scene.kind==='web')paintWebNodes(C,inView);else paintBoxNodes(C,inView);
+}
+function paintWebNodes(C,inView){
+  const big=!state.sel;
+  scene.nodes.forEach(n=>{if(!inView(n.x,n.y,40))return;
+    ctx.globalAlpha=big?0.8:n.n.kind==='b'?0.85:n.d===0?1:n.d===1?0.85:0.55;
+    ctx.fillStyle=n.n.kind==='b'?C.work:(!big&&n.id!==state.sel&&n.d>1)?C.muted:C.teach;
+    ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,6.2832);ctx.fill();ctx.globalAlpha=1;
+    ctx.lineWidth=n.id===state.sel?4:2;ctx.strokeStyle=n.id===state.sel?C.sel:C.bg;ctx.stroke();
+    if(n===hoverNode&&n.id!==state.sel){ctx.lineWidth=2.5;ctx.strokeStyle=C.sel;
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r+3,0,6.2832);ctx.stroke()}
+    if(n.n.unsure&&n.n.unsure.size){ctx.fillStyle=C.unsure;ctx.beginPath();
+      ctx.arc(n.x+n.r*0.7,n.y-n.r*0.7,4,0,6.2832);ctx.fill();
+      ctx.lineWidth=1;ctx.strokeStyle=C.panel;ctx.stroke()}});
+  // labels: hubs only at low zoom, more appear as you zoom in
+  const degMin=!big?0:view.k<0.45?20:view.k<0.75?14:view.k<1.2?8:view.k<2?5:3;
+  const serif=getComputedStyle(document.documentElement).getPropertyValue('--serif');
+  const heb=getComputedStyle(document.documentElement).getPropertyValue('--heb');
+  ctx.textAlign='center';ctx.textBaseline='top';
+  scene.nodes.forEach(n=>{if(!inView(n.x,n.y,60))return;
+    if(big&&n.deg<degMin&&n!==hoverNode)return;
+    const he=state.lang==='he'&&n.n.he;
+    ctx.font=(n.id===state.sel?'700 ':'')+((big?10.5:he?14:12)/view.k)+'px '+(he?heb:serif);
+    const t=short(nm(n.n));
+    ctx.lineWidth=3/view.k;ctx.strokeStyle=C.panel;ctx.strokeText(t,n.x,n.y+n.r+3/view.k);
+    ctx.fillStyle=C.ink;ctx.fillText(t,n.x,n.y+n.r+3/view.k)});
+}
+function paintBoxNodes(C,inView){
+  const serif=getComputedStyle(document.documentElement).getPropertyValue('--serif');
+  const heb=getComputedStyle(document.documentElement).getPropertyValue('--heb');
+  scene.nodes.forEach(n=>{if(!inView(n.x,n.y,160))return;
+    const end=n.end,sel=n.id===state.sel;
+    ctx.fillStyle=end||sel?C.teach:C.chip;
+    ctx.strokeStyle=end||sel?C.sel:(n===hoverNode?C.teach:C.line);
+    ctx.lineWidth=end||sel?3:1.5;
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(n.x-n.w/2,n.y-n.h/2,n.w,n.h,n.rad||8);
+    else ctx.rect(n.x-n.w/2,n.y-n.h/2,n.w,n.h);
+    ctx.fill();ctx.stroke();
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    if(n.step){ctx.font='10px '+serif;ctx.fillStyle=end?C.bg:C.muted;ctx.textAlign='left';
+      ctx.fillText(n.step,n.x-n.w/2+8,n.y-n.h/2+10);ctx.textAlign='center'}
+    const he=state.lang==='he'&&node(n.id).he;
+    ctx.font=(scene.kind==='lineage'?'600 14px ':'12px ')+(he?heb:serif);
+    ctx.fillStyle=end||sel?C.bg:C.ink;
+    ctx.fillText(n.label,n.x,n.y+(n.sub?-7:1));
+    if(n.sub){ctx.font='11px '+serif;ctx.globalAlpha=end?0.85:1;
+      ctx.fillStyle=end?C.bg:C.muted;ctx.fillText(n.sub,n.x,n.y+13);ctx.globalAlpha=1}});
+}
 function drawGraph(){
   if(lineage)return drawLineage();
   if(state.mode==='tree')return drawTree();
-  const svg=d3.select('#svg');svg.selectAll('*').remove();if(sim)sim.stop();
+  ensureCanvas();if(sim){sim.stop();sim=null}
   const W=$('#stage').clientWidth,H=$('#stage').clientHeight;
   const {ids,edges,dist}=visible();
   const nodes=[...ids].map(id=>{const n=node(id);const deg=(ADJ.get(id)||[]).length;
-    return {id,n,r:state.sel?(n.kind==='b'?8:9+Math.min(14,deg*1.3)):4+Math.min(9,deg*.5),d:dist.get(id)}});
+    return {id,n,deg,r:state.sel?(n.kind==='b'?8:9+Math.min(14,deg*1.3)):4+Math.min(9,deg*.5),d:dist.get(id),x:0,y:0}});
   const byId=new Map(nodes.map(n=>[n.id,n]));
   const links=edges.map(e=>{const dl=e.links.filter(l=>REL[l.type].dir).sort((x,y)=>TONE_ORDER[REL[x.type].tone]-TONE_ORDER[REL[y.type].tone])[0];
     const tone=e.links.map(l=>REL[l.type].tone).sort((x,y)=>TONE_ORDER[x]-TONE_ORDER[y])[0];
-    return {source:dl?dl.a:e.a,target:dl?dl.b:e.b,e,tone,dir:!!dl,pending:!!e.pending}});
-  const g=svg.append('g');
-  const defs=svg.append('defs');
-  ['teach','fam','succ','work'].forEach(t=>defs.append('marker').attr('id','arr-'+t)
-    .attr('viewBox','0 -5 10 10').attr('refX',9).attr('refY',0).attr('markerWidth',7).attr('markerHeight',7).attr('orient','auto')
-    .append('path').attr('d','M0,-5L10,0L0,5').attr('fill','var(--'+t+')'));
-  zoomer=d3.zoom().scaleExtent([.25,3]).on('zoom',ev=>g.attr('transform',ev.transform));
-  svg.call(zoomer).on('dblclick.zoom',null);
-  const le=g.append('g').selectAll('path').data(links).join('line').attr('class',d=>'edge '+d.tone+(d.pending?' pending':'')).attr('marker-end',d=>d.dir?'url(#arr-'+d.tone+')':null);
-  const ll=g.append('g').selectAll('text').data(links.filter(d=>sid(d.source)===state.sel||sid(d.target)===state.sel)).join('text').attr('class','elabel')
-    .text(d=>uniq(d.e.links.map(l=>describe(l,state.sel===sid(d.source)?sid(d.source):sid(d.target)))).join(' · ').replace(/^/,'')).each(function(d){
-      // label is from the selected person's point of view
-      const sel=state.sel,other=sid(d.source)===sel?sid(d.target):sid(d.source);
-      d3.select(this).text(uniq(d.e.links.map(l=>describe(l,sel))).join(' · '))});
-  const ng=g.append('g').selectAll('g').data(nodes).join('g').attr('class',d=>'node'+(d.id===state.sel?' sel':'')+(state.sel?'':(' big'+(((ADJ.get(d.id)||[]).length>=14)?' hub':''))))
-    .on('click',(ev,d)=>{if(ev.defaultPrevented)return;go(d.id)})
-    .call(d3.drag().on('start',(ev,d)=>{if(!ev.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y})
-      .on('drag',(ev,d)=>{d.fx=ev.x;d.fy=ev.y})
-      .on('end',(ev,d)=>{if(!ev.active)sim.alphaTarget(0);if(d.id!==state.sel||state.mode==='tree'){d.fx=null;d.fy=null}}));
-  ng.append('circle').attr('r',d=>d.r).attr('fill',d=>d.n.kind==='b'?'var(--work)':(!state.sel||d.id===state.sel||d.d<=1)?'var(--teach)':'var(--muted)')
-    .attr('fill-opacity',d=>!state.sel?.8:d.n.kind==='b'?.85:d.d===0?1:d.d===1?.85:.55);
-  ng.filter(d=>d.n.unsure&&d.n.unsure.size).append('circle').attr('r',4).attr('cx',d=>d.r*.7).attr('cy',d=>-d.r*.7).attr('fill','var(--unsure)').attr('stroke','var(--panel)').attr('stroke-width',1);
-  ng.append('text').attr('class',d=>state.lang==='he'&&d.n.he?'he':'').attr('y',d=>d.r+14).text(d=>short(nm(d.n)));
-  const lay=layers(ids,edges);
-  nodes.forEach((n,i)=>{const a=i*2.39996,r=14*Math.sqrt(i);n.x=W/2+Math.cos(a)*r;n.y=H/2+Math.sin(a)*r*.7});
-  const sel=byId.get(state.sel);
-  sim=d3.forceSimulation(nodes)
-    .force('link',d3.forceLink(links).id(d=>d.id).distance(state.sel?150:55).strength(state.sel?.35:.5))
-    .force('charge',d3.forceManyBody().strength(state.sel?-750:-140).distanceMax(state.sel?900:300))
-    .force('collide',d3.forceCollide(d=>d.r+(state.sel?40:10)).iterations(1))
-    .alphaDecay(.055).velocityDecay(.55);
-  if(state.mode==='tree'){
-    const vals=[...lay.values()],mn=Math.min(...vals),mx=Math.max(...vals),span=Math.max(1,mx-mn);
-    const gap=Math.min(150,(H-120)/span);
-    sim.force('y',d3.forceY(d=>H/2+((lay.get(d.id)||0)-(mn+mx)/2)*gap).strength(.9))
-       .force('x',d3.forceX(W/2).strength(.04));
+    return {source:byId.get(dl?dl.a:e.a),target:byId.get(dl?dl.b:e.b),e,tone,dir:!!dl,pending:!!e.pending}});
+  const cacheKey=JSON.stringify(['web',state.sel,state.reach,state.era,state.f,PENDING.map(x=>x.a+x.b+x.type).join(',')]);
+  const cached=layoutCache.get(cacheKey);
+  if(cached&&nodes.every(n=>cached.has(n.id))){
+    nodes.forEach(n=>{const p=cached.get(n.id);n.x=p[0];n.y=p[1]});
   }else{
-    sim.force('x',d3.forceX(W/2).strength(.03)).force('y',d3.forceY(H/2).strength(.03));
+    nodes.forEach((n,i)=>{const a=i*2.39996,r=14*Math.sqrt(i);n.x=W/2+Math.cos(a)*r;n.y=H/2+Math.sin(a)*r*.7});
+    const sel=byId.get(state.sel);
+    sim=d3.forceSimulation(nodes)
+      .force('link',d3.forceLink(links).id(d=>d.id).distance(state.sel?150:55).strength(state.sel?.35:.5))
+      .force('charge',d3.forceManyBody().strength(state.sel?-750:-140).distanceMax(state.sel?900:300))
+      .force('collide',d3.forceCollide(d=>d.r+(state.sel?40:10)).iterations(1))
+      .alphaDecay(.055).velocityDecay(.55)
+      .force('x',d3.forceX(W/2).strength(.03)).force('y',d3.forceY(H/2).strength(.03));
     if(sel){sel.fx=W/2;sel.fy=H/2}
+    sim.alpha(1);
+    for(let i=0;i<(state.sel?70:90);i++)sim.tick();
+    sim.stop();sim=null;
+    layoutCache.set(cacheKey,new Map(nodes.map(n=>[n.id,[n.x,n.y]])));
+    if(layoutCache.size>24)layoutCache.delete(layoutCache.keys().next().value);
   }
-  const tick=()=>{
-    le.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y)
-      .attr('x2',d=>{const dx=d.target.x-d.source.x,dy=d.target.y-d.source.y,len=Math.hypot(dx,dy)||1;return d.target.x-dx/len*Math.min((d.target.r||8)+5,len/2)})
-      .attr('y2',d=>{const dx=d.target.x-d.source.x,dy=d.target.y-d.source.y,len=Math.hypot(dx,dy)||1;return d.target.y-dy/len*Math.min((d.target.r||8)+5,len/2)});
-    ll.attr('x',d=>(d.source.x+d.target.x)/2).attr('y',d=>(d.source.y+d.target.y)/2-4);
-    ng.attr('transform',d=>`translate(${d.x},${d.y})`)};
-  sim.on('tick',tick);
-  sim.alpha(1);
-  for(let i=0;i<(state.sel?70:90);i++)sim.tick();
-  tick();
-  if(!state.sel){
-    const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);
-    const x0=Math.min(...xs)-40,x1=Math.max(...xs)+40,y0=Math.min(...ys)-30,y1=Math.max(...ys)+30;
-    const sc=Math.min(1.4,(W-20)/(x1-x0),(H-20)/(y1-y0));
-    svg.call(zoomer.transform,d3.zoomIdentity.translate(W/2-sc*(x0+x1)/2,H/2-sc*(y0+y1)/2).scale(sc));
-  }
+  const cedges=links.map(d=>{
+    const dx=d.target.x-d.source.x,dy=d.target.y-d.source.y,len=Math.hypot(dx,dy)||1;
+    const trim=Math.min((d.target.r||8)+5,len/2);
+    const label=(sid(d.source)===state.sel||sid(d.target)===state.sel)
+      ?uniq(d.e.links.map(l=>describe(l,state.sel))).join(' · '):null;
+    return {pts:[{x:d.source.x,y:d.source.y},{x:d.target.x-dx/len*trim,y:d.target.y-dy/len*trim}],
+      tone:d.tone,dir:d.dir,pending:d.pending,label,
+      lx:(d.source.x+d.target.x)/2,ly:(d.source.y+d.target.y)/2-4}});
+  setScene({kind:'web',key:cacheKey,cacheKey,nodes,edges:cedges,minK:.25,maxK:3},W,H,()=>{
+    if(!state.sel&&nodes.length){
+      const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);
+      fitView(Math.min(...xs)-40,Math.max(...xs)+40,Math.min(...ys)-30,Math.max(...ys)+30,1.4,W,H);
+    }else view={x:0,y:0,k:1};
+  });
 }
 function drawLineage(){
-  const svg=d3.select('#svg');svg.selectAll('*').remove();if(sim){sim.stop();sim=null}
+  ensureCanvas();if(sim){sim.stop();sim=null}
   const W=$('#stage').clientWidth,H=$('#stage').clientHeight;
   const ids=lineage.ids,steps=lineage.steps,n=ids.length;
   const BW=232,BH=52,GX=54,GY=40,CW=BW+GX,RH=BH+GY;
-  // Short chains: one vertical column, student at the bottom, teacher at the top.
-  // Long chains: serpentine columns so labels stay readable; pan/zoom to follow.
   let cols=1,rows=n;
-  if(n>14){rows=Math.max(8,Math.floor(H/ (RH*0.62)));cols=Math.ceil(n/rows);rows=Math.ceil(n/cols)}
+  if(n>14){rows=Math.max(8,Math.floor(H/(RH*0.62)));cols=Math.ceil(n/rows);rows=Math.ceil(n/cols)}
   const pos=new Map();
-  ids.forEach((id,i)=>{
-    const col=Math.floor(i/rows),within=i%rows;
-    const row=(col%2===0)?(rows-1-within):within; // alternate direction per column
-    pos.set(id,{x:col*CW,y:row*RH,i});
-  });
-  const g=svg.append('g');
-  const defs=svg.append('defs');
-  defs.append('marker').attr('id','arr-lineage')
-    .attr('viewBox','0 -5 10 10').attr('refX',9).attr('refY',0).attr('markerWidth',6).attr('markerHeight',6).attr('orient','auto')
-    .append('path').attr('d','M0,-5L10,0L0,5').attr('fill','var(--sel)');
-  zoomer=d3.zoom().scaleExtent([.12,3]).on('zoom',ev=>g.attr('transform',ev.transform));
-  svg.call(zoomer).on('dblclick.zoom',null);
-  // edges between consecutive people, arrow in the direction of the link itself
-  steps.forEach(st=>{
+  ids.forEach((id,i)=>{const col=Math.floor(i/rows),within=i%rows;
+    const row=(col%2===0)?(rows-1-within):within;
+    pos.set(id,{x:col*CW,y:row*RH,i})});
+  const nodes=ids.map((id,i)=>{const p=pos.get(id),person=node(id);
+    return {id,x:p.x,y:p.y,w:BW,h:BH,rad:9,end:i===0||i===n-1,step:'#'+(i+1),
+      label:short(nm(person)).slice(0,30),
+      sub:(person.born||person.died)?`${person.born||'?'} – ${person.died||'present'}`:''}});
+  const cedges=steps.map(st=>{
     const pa=pos.get(st.from),pb=pos.get(st.to);
-    // draw from link.a to link.b so arrowheads mean teacher->student etc.
     const p1=pos.get(st.link.a),p2=pos.get(st.link.b);
     let x1=p1.x,y1=p1.y,x2=p2.x,y2=p2.y;
-    if(x1===x2){ // vertical: trim to box edges
-      const dir=y2>y1?1:-1;y1+=dir*BH/2;y2-=dir*(BH/2+4);
-    }else if(y1===y2){ // horizontal hop between columns
-      const dir=x2>x1?1:-1;x1+=dir*BW/2;x2-=dir*(BW/2+4);
-    }else{ // diagonal column hop: trim roughly
-      const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1;
-      x1+=dx/len*BW/2*.8;y1+=dy/len*BH/2;x2-=dx/len*(BW/2*.8+4);y2-=dy/len*BH/2;
-    }
-    g.append('line').attr('class','edge lineage')
-      .attr('x1',x1).attr('y1',y1).attr('x2',x2).attr('y2',y2)
-      .attr('marker-end',REL[st.link.type].dir?'url(#arr-lineage)':null);
-    if(n<=25){
-      g.append('text').attr('class','elabel')
-        .attr('x',(pa.x+pb.x)/2+(pa.x===pb.x?10:0)).attr('y',(pa.y+pb.y)/2-4)
-        .attr('text-anchor',pa.x===pb.x?'start':'middle')
-        .text(st.label);
-    }
+    if(x1===x2){const dir=y2>y1?1:-1;y1+=dir*BH/2;y2-=dir*(BH/2+4)}
+    else if(y1===y2){const dir=x2>x1?1:-1;x1+=dir*BW/2;x2-=dir*(BW/2+4)}
+    else{const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1;
+      x1+=dx/len*BW/2*.8;y1+=dy/len*BH/2;x2-=dx/len*(BW/2*.8+4);y2-=dy/len*BH/2}
+    return {pts:[{x:x1,y:y1},{x:x2,y:y2}],tone:'teach',dir:REL[st.link.type].dir,lineage:true,
+      label:n<=25?st.label:null,
+      lx:(pa.x+pb.x)/2+(pa.x===pb.x?64:0),ly:(pa.y+pb.y)/2-4}});
+  setScene({kind:'lineage',key:'lin|'+ids.join('>'),nodes,edges:cedges,minK:.12,maxK:3},W,H,()=>{
+    const xs=ids.map(id=>pos.get(id).x),ys=ids.map(id=>pos.get(id).y);
+    const x0=Math.min(...xs)-BW/2-24,x1=Math.max(...xs)+BW/2+24;
+    const y0=Math.min(...ys)-BH/2-24,y1=Math.max(...ys)+BH/2+24;
+    let sc=Math.min(1.15,(W-24)/(x1-x0),(H-24)/(y1-y0));
+    if(sc>=0.55)fitView(x0,x1,y0,y1,1.15,W,H);
+    else{sc=0.62;const p0=pos.get(ids[0]);
+      view={k:sc,x:W/2-sc*p0.x,y:H*0.72-sc*p0.y}}
   });
-  const ng=g.selectAll('.lnode').data(ids).join('g')
-    .attr('class',(id,i)=>'lnode'+((i===0||i===n-1)?' end':''))
-    .attr('transform',id=>{const p=pos.get(id);return `translate(${p.x},${p.y})`})
-    .on('click',(ev,id)=>go(id));
-  ng.append('rect').attr('x',-BW/2).attr('y',-BH/2).attr('width',BW).attr('height',BH).attr('rx',9);
-  ng.append('text').attr('class','lstep').attr('x',-BW/2+8).attr('y',-BH/2+13).attr('text-anchor','start')
-    .style('text-anchor','start').text((id,i)=>'#'+(i+1));
-  ng.append('text').attr('class',id=>'lname'+(state.lang==='he'&&node(id).he?' he':'')).attr('y',-2)
-    .text(id=>short(nm(node(id))).slice(0,30));
-  ng.append('text').attr('class','lyears').attr('y',15)
-    .text(id=>{const p=node(id);return (p.born||p.died)?`${p.born||'?'} – ${p.died||'present'}`:''});
-  // initial view: fit whole chain when readable, otherwise readable zoom on the start
-  const xs=ids.map(id=>pos.get(id).x),ys=ids.map(id=>pos.get(id).y);
-  const x0=Math.min(...xs)-BW/2-24,x1=Math.max(...xs)+BW/2+24;
-  const y0=Math.min(...ys)-BH/2-24,y1=Math.max(...ys)+BH/2+24;
-  let sc=Math.min(1.15,(W-24)/(x1-x0),(H-24)/(y1-y0));
-  if(sc>=0.55){
-    svg.call(zoomer.transform,d3.zoomIdentity.translate(W/2-sc*(x0+x1)/2,H/2-sc*(y0+y1)/2).scale(sc));
-  }else{
-    sc=0.62;const p0=pos.get(ids[0]);
-    svg.call(zoomer.transform,d3.zoomIdentity.translate(W/2-sc*p0.x,H*0.72-sc*p0.y).scale(sc));
-  }
 }
-
 function drawTree(){
-  const svg=d3.select('#svg');svg.selectAll('*').remove();if(sim){sim.stop();sim=null}
+  ensureCanvas();if(sim){sim.stop();sim=null}
   const W=$('#stage').clientWidth,H=$('#stage').clientHeight;
   const {ids,edges}=visible();
   const lay=layers(ids,edges);
@@ -521,32 +611,24 @@ function drawTree(){
       r.sort((a,b)=>bc.get(a)-bc.get(b));center(k)})}
   const CW=176,RH=120,BW=160,BH=40;
   const P2=id=>({x:pos.get(id)*CW,y:keys.indexOf(lay.has(id)?lay.get(id):0)*RH});
-  const g=svg.append('g');
-  zoomer=d3.zoom().scaleExtent([.2,3]).on('zoom',ev=>g.attr('transform',ev.transform));
-  svg.call(zoomer).on('dblclick.zoom',null);
   const tone=e=>e.links.map(l=>REL[l.type].tone).sort((x,y)=>TONE_ORDER[x]-TONE_ORDER[y])[0];
-  const defs=svg.append('defs');
-  ['teach','fam','succ','work'].forEach(t=>defs.append('marker').attr('id','tarr-'+t)
-    .attr('viewBox','0 -5 10 10').attr('refX',9).attr('refY',0).attr('markerWidth',7).attr('markerHeight',7).attr('orient','auto')
-    .append('path').attr('d','M0,-5L10,0L0,5').attr('fill','var(--'+t+')'));
-  edges.forEach(e=>{
+  const nodes=[...ids].map(id=>{const p=P2(id);
+    return {id,x:p.x,y:p.y,w:BW,h:BH,rad:7,label:short(nm(node(id))).slice(0,28),sub:''}});
+  const cedges=edges.map(e=>{
     let a=e.a,b=e.b;const d=e.links.find(l=>REL[l.type].dir);if(d){a=d.a;b=d.b}
-    let pa=P2(a),pb=P2(b),path;
-    if(pa.y===pb.y){const y=pa.y-BH/2,rise=14+Math.min(30,Math.abs(pa.x-pb.x)/CW*6);path=`M${pa.x},${y}V${y-rise}H${pb.x}V${y}`}
+    let pa=P2(a),pb=P2(b),pts;
+    if(pa.y===pb.y){const y=pa.y-BH/2,rise=14+Math.min(30,Math.abs(pa.x-pb.x)/CW*6);
+      pts=[{x:pa.x,y},{x:pa.x,y:y-rise},{x:pb.x,y:y-rise},{x:pb.x,y:y-2}]}
     else{const up=pa.y>pb.y;if(up){const t=pa;pa=pb;pb=t}
-      const y1=pa.y+BH/2,y2=pb.y-BH/2,m=(y1+y2)/2;path=`M${pa.x},${y1}V${m}H${pb.x}V${y2}`}
-    g.append('path').attr('class','edge '+tone(e)).attr('d',path).attr('marker-end',e.links.some(l=>REL[l.type].dir)?'url(#tarr-'+tone(e)+')':null)});
-  const ng=g.selectAll('.tn').data([...ids]).join('g').attr('class',id=>'node tn'+(id===state.sel?' sel':'')).attr('transform',id=>{const p=P2(id);return `translate(${p.x},${p.y})`})
-    .on('click',(ev,id)=>go(id));
-  ng.append('rect').attr('x',-BW/2).attr('y',-BH/2).attr('width',BW).attr('height',BH).attr('rx',7)
-    .attr('fill',id=>id===state.sel?'var(--teach)':'var(--chip)').attr('stroke',id=>id===state.sel?'var(--sel)':'var(--line)').attr('stroke-width',id=>id===state.sel?3:1.5);
-  ng.append('text').attr('class',id=>(state.lang==='he'&&P.get(id).he)?'he':'').attr('y',4)
-    .style('fill',id=>id===state.sel?'var(--bg)':'var(--ink)').style('stroke','none').text(id=>short(nm(P.get(id))).slice(0,28));
-  ng.filter(id=>P.get(id).unsure.size).append('circle').attr('r',5).attr('cx',BW/2-6).attr('cy',-BH/2+6).attr('fill','var(--unsure)').style('stroke','var(--panel)').style('stroke-width',1);
-  const xs=[...ids].map(id=>P2(id).x),ys=[...ids].map(id=>P2(id).y);
-  const x0=Math.min(...xs)-BW/2,x1=Math.max(...xs)+BW/2,y0=Math.min(...ys)-BH/2-30,y1=Math.max(...ys)+BH/2+10;
-  const sc=Math.min(1,(W-40)/(x1-x0),(H-40)/(y1-y0));
-  svg.call(zoomer.transform,d3.zoomIdentity.translate(W/2-sc*(x0+x1)/2,H/2-sc*(y0+y1)/2).scale(sc));
+      const y1=pa.y+BH/2,y2=pb.y-BH/2,m=(y1+y2)/2;
+      pts=[{x:pa.x,y:y1},{x:pa.x,y:m},{x:pb.x,y:m},{x:pb.x,y:y2-2}]}
+    return {pts,tone:tone(e),dir:e.links.some(l=>REL[l.type].dir),pending:!!e.pending}});
+  const key=JSON.stringify(['tree',state.sel,state.reach,state.era,state.f]);
+  setScene({kind:'tree',key,nodes,edges:cedges,minK:.2,maxK:3},W,H,()=>{
+    if(!nodes.length){view={x:0,y:0,k:1};return}
+    const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);
+    fitView(Math.min(...xs)-BW/2,Math.max(...xs)+BW/2,Math.min(...ys)-BH/2-30,Math.max(...ys)+BH/2+10,1,W,H);
+  });
 }
 function short(s){return s.length>26?s.slice(0,25)+'…':s}
 
@@ -776,7 +858,7 @@ function findPath(a,b,mode){
     // student -> teacher, all the way up: Hershel Schachter -> The Rav -> Moshe Soloveitchik -> ...
     const up=id=>(ADJ.get(id)||[]).filter(l=>l.type==='teacher of'&&l.b===id).map(l=>({o:l.a,link:l}));
     const down=id=>(ADJ.get(id)||[]).filter(l=>l.type==='teacher of'&&l.a===id).map(l=>({o:l.b,link:l}));
-    return bfs(a,b,up)||bfs(b,a,up)?.slice().reverse().map((s,i,arr)=>({from:i===0?a:arr[i-1].link.a,link:s.link}));
+    return bfs(a,b,up)||bfs(b,a,up)?.slice().reverse().map((s,i,arr)=>({from:i===0?a:arr[i-1].link.a,link:s.link}))||null;
   }
   const allowedTypes=mode==='teachers'?new Set(['teacher of']):null;
   return bfs(a,b,id=>(ADJ.get(id)||[])

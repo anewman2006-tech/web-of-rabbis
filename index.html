@@ -608,8 +608,8 @@ function startWelcome(){
     }
     prevNode=cur;
   });
-  // scale the walk to a very slow ~20 minute fill, then hold, fade back to blue, repeat
-  const FILL=1200000,HOLD=15000,FADE=8000,scale=FILL/Math.max(1,clock),CYCLE=FILL+HOLD+FADE;
+  // scale the walk to a very slow ~1 hour fill, then hold, fade back to blue, repeat
+  const FILL=3600000,HOLD=30000,FADE=12000,scale=FILL/Math.max(1,clock),CYCLE=FILL+HOLD+FADE;
   walk.forEach(s=>{s.t0*=scale;s.dur*=scale});
   for(let i=0;i<nodes.length;i++)if(nodeLitAt[i]<Infinity)nodeLitAt[i]*=scale;
   for(let i=0;i<edges.length;i++)if(edgeLitAt[i]<Infinity)edgeLitAt[i]*=scale;

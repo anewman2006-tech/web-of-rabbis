@@ -271,6 +271,31 @@ a{color:#7db4ff}
   .hint{display:none}
   header h1 small{display:none}
 }
+
+/* ---------- split-screen tabs: panel and web side by side, no overlap ---------- */
+:root{--splitL:0px;--splitR:0px;--splitB:0px}
+body.menu-open{--splitL:min(320px,88vw)}
+body.has-sel{--splitR:min(420px,94vw)}
+body.tool-open{--splitR:min(450px,94vw)}
+#stage{left:var(--splitL);right:var(--splitR);top:0;bottom:var(--splitB);height:auto}
+header{left:var(--splitL);right:var(--splitR)}
+.bar{left:calc(var(--splitL) + (100vw - var(--splitL) - var(--splitR)) / 2);
+  max-width:calc(100vw - var(--splitL) - var(--splitR) - 24px);bottom:calc(var(--splitB) + 14px)}
+.panel{width:min(420px,94vw);padding-top:22px;padding-bottom:24px;box-shadow:none}
+body.tool-open .panel{display:none}
+.overlay{width:min(450px,94vw);box-shadow:none}
+#menu{box-shadow:none;transition:none}
+#scrim{display:none!important}
+.toast{left:calc(var(--splitL) + (100vw - var(--splitL) - var(--splitR)) / 2);bottom:calc(var(--splitB) + 18px)}
+@media (max-width:820px){
+  body.menu-open,body.has-sel,body.tool-open{--splitL:0px;--splitR:0px;--splitB:55dvh}
+  #stage{height:auto}
+  .panel{height:55dvh;padding:18px 18px 24px}
+  .overlay{top:auto;left:0;right:0;bottom:0;width:auto;height:55dvh;border-left:0;border-top:1px solid #2a4a7f}
+  #menu{top:auto;left:0;right:0;bottom:0;width:auto;height:55dvh;border-right:0;border-top:1px solid #2a4a7f}
+  .bar{bottom:calc(var(--splitB) + 10px);max-width:96vw}
+  .hint{bottom:calc(var(--splitB) + 64px)}
+}
 </style>
 </head>
 <body>
@@ -518,7 +543,7 @@ function resetAll(){lineage=null;state.sel=null;try{history.replaceState(null,''
 function render(){
   document.title='Our Mesorah';
   document.body.classList.toggle('has-sel',!!(state.sel||lineage));
-  const hero=$('#hero');if(hero)hero.hidden=!!(state.sel||lineage);
+  const hero=$('#hero');if(hero)hero.hidden=!!(state.sel||lineage||!$('#overlay').hidden||!$('#menu').hidden);
   $('#reset').hidden=!(state.sel||lineage);$('#reachwrap').style.visibility=(state.sel&&!lineage)?'visible':'hidden';
   const bar=$('#lineagebar');
   if(lineage){bar.hidden=false;bar.innerHTML=`<b>Lineage:</b> ${esc(nm(node(lineage.ids[0])))} → ${esc(nm(node(lineage.ids[lineage.ids.length-1])))} · ${lineage.steps.length} step${lineage.steps.length>1?'s':''} · drag to pan, scroll to zoom<button id="lineageclose">✕ Close lineage</button>`;
@@ -1264,21 +1289,31 @@ function findPath(a,b,mode){
     .map(l=>({o:l.a===id?l.b:l.a,link:l})));
 }
 const TOOLTITLES={add:'＋ Add link',rabbi:'＋ Add person',path:'Connection',report:'⚑ Report mistake'};
+function syncSplit(){
+  const tool=!$('#overlay').hidden,menu=!$('#menu').hidden;
+  document.body.classList.toggle('tool-open',tool);
+  document.body.classList.toggle('menu-open',menu);
+  const hero=$('#hero');if(hero)hero.hidden=!!(state.sel||lineage||tool||menu);
+  if(scene)requestAnimationFrame(()=>{scene=null;drawGraph();
+    if(state.sel&&scene&&scene.kind==='web'){const n=scene.nodes.find(x=>x.id===state.sel);
+      if(n){const st=$('#stage');view={k:view.k,x:st.clientWidth/2-n.x*view.k,y:st.clientHeight/2-n.y*view.k};schedulePaint()}}});
+}
 function openTool(tool){
+  closeMenu();
   $('#overlay').hidden=false;
   $('#pane-add').hidden=tool!=='add';
   $('#pane-rabbi').hidden=tool!=='rabbi';
   $('#pane-path').hidden=tool!=='path';
   $('#pane-report').hidden=tool!=='report';
-  closeMenu();
   $('#mtitle').textContent=TOOLTITLES[tool]||tool;
   if(tool==='add'){if(state.sel&&P.has(state.sel)&&!pick.a){pick.a=state.sel;showPickers.a()}refreshForm()}
   if(tool==='rabbi')refreshRabbi();
   if(tool==='report'&&state.sel&&P.has(state.sel)&&!pick.f){pick.f=state.sel;showPickers.f()}
+  syncSplit();
 }
-function closeTool(){$('#overlay').hidden=true}
-function openMenu(){$('#menu').hidden=false;$('#scrim').hidden=false}
-function closeMenu(){const m=$('#menu');if(m)m.hidden=true;const sc=$('#scrim');if(sc)sc.hidden=true}
+function closeTool(){if($('#overlay').hidden)return;$('#overlay').hidden=true;syncSplit()}
+function openMenu(){$('#menu').hidden=false;$('#scrim').hidden=true;syncSplit()}
+function closeMenu(){const m=$('#menu');if(!m||m.hidden)return;m.hidden=true;const sc=$('#scrim');if(sc)sc.hidden=true;syncSplit()}
 function focusSearch(){closeMenu();closeTool();if(state.sel||lineage)resetAll();
   setTimeout(()=>{const q=$('#q');q.focus();q.select&&q.select()},60)}
 function reportText(){

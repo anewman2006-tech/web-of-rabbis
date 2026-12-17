@@ -139,6 +139,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
 .penditem button{border:0;background:none;color:var(--missing)}
 .pathstep{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
 .pathstep .rel{color:var(--muted);font-style:italic;font-size:13px}
+.hp{position:absolute;left:-9999px;top:-9999px;height:0;width:0;opacity:0}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:8px;z-index:60;font-size:14px}
 
 
@@ -529,7 +530,7 @@ header h1 span{text-shadow:0 0 6px rgba(169,200,242,.55),0 0 14px rgba(120,170,2
     <div class="fld"><label data-i18n="noteSource">Note / source (how do you know?)</label><textarea id="linknote" rows="2" data-i18n-ph="linkNotePh" placeholder="e.g. Studied in his shiur at RIETS, per YU biography"></textarea></div>
     <div class="fld"><label data-i18n="yourName">Your name (optional)</label><input type="text" id="linkby" placeholder=""></div>
     <div class="rowbtns">
-      <button class="toolbtn primary" id="sendgh" data-i18n="send">Send</button>
+      <input class="hp" id="hp-link" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="toolbtn primary" id="send-link" data-i18n="send">Send</button>
       <span class="sp"></span><button class="toolbtn" id="close1" data-i18n="close">Close</button>
     </div>
   </div>
@@ -552,7 +553,7 @@ header h1 span{text-shadow:0 0 6px rgba(169,200,242,.55),0 0 14px rgba(120,170,2
     <div class="fld"><label data-i18n="yourName">Your name (optional)</label><input type="text" id="r-by" placeholder="" autocomplete="off"></div>
     <div id="rmsg"></div>
     <div class="rowbtns">
-      <button class="toolbtn primary" id="rsendgh" data-i18n="send">Send</button>
+      <input class="hp" id="hp-person" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="toolbtn primary" id="send-person" data-i18n="send">Send</button>
       <span class="sp"></span><button class="toolbtn" id="close3" data-i18n="close">Close</button>
     </div>
   </div>
@@ -570,7 +571,7 @@ header h1 span{text-shadow:0 0 6px rgba(169,200,242,.55),0 0 14px rgba(120,170,2
     <div class="fld"><label data-i18n="correctInfo">Correct information / source</label><textarea id="rep-correct" rows="2" data-i18n-ph="correctPh" placeholder="What should it say, and how do you know? (book, website, family knowledge…)"></textarea></div>
     <div class="fld"><label data-i18n="yourName">Your name (optional)</label><input type="text" id="rep-by" placeholder="" autocomplete="off"></div>
     <div class="rowbtns">
-      <button class="toolbtn primary" id="repsendgh" data-i18n="sendReport">Send report</button>
+      <input class="hp" id="hp-report" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="toolbtn primary" id="send-report" data-i18n="sendReport">Send report</button>
       <span class="sp"></span><button class="toolbtn" id="close4" data-i18n="close">Close</button>
     </div>
   </div>
@@ -637,7 +638,7 @@ searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi…',
  relSpouseOf:'spouse of',relSiblingOf:'sibling of',relAuthorOf:'author of',relWrittenBy:'written by',
  relCommentaryOn:'commentary on',relHasCommentary:'has commentary',
  relPredecessor:'predecessor in office to',relSuccessor:'successor in office to',
- sentThanks:"Sent — thank you, we'll check it",close:'Close',send:'Send',sendReport:'Send report',
+ sentThanks:"Sent — thank you, we'll check it",sendFailed:'Could not send — please try again',sending:'Sending…',close:'Close',send:'Send',sendReport:'Send report',
  addLinkTitle:'＋ Add link',addPersonTitle:'＋ Add person',connectionTitle:'Connection',reportTitle:'⚑ Report mistake',
  addLinkSub:'Suggested links are checked before entering the database, so nobody can vandalize it.',
  personA:'Person A',personB:'Person B',relationshipAB:'Relationship — A is the … of B',swapAB:'Swap A and B',
@@ -724,7 +725,7 @@ searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב…',
  relSpouseOf:'בן זוג של',relSiblingOf:'אח של',relAuthorOf:'מחבר של',relWrittenBy:'נכתב על ידי',
  relCommentaryOn:'פירוש על',relHasCommentary:'יש עליו פירוש',
  relPredecessor:'קדם בתפקיד ל',relSuccessor:'ירש בתפקיד את',
- sentThanks:'נשלח — תודה, נבדוק את זה',close:'סגירה',send:'שליחה',sendReport:'שליחת הדיווח',
+ sentThanks:'נשלח — תודה, נבדוק את זה',sendFailed:'השליחה נכשלה — נסו שוב',sending:'שולח…',close:'סגירה',send:'שליחה',sendReport:'שליחת הדיווח',
  addLinkTitle:'＋ הוספת קשר',addPersonTitle:'＋ הוספת אדם',connectionTitle:'קשר',reportTitle:'⚑ דיווח על טעות',
  addLinkSub:'קשרים מוצעים נבדקים לפני כניסתם למאגר, כדי שאף אחד לא יוכל להשחית אותו.',
  personA:'אדם א׳',personB:'אדם ב׳',relationshipAB:'הקשר — א׳ הוא ה… של ב׳',swapAB:'החליפו א׳ וב׳',
@@ -1399,7 +1400,13 @@ function drawLineage(){
 function drawTree(){
   ensureCanvas();if(sim){sim.stop();sim=null}
   const W=$('#stage').clientWidth,H=$('#stage').clientHeight;
-  const {ids,edges}=visible();
+  /* Tree = people only (Aaron 2026-12-17): no works/books nodes.
+     Web mode and the profile panel book list are unchanged. */
+  const vis=visible();
+  const ids=new Set([...vis.ids].filter(id=>!B.has(id)||id===state.sel));
+  const edges=vis.edges
+    .map(e=>({...e,links:e.links.filter(l=>(l.type!=='wrote'&&l.type!=='commentary on')||e.a===state.sel||e.b===state.sel)}))
+    .filter(e=>ids.has(e.a)&&ids.has(e.b)&&e.links.length);
   const lay=layers(ids,edges);
   const rows=new Map();
   [...ids].forEach(id=>{const l=lay.has(id)?lay.get(id):0;if(!rows.has(l))rows.set(l,[]);rows.get(l).push(id)});
@@ -1893,6 +1900,18 @@ function reportText(){
   const wrong=$('#rep-wrong').value.trim(),correct=$('#rep-correct').value.trim(),by=$('#rep-by').value.trim();
   return 'Mistake report for Our Mesorah\nRabbi/page: '+who+'\nWhat is wrong: '+wrong+(correct?'\nCorrect information/source: '+correct:'')+(by?'\nReported by: '+by:'');
 }
+/* Suggestions go straight to our inbox (worker /api/suggest -> KV);
+   Muse confirms and enters them. Visitors need no account. */
+async function submitSuggestion(btn,type,title,text,fields,hpId){
+  if(btn.disabled)return; btn.disabled=true; const label=btn.textContent; btn.textContent=t('sending');
+  try{
+    const r=await fetch('/api/suggest',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({type,title,text,fields,lang:state.lang,website:document.getElementById(hpId).value})});
+    if(!r.ok)throw new Error(r.status);
+    toast(t('sentThanks')); closeTool();
+  }catch(e){toast(t('sendFailed'))}
+  btn.disabled=false; btn.textContent=label;
+}
 function bindTools(){
   $('#menubtn').onclick=()=>{$('#menu').hidden?openMenu():closeMenu()};
   $('#menuclose').onclick=closeMenu;$('#scrim').onclick=closeMenu;
@@ -1904,10 +1923,11 @@ function bindTools(){
   $('#menusearch').onclick=goStartingPage;
   $('#report').onclick=()=>openTool('report');
   $('#close4').onclick=closeTool;
-  $('#repsendgh').onclick=()=>{if(!$('#rep-wrong').value.trim()){toast(t('tellWrongFirst'));return}
+  $('#send-report').onclick=e=>{if(!$('#rep-wrong').value.trim()){toast(t('tellWrongFirst'));return}
     const title='Mistake report'+(pick.f?': '+pname(pick.f):'');
-    window.open('https://github.com/anewman2006-tech/web-of-rabbis/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(reportText()),'_blank');
-    toast(t('sentThanks'))};
+    submitSuggestion(e.currentTarget,'report',title,reportText(),
+      {rabbiId:pick.f||'',rabbiName:pick.f?pname(pick.f):'',wrong:$('#rep-wrong').value.trim(),
+       correct:$('#rep-correct').value.trim(),by:$('#rep-by').value.trim()},'hp-report')};
   ['a','b','c','d','e','f'].forEach(k=>showPickers[k]=setupPicker(k));
   $('#addlink').onclick=()=>openTool('add');
   $('#addrabbi').onclick=()=>openTool('rabbi');
@@ -1915,16 +1935,17 @@ function bindTools(){
   $('#close1').onclick=closeTool;$('#close2').onclick=closeTool;$('#close3').onclick=closeTool;$('#closex').onclick=closeTool;
   ['r-name','r-heb','r-other','r-born','r-died','r-places','r-notes','r-books','r-source','r-by'].forEach(id=>$('#'+id).addEventListener('input',refreshRabbi));
   $('#r-era').onchange=refreshRabbi;$('#r-rel').onchange=refreshRabbi;
-  $('#rsendgh').onclick=()=>{if(!validRabbi())return;
-    const title='Rabbi suggestion: '+rabbiFields().name;
-    window.open('https://github.com/anewman2006-tech/web-of-rabbis/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(rabbiText()),'_blank');
-    toast(t('sentThanks'))};
+  $('#send-person').onclick=e=>{if(!validRabbi())return;
+    const f=rabbiSuggestion();
+    submitSuggestion(e.currentTarget,'person','Rabbi suggestion: '+f.name,rabbiText(),
+      {...f,connectName:f.connect?pname(f.connect):''},'hp-person')};
   $('#reltype').onchange=refreshForm;
   $('#swap').onclick=()=>{[pick.a,pick.b]=[pick.b,pick.a];showPickers.a();showPickers.b();refreshForm()};
-  $('#sendgh').onclick=()=>{if(!validForm())return;
+  $('#send-link').onclick=e=>{if(!validForm())return;
     const title=`Link suggestion: ${pname(pick.a)} ${$('#reltype').value} ${pname(pick.b)}`;
-    window.open('https://github.com/anewman2006-tech/web-of-rabbis/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(suggestionText()),'_blank');
-    toast(t('sentThanks'))};
+    submitSuggestion(e.currentTarget,'link',title,suggestionText(),
+      {fromId:pick.a,toId:pick.b,fromName:pname(pick.a),toName:pname(pick.b),
+       relType:$('#reltype').value,note:$('#linknote').value.trim(),by:$('#linkby').value.trim()},'hp-link')};
   $('#findpath').onclick=()=>{
     const out=$('#pathout');
     if(!pick.c||!pick.d){out.innerHTML='<div class="warn">'+esc(t('pickBothFirst'))+'</div>';return}

@@ -1,1 +1,10 @@
-{"assets": {"directory": "."}, "compatibility_date": "2026-12-14", "name": "our-mesorah", "workers_dev": true}
+{
+  "name": "our-mesorah",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": true,
+  "assets": { "directory": ".", "binding": "ASSETS" },
+  "kv_namespaces": [
+    { "binding": "SUGGESTIONS", "id": "bd9fe76e7a8f43edafc9d16864a71921" }
+  ]
+}

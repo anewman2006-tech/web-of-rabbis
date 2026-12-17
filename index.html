@@ -557,10 +557,9 @@ header h1 span{text-shadow:0 0 6px rgba(169,200,242,.55),0 0 14px rgba(120,170,2
     </div>
   </div>
   <div id="pane-path" hidden>
-    <p class="sub" data-i18n="pathSub">Trace the chain between two people — by default, student up to teacher, all the way up.</p>
-    <div class="fld"><label data-i18n="fromStudent">From — the student</label><input type="search" id="pick-c" data-i18n-ph="searchNamePh" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-c" hidden></div><span id="chosen-c"></span></div>
-    <div class="fld"><label data-i18n="upToTeacher">Up to — the teacher</label><input type="search" id="pick-d" data-i18n-ph="searchNamePh" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-d" hidden></div><span id="chosen-d"></span></div>
-    <div class="fld"><label data-i18n="connectionType">Connection type</label><select id="pathmode"><option value="up" selected data-i18n="modeUp">Teacher chain — student up to teacher (default)</option><option value="teachers" data-i18n="modeTeachers">Teachers only, any direction</option><option value="all" data-i18n="modeAll">All relationships (family &amp; succession too)</option></select></div>
+    <p class="sub" data-i18n="pathSub">Trace the chain between two people.</p>
+    <div class="fld"><label data-i18n="fromStudent">First person</label><input type="search" id="pick-c" data-i18n-ph="searchNamePh" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-c" hidden></div><span id="chosen-c"></span></div>
+    <div class="fld"><label data-i18n="upToTeacher">Second person</label><input type="search" id="pick-d" data-i18n-ph="searchNamePh" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-d" hidden></div><span id="chosen-d"></span></div>
     <div class="rowbtns"><button class="toolbtn primary" id="findpath" data-i18n="findConnection">Find connection</button><span class="sp"></span><button class="toolbtn" id="close2" data-i18n="close">Close</button></div>
     <div id="pathout" style="margin-top:12px"></div>
   </div>
@@ -613,13 +612,15 @@ searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi…',
  noMoreWays:'No more distinct ways between them — that was the last one we found.',
  lineageNote:'{steps} from {a} to {b}. The map beside this panel shows the chain; click any name to open that rabbi, or Reset to return to the big web.',
  connection:'Connection',connectTo:'Connect {name} to…',searchSecondPh:'Search the second person…',
- connectionType:'Connection type',buildConnection:'Build connection',
- modeUp:'Teacher chain — student up to teacher (default)',modeUpShort:'Teacher chain — student up to teacher',
- modeDown:'Teacher chain — teacher down to student',modeTeachers:'Teachers only, any direction',
+ buildConnection:'Build connection',
+ modeUpShort:'Teacher chain — student up to teacher',
+ modeDown:'Teacher chain — teacher down to student',
+ modeOneUp:'One direction — up to teacher, father or predecessor',
+ modeOneDown:'One direction — down to student, son or successor',
+ modeTeachers:'Teacher links, changing direction',
  modeAll:'All relationships (family & succession too)',
  pickSecondFirst:'Search and pick the second person first.',samePersonPickOther:'That is the same person — pick someone else.',
  samePerson:'That is the same person.',
- noTeacherChain:'No teacher chain found between {a} and {b}. That means the second person is not in the teacher lineage of the first person. Try “Teachers only, any direction” or “All relationships” if you want a sideways connection.',
  noConnection:'No connection found between {a} and {b}. They may be in separate islands of the web — a missing link suggestion could join them.',
  shownOnMap:'{steps} from {a} to {b} — shown as a lineage on the map:',
  bigWeb:'The big web',bigWebNote:'{n} people, from Adam HaRishon to today. Search for a name to see that person and how they connect to others. Everything is described from the point of view of the person you open.',
@@ -661,8 +662,8 @@ searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi…',
  alreadyInWeb:'Already in the web?',alreadyInWebNote:'Possible matches — check the years before adding a duplicate:',
  proposedId:'Proposed ID: {id}',addSourceWarn:'Please add a source — where does this information come from?',
  bornAfterDied:'Chronology problem: born ({a}) after he died ({b}).',
- pathSub:'Trace the chain between two people — by default, student up to teacher, all the way up.',
- fromStudent:'From — the student',upToTeacher:'Up to — the teacher',findConnection:'Find connection',
+ pathSub:'Trace the chain between two people.',
+ fromStudent:'First person',upToTeacher:'Second person',findConnection:'Find connection',
  pickBothFirst:'Pick both people first.',
  reportSub:'Found a mistake — a wrong teacher, date, name or link? Report it here. Reports go for review and are checked against sources before anything changes.',
  whichRabbi:'Which rabbi / page?',whatsWrong:"What's wrong? *",correctInfo:'Correct information / source',
@@ -698,13 +699,15 @@ searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב…',
  noMoreWays:'אין עוד דרכים שונות ביניהם — זו הייתה האחרונה שמצאנו.',
  lineageNote:'{steps} מ{a} אל {b}. המפה ליד החלונית מראה את השרשרת; הקישו על שם כדי לפתוח את הרב, או חזרו לרשת הגדולה.',
  connection:'קשר',connectTo:'חברו את {name} אל…',searchSecondPh:'חפשו את האדם השני…',
- connectionType:'סוג הקשר',buildConnection:'בניית הקשר',
- modeUp:'שרשרת רב־תלמיד — מתלמיד אל רבו (ברירת מחדל)',modeUpShort:'שרשרת רב־תלמיד — מתלמיד אל רבו',
- modeDown:'שרשרת רב־תלמיד — מרב אל תלמידו',modeTeachers:'רב־תלמיד בלבד, בכל כיוון',
+ buildConnection:'בניית הקשר',
+ modeUpShort:'שרשרת רב־תלמיד — מתלמיד אל רבו',
+ modeDown:'שרשרת רב־תלמיד — מרב אל תלמידו',
+ modeOneUp:'כיוון אחד — למעלה אל רב, אב או קודם בתפקיד',
+ modeOneDown:'כיוון אחד — למטה אל תלמיד, בן או יורש בתפקיד',
+ modeTeachers:'קשרי רב־תלמיד, עם שינוי כיוון',
  modeAll:'כל הקשרים (גם משפחה וירושת תפקיד)',
  pickSecondFirst:'חפשו ובחרו קודם את האדם השני.',samePersonPickOther:'זה אותו אדם — בחרו מישהו אחר.',
  samePerson:'זה אותו אדם.',
- noTeacherChain:'לא נמצאה שרשרת רב־תלמיד בין {a} ל{b}. כלומר האדם השני אינו בשושלת הרבותית של הראשון. נסו ״רב־תלמיד בלבד, בכל כיוון״ או ״כל הקשרים״ לקשר צדדי.',
  noConnection:'לא נמצא קשר בין {a} ל{b}. ייתכן שהם באיים נפרדים של הרשת — הצעת קשר חסר יכולה לחבר אותם.',
  shownOnMap:'{steps} מ{a} אל {b} — מוצג כשושלת על המפה:',
  bigWeb:'הרשת הגדולה',bigWebNote:'{n} אנשים, מאדם הראשון ועד היום. חפשו שם כדי לראות את האדם ואת קשריו. הכול מתואר מנקודת המבט של האדם שפתחתם.',
@@ -746,8 +749,8 @@ searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב…',
  alreadyInWeb:'כבר ברשת?',alreadyInWebNote:'התאמות אפשריות — בדקו את השנים לפני הוספת כפילות:',
  proposedId:'מזהה מוצע: {id}',addSourceWarn:'הוסיפו מקור — מאין המידע?',
  bornAfterDied:'בעיית כרונולוגיה: נולד ({a}) אחרי שנפטר ({b}).',
- pathSub:'עקבו אחרי השרשרת בין שני אנשים — כברירת מחדל, מתלמיד אל רבו, כל הדרך למעלה.',
- fromStudent:'מ — התלמיד',upToTeacher:'אל — הרב',findConnection:'מציאת קשר',
+ pathSub:'עקבו אחרי השרשרת בין שני אנשים.',
+ fromStudent:'אדם ראשון',upToTeacher:'אדם שני',findConnection:'מציאת קשר',
  pickBothFirst:'בחרו קודם את שני האנשים.',
  reportSub:'מצאתם טעות — רב, תאריך, שם או קשר שגויים? דווחו כאן. דיווחים עוברים בדיקה מול מקורות לפני שמשהו משתנה.',
  whichRabbi:'איזה רב / עמוד?',whatsWrong:'מה שגוי? *',correctInfo:'המידע הנכון / מקור',
@@ -1658,46 +1661,30 @@ function validRabbi(){
   if(by!=null&&dy!=null&&by>dy){toast(t('fixProblem'));return false}
   return true;
 }
-function findPath(a,b,mode){
-  if(!a||!b)return null;if(a===b)return [];
-  mode=mode||'up';
-  const bfs=(start,goal,neighbors)=>{
-    const prev=new Map([[start,null]]),q=[start];
-    while(q.length){const id=q.shift();
-      for(const {o,link} of neighbors(id)){if(prev.has(o))continue;prev.set(o,{from:id,link});
-        if(o===goal){const steps=[];let cur=goal;while(prev.get(cur)){steps.unshift(prev.get(cur));cur=prev.get(cur).from}return steps}
-        q.push(o)}}
-    return null};
-  if(mode==='up'){
-    // student -> teacher, all the way up: Hershel Schachter -> The Rav -> Moshe Soloveitchik -> ...
-    const up=id=>(ADJ.get(id)||[]).filter(l=>l.type==='teacher of'&&l.b===id).map(l=>({o:l.a,link:l}));
-    const down=id=>(ADJ.get(id)||[]).filter(l=>l.type==='teacher of'&&l.a===id).map(l=>({o:l.b,link:l}));
-    return bfs(a,b,up)||bfs(b,a,up)?.slice().reverse().map((s,i,arr)=>({from:i===0?a:arr[i-1].link.a,link:s.link}))||null;
-  }
-  const allowedTypes=mode==='teachers'?new Set(['teacher of']):null;
-  return bfs(a,b,id=>(ADJ.get(id)||[])
-    .filter(l=>l.type!=='wrote'&&l.type!=='commentary on'&&(!allowedTypes||allowedTypes.has(l.type)))
-    .map(l=>({o:l.a===id?l.b:l.a,link:l})));
-}
-/* ---------- connection routes: first way + diverse alternatives ----------
-   First result always follows the chosen mode (default: upward teacher
-   chain, never a sideways fallback). "Show another way" then cycles through
-   distinct routes — other teacher chains, teachers-any-direction paths and
-   all-relationships paths — each labeled with how it connects. */
-let connState=null; // {a,b,mode,routes:[{ids,steps,label}],idx}
-const MODE_LABEL={up:'modeUpShort',down:'modeDown',teachers:'modeTeachers',all:'modeAll'};
-function routeNeighbors(id,graph,dir){
+/* ---------- automatic connection: no type options ----------
+   1. Teacher chain first: person 1 student-of ... up to person 2.
+   2. If that fails, any ONE-DIRECTIONAL chain: every step moves the same
+      way through teacher of / parent of / passed office to (all up to
+      teacher/father/predecessor, or all down to student/son/successor).
+   3. If that fails, any-direction path through all relationships.
+   "Show another way" then cycles distinct alternatives after this result. */
+const DIR_TYPES=new Set(['teacher of','parent of','passed office to']);
+function routeNeighbors(id,graph){
   const adj=ADJ.get(id)||[];
-  if(graph==='up')return adj.filter(l=>l.type==='teacher of'&&(dir==='down'?l.a===id:l.b===id))
-    .map(l=>({o:dir==='down'?l.b:l.a,link:l}));
+  if(graph==='teacherUp')return adj.filter(l=>l.type==='teacher of'&&l.b===id)
+    .map(l=>({o:l.a,link:l}));
+  if(graph==='oneUp')return adj.filter(l=>DIR_TYPES.has(l.type)&&l.b===id)
+    .map(l=>({o:l.a,link:l}));
+  if(graph==='oneDown')return adj.filter(l=>DIR_TYPES.has(l.type)&&l.a===id)
+    .map(l=>({o:l.b,link:l}));
   return adj.filter(l=>l.type!=='wrote'&&l.type!=='commentary on'&&(graph!=='teachers'||l.type==='teacher of'))
     .map(l=>({o:l.a===id?l.b:l.a,link:l}));
 }
-function bfsRoute(a,b,graph,dir,bannedNodes,bannedEdges){
+function bfsRoute(a,b,graph,bannedNodes,bannedEdges){
   if(bannedNodes&&bannedNodes.has(a))return null;
   const prev=new Map([[a,null]]),q=[a];
   while(q.length){const id=q.shift();
-    for(const {o,link} of routeNeighbors(id,graph,dir)){
+    for(const {o,link} of routeNeighbors(id,graph)){
       if(prev.has(o))continue;
       if(bannedNodes&&bannedNodes.has(o))continue;
       if(bannedEdges&&bannedEdges.has(id+'>'+o))continue;
@@ -1711,53 +1698,72 @@ function stepsToRoute(a,steps,label){
   const ids=[a];let cur=a;
   const lsteps=steps.map(s=>{const o=s.link.a===cur?s.link.b:s.link.a;
     const st={from:cur,to:o,link:s.link,label:describe(s.link,cur)};ids.push(o);cur=o;return st});
-  return {ids,steps:lsteps,label:label||''};
+  const route={ids,steps:lsteps,label:label||''};
+  if(!route.label)route.label=classifyRoute(route);
+  return route;
 }
+/* label a route by how it actually connects */
+function classifyRoute(r){
+  const up=r.steps.every(st=>DIR_TYPES.has(st.link.type)&&st.link.b===st.from);
+  const down=r.steps.every(st=>DIR_TYPES.has(st.link.type)&&st.link.a===st.from);
+  const teach=r.steps.every(st=>st.link.type==='teacher of');
+  if(teach&&up)return 'modeUpShort';
+  if(teach&&down)return 'modeDown';
+  if(up)return 'modeOneUp';
+  if(down)return 'modeOneDown';
+  if(teach)return 'modeTeachers';
+  return 'modeAll';
+}
+const routeKey=r=>r.ids.join('>')+'|'+r.steps.map(st=>st.link.type).join(',');
 /* Yen's algorithm (unweighted): up to K distinct simple paths, shortest first */
-function kShortestRoutes(a,b,graph,dir,K){
-  const first=bfsRoute(a,b,graph,dir);if(!first)return [];
-  const A=[first],B=new Map(),seen=new Set([first.ids.join('>')]);
+function kShortestRoutes(a,b,graph,K){
+  const first=bfsRoute(a,b,graph);if(!first)return [];
+  const A=[first],B=new Map(),seen=new Set([routeKey(first)]);
   for(let k=1;k<K;k++){
     const prevPath=A[A.length-1];
     for(let i=0;i<prevPath.ids.length-1;i++){
       const rootIds=prevPath.ids.slice(0,i+1),spur=rootIds[i];
       const bannedEdges=new Set(),bannedNodes=new Set(rootIds.slice(0,-1));
       A.forEach(p=>{if(p.ids.length>i+1&&rootIds.every((x,j)=>p.ids[j]===x))bannedEdges.add(p.ids[i]+'>'+p.ids[i+1])});
-      const spurPath=bfsRoute(spur,b,graph,dir,bannedNodes,bannedEdges);
+      const spurPath=bfsRoute(spur,b,graph,bannedNodes,bannedEdges);
       if(!spurPath)continue;
-      const ids=rootIds.concat(spurPath.ids.slice(1)),key=ids.join('>');
-      if(seen.has(key)||B.has(key))continue;
+      const ids=rootIds.concat(spurPath.ids.slice(1));
       const steps=prevPath.steps.slice(0,i).concat(spurPath.steps);
-      B.set(key,{ids,steps,label:''});
+      const cand={ids,steps,label:''};cand.label=classifyRoute(cand);
+      const key=routeKey(cand);
+      if(seen.has(key)||B.has(key))continue;
+      B.set(key,cand);
     }
     if(!B.size)break;
     const next=[...B.values()].sort((x,y)=>x.ids.length-y.ids.length)[0];
-    B.delete(next.ids.join('>'));seen.add(next.ids.join('>'));A.push(next);
+    B.delete(routeKey(next));seen.add(routeKey(next));A.push(next);
   }
   return A;
 }
-function buildRoutes(a,b,mode){
-  const steps=findPath(a,b,mode);
-  if(steps===null)return null;
-  if(!steps.length)return [];
-  let dir='up';
-  if(mode==='up'&&steps[0].link.a===a)dir='down';
-  const primary=stepsToRoute(a,steps,mode==='up'?(dir==='down'?'modeDown':'modeUp'):MODE_LABEL[mode]);
-  const routes=[primary],seen=new Set([primary.ids.join('>')]);
-  const graphs=[...new Set(['all','teachers',mode])];
-  const pools={};graphs.forEach(g=>{pools[g]=kShortestRoutes(a,b,g,dir,8)});
+function buildRoutes(a,b){
+  if(a===b)return [];
+  // 1. teacher chain up; 2. one-directional (shorter of up/down); 3. any direction
+  let primary=bfsRoute(a,b,'teacherUp');
+  if(!primary){
+    const up=bfsRoute(a,b,'oneUp'),down=bfsRoute(a,b,'oneDown');
+    primary=up&&down?(down.steps.length<up.steps.length?down:up):(up||down);
+  }
+  if(!primary)primary=bfsRoute(a,b,'all');
+  if(!primary)return null;
+  const routes=[primary],seen=new Set([routeKey(primary)]);
+  const graphs=['teacherUp','oneUp','oneDown','teachers','all'];
+  const pools={};graphs.forEach(g=>{pools[g]=kShortestRoutes(a,b,g,8)});
   for(let rank=0;rank<8&&routes.length<16;rank++){
     for(const g of graphs){
       if(routes.length>=16)break;
       const cand=pools[g][rank];if(!cand)continue;
-      const key=cand.ids.join('>');if(seen.has(key))continue;
-      seen.add(key);
-      routes.push({ids:cand.ids,steps:cand.steps,
-        label:MODE_LABEL[g==='up'&&dir==='down'?'down':g]});
+      const key=routeKey(cand);if(seen.has(key))continue;
+      seen.add(key);routes.push(cand);
     }
   }
   return routes;
 }
+let connState=null; // {a,b,routes:[{ids,steps,label}],idx}
 function wayHtml(){
   if(!connState)return '';
   const r=connState.routes[connState.idx],last=connState.idx>=connState.routes.length-1;
@@ -1790,14 +1796,15 @@ function renderConnOut(out){
   out.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeTool();go(b.dataset.go)});
   bindAnotherWay(out);
 }
-function buildConnection(a,b,mode,out){
-  const routes=buildRoutes(a,b,mode);
+function buildConnection(a,b,out){
+  const routes=buildRoutes(a,b);
   if(routes===null){
-    if(out)out.innerHTML=`<div class="warn">${esc(t(mode==='all'?'noConnection':'noTeacherChain',{a:pname(a),b:pname(b)}))}</div>`;
+    connState=null;
+    if(out)out.innerHTML=`<div class="warn">${esc(t('noConnection',{a:pname(a),b:pname(b)}))}</div>`;
     return false;
   }
   if(!routes.length){if(out)out.innerHTML='<div class="sentence">'+esc(t('samePerson'))+'</div>';return false}
-  connState={a,b,mode,routes,idx:0};
+  connState={a,b,routes,idx:0};
   showRoute();
   if(out&&out.id==='pathout')renderConnOut(out);
   return true;
@@ -1806,23 +1813,18 @@ function buildConnection(a,b,mode,out){
 const builderState={};
 function connectBuilderHtml(fromId,prefix){
   let st=builderState[prefix];
-  if(!st||st.for!==fromId){st=builderState[prefix]={for:fromId,target:null,mode:'up',msg:''}}
-  const sel=v=>st.mode===v?' selected':'';
+  if(!st||st.for!==fromId){st=builderState[prefix]={for:fromId,target:null,msg:''}}
   return `<div class="sec connectsec" id="${prefix}-connect"><h3>${esc(t('connection'))}</h3>`+
     `<p class="connectto">${esc(t('connectTo',{name:pname(fromId)}))}</p>`+
     `<div class="fld"><input type="search" id="${prefix}-q" placeholder="${esc(t('searchSecondPh'))}" autocomplete="off" aria-label="Search the second person">`+
     `<div class="pickres" id="${prefix}-res" hidden></div><span id="${prefix}-chosen">${st.target?`<span class="picked">${esc(pname(st.target))}<button data-clear title="Clear">✕</button></span>`:''}</span></div>`+
-    `<div class="fld"><label>${esc(t('connectionType'))}</label><select id="${prefix}-mode">`+
-    `<option value="up"${sel('up')}>${esc(t('modeUp'))}</option>`+
-    `<option value="teachers"${sel('teachers')}>${esc(t('modeTeachers'))}</option>`+
-    `<option value="all"${sel('all')}>${esc(t('modeAll'))}</option></select></div>`+
     `<div class="rowbtns"><button class="toolbtn primary" id="${prefix}-build">${esc(t('buildConnection'))}</button></div>`+
     `<div id="${prefix}-out" style="margin-top:10px">${st.msg||''}</div></div>`;
 }
 function bindConnectBuilder(fromId,prefix){
   const st=builderState[prefix];if(!st)return;
   const q=$('#'+prefix+'-q'),res=$('#'+prefix+'-res'),chosen=$('#'+prefix+'-chosen'),
-        modeSel=$('#'+prefix+'-mode'),out=$('#'+prefix+'-out');
+        out=$('#'+prefix+'-out');
   if(!q)return;
   const showChosen=()=>{chosen.innerHTML=st.target?`<span class="picked">${esc(pname(st.target))}<button data-clear title="Clear">✕</button></span>`:'';
     const c=chosen.querySelector('[data-clear]');if(c)c.onclick=()=>{st.target=null;q.value='';showChosen()}};
@@ -1844,13 +1846,12 @@ function bindConnectBuilder(fromId,prefix){
   q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
     const h=q._hits&&q._hits[0];if(h){st.target=h.id;q.value='';res.hidden=true;showChosen()}}});
   q.addEventListener('blur',()=>setTimeout(()=>res.hidden=true,180));
-  modeSel.onchange=()=>{st.mode=modeSel.value};
   $('#'+prefix+'-build').onclick=()=>{
     const target=st.target||(q._hits&&q._hits[0]&&q._hits[0].id);
     if(!target){out.innerHTML='<div class="warn">'+esc(t('pickSecondFirst'))+'</div>';st.msg=out.innerHTML;return}
     if(target===fromId){out.innerHTML='<div class="warn">'+esc(t('samePersonPickOther'))+'</div>';st.msg=out.innerHTML;return}
-    st.target=target;st.mode=modeSel.value;st.msg='';
-    buildConnection(fromId,target,st.mode,out);
+    st.target=target;st.msg='';
+    buildConnection(fromId,target,out);
     if(connState&&connState.a===fromId&&connState.b===target)st.msg='';
     else st.msg=out.innerHTML;
   };
@@ -1927,7 +1928,7 @@ function bindTools(){
   $('#findpath').onclick=()=>{
     const out=$('#pathout');
     if(!pick.c||!pick.d){out.innerHTML='<div class="warn">'+esc(t('pickBothFirst'))+'</div>';return}
-    buildConnection(pick.c,pick.d,$('#pathmode').value,out)};
+    buildConnection(pick.c,pick.d,out)};
   const goRandom=()=>{closeMenu();closeTool();const ids=[...P.keys()];go(ids[Math.floor(Math.random()*ids.length)])};
   $('#randomtop').onclick=goRandom;
   $('#share').onclick=async()=>{closeMenu();const url=location.href;

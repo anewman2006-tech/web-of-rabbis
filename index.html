@@ -280,9 +280,10 @@ a{color:#7db4ff}
   header h1 small{display:none}
 }
 
-/* ---------- split-screen tabs: panel and web side by side, no overlap ---------- */
+/* ---------- split-screen tabs: panel and web side by side, no overlap ----------
+   Exception (Aaron, 2026-12-17): the ☰ menu pops up as an overlay drawer;
+   the main screen behind it does not resize, shift or split. */
 :root{--splitL:0px;--splitR:0px;--splitB:0px}
-body.menu-open{--splitL:min(320px,88vw)}
 body.has-sel{--splitR:min(420px,94vw)}
 body.tool-open{--splitR:min(450px,94vw)}
 #stage{left:var(--splitL);right:var(--splitR);top:0;bottom:var(--splitB);height:auto}
@@ -292,36 +293,38 @@ header{left:var(--splitL);right:var(--splitR)}
 .panel{width:min(420px,94vw);padding-top:22px;padding-bottom:24px;box-shadow:none}
 body.tool-open .panel{display:none}
 .overlay{width:min(450px,94vw);box-shadow:none}
-#menu{box-shadow:none;transition:none}
+#menu{z-index:90;box-shadow:16px 0 48px rgba(0,0,0,.55);animation:menu-pop .22s ease}
+@keyframes menu-pop{from{transform:translateX(-24px);opacity:.4}to{transform:translateX(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){#menu{animation:none}}
 #scrim{display:none!important}
 .toast{left:calc(var(--splitL) + var(--ctrlW,0px) + (100vw - var(--splitL) - var(--ctrlW,0px) - var(--splitR)) / 2);bottom:calc(var(--splitB) + 18px)}
 @media (max-width:820px){
-  body.menu-open,body.has-sel,body.tool-open{--splitL:0px;--splitR:0px;--splitB:55dvh}
+  body.has-sel,body.tool-open{--splitL:0px;--splitR:0px;--splitB:55dvh}
   #stage{height:auto}
   .panel{height:55dvh;padding:18px 18px 24px}
   .overlay{top:auto;left:0;right:0;bottom:0;width:auto;height:55dvh;border-left:0;border-top:1px solid #2a4a7f}
-  #menu{top:auto;left:0;right:0;bottom:0;width:auto;height:55dvh;border-right:0;border-top:1px solid #2a4a7f}
+  /* menu pops up over the main screen on mobile too — no split, no shift */
+  #menu{top:0;left:0;right:auto;bottom:0;width:min(320px,88vw);height:auto;border-right:1px solid #2a4a7f;border-top:0}
   .bar{bottom:calc(var(--splitB) + 10px);max-width:96vw}
   .hint{bottom:calc(var(--splitB) + 64px)}
 }
 
-/* ---------- controls only on an individual's web: bottom, one line, left ---------- */
+/* ---------- controls only on an individual's web: bottom-left, everything
+   visible, wrapping to more than one line if needed (no hidden scrolling) ---------- */
 :root{--ctrlW:0px}
 #stage{left:var(--splitL)}
 .bar{display:none}
-body.has-individual .bar{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;
+body.has-individual .bar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;
   justify-content:flex-start;gap:6px 9px;left:calc(var(--splitL) + 10px);transform:none;
   top:auto;bottom:calc(var(--splitB) + 10px);width:auto;
   max-width:calc(100vw - var(--splitL) - var(--splitR) - 20px);
-  overflow-x:auto;overflow-y:hidden;white-space:nowrap;
-  border-radius:999px;padding:8px 14px;font-size:13px;scrollbar-width:none}
-body.has-individual .bar::-webkit-scrollbar{display:none}
+  overflow:visible;white-space:normal;
+  border-radius:18px;padding:8px 14px;font-size:13px}
 body.has-individual .bar>*{flex:none}
 body.has-individual .bar .seg{display:inline-flex}
 body.has-individual .bar .seg button{padding:5px 8px;white-space:nowrap}
 body.has-individual .bar label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-body.has-individual .bar>span:last-child{display:none}
-body.has-individual .hint{bottom:66px}
+body.has-individual .hint{display:none}
 @media (max-width:820px){
   body.has-individual .bar{left:6px;bottom:calc(var(--splitB) + 8px);
     max-width:calc(100vw - 12px);padding:7px 10px;font-size:12.5px;gap:6px 9px}
@@ -339,6 +342,17 @@ body.has-sel .panel{padding-top:10px}
 #panelSearch input::placeholder{color:#4a6a9a}
 #panelSearch .results{border-radius:14px;max-height:46vh;box-shadow:0 16px 44px rgba(0,0,0,.45)}
 #panelSearch .results button{padding:10px 14px}
+
+/* ---------- connection builder at the bottom of a rabbi's page ---------- */
+.connectsec{margin-top:22px;padding-top:16px;border-top:1px solid #2a4a7f}
+.connectsec .connectto{font-size:16px;margin:2px 0 10px;color:#eaf4ff}
+.connectsec .fld{margin:8px 0}
+.connectsec .rowbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.waylabel{display:inline-block;background:#0d2a57;border:1px solid var(--sel);color:#ffe9a8;
+  border-radius:999px;padding:3px 12px;font-size:13px;margin:6px 0 10px}
+.anotherway{margin:12px 0 4px}
+.anotherway .toolbtn[disabled]{opacity:.45;cursor:default}
+.nomore{color:#8fb6ea;font-size:13px;margin-top:6px}
 
 /* PWA standalone */
 @media (display-mode:standalone){body{overscroll-behavior:none;padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}}
@@ -485,6 +499,11 @@ let PENDING=[];try{PENDING=JSON.parse(localStorage.getItem('wor-pending')||'[]')
 const savePending=()=>{try{localStorage.setItem('wor-pending',JSON.stringify(PENDING))}catch(e){}};
 let sim=null,zoomer=null;
 let lineage=null; // {ids:[],steps:[{from,to,link,label}]} — connection chain shown on the map
+let entered=false; // true only after the welcome screen is dismissed
+// Aaron (2026-12-17): entering always lands on the search page. A rabbi opens
+// only after an active search/selection, so any stored #rabbi hash from a
+// previous visit or shared link is cleared and never auto-restored.
+try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 
 fetch('data.json').then(r=>r.json()).then(init).catch(e=>{$('#panel').innerHTML='<div class="empty">Could not load data.json ('+e+')</div>'});
 
@@ -514,7 +533,7 @@ function init(d){
   const eras=[...new Set([...P.values()].map(n=>n.era).filter(Boolean))];
   $('#era').innerHTML='<option value="">All eras</option>'+eras.map(e=>`<option>${esc(e)}</option>`).join('');
   PENDING=PENDING.filter(x=>P.has(x.a)&&P.has(x.b));
-  const h=location.hash.slice(1);if(h&&(P.has(h)||B.has(h)))welcomeRestore=h;
+  state.sel=null;lineage=null; // never auto-open a rabbi on load/entering
   bind();render();
   $('#welcomecounts').textContent=d.people.length.toLocaleString()+' people · '+d.books.length.toLocaleString()+' sefarim · '+d.links.length.toLocaleString()+' links';
   startWelcome();
@@ -528,7 +547,8 @@ function bind(){
     $(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));state[key]=key==='reach'?+b.dataset.v:b.dataset.v;fn()});
   seg('#mode','mode',render);seg('#lang','lang',render);seg('#reach','reach',render);
   ['teach','fam','succ'].forEach(k=>$('#f-'+k).addEventListener('change',e=>{state.f[k]=e.target.checked;render()}));
-  addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&node(h)&&h!==state.sel){lineage=null;state.sel=h;setReach(1);render()}else if(!h&&state.sel){state.sel=null;render()}});
+  addEventListener('hashchange',()=>{if(!entered){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return}
+    const h=location.hash.slice(1);if(h&&node(h)&&h!==state.sel){lineage=null;state.sel=h;setReach(1);render()}else if(!h&&state.sel){state.sel=null;render()}});
   $('#reset').addEventListener('click',resetAll);
   bindSearch($('#q'),$('#res'));
   bindSearch($('#pq'),$('#pres'));
@@ -551,7 +571,7 @@ function bindSearch(q,res){
 }
 function setReach(v){state.reach=v;const r=$('#reach');if(r)r.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===v))}
 const isMainView=()=>!state.sel&&!lineage;
-function go(id){lineage=null;state.sel=id;setReach(1);try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}render()}
+function go(id){lineage=null;connState=null;state.sel=id;setReach(1);try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}render()}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function allowed(l){return state.f[REL[l.type].tone]===true}
 
@@ -595,17 +615,20 @@ function layers(ids,edges){
 }
 function describe(l,from){const r=REL[l.type];return l.a===from?r.fwd:r.back}
 
-function resetAll(){lineage=null;state.sel=null;state.mode='web';
+function resetAll(){lineage=null;connState=null;state.sel=null;state.mode='web';
   const md=$('#mode');if(md)md.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==='web'));try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}$('#q').value='';render()}
 function render(){
   document.title='Our Mesorah';
   document.body.classList.toggle('has-sel',!!(state.sel||lineage));
   document.body.classList.toggle('has-individual',!!(state.sel&&!lineage));
-  const hero=$('#hero');if(hero)hero.hidden=!!(state.sel||lineage||!$('#overlay').hidden||!$('#menu').hidden);
+  const hero=$('#hero');if(hero)hero.hidden=!!(state.sel||lineage||!$('#overlay').hidden); // menu pops over, hero stays
   $('#reset').hidden=!(state.sel||lineage);$('#reachwrap').style.visibility=(state.sel&&!lineage)?'visible':'hidden';
   const bar=$('#lineagebar');
-  if(lineage){bar.hidden=false;bar.innerHTML=`<b>Lineage:</b> ${esc(nm(node(lineage.ids[0])))} → ${esc(nm(node(lineage.ids[lineage.ids.length-1])))} · ${lineage.steps.length} step${lineage.steps.length>1?'s':''} · drag to pan, scroll to zoom<button id="lineageclose">✕ Close lineage</button>`;
-    $('#lineageclose').onclick=resetAll;}
+  if(lineage){bar.hidden=false;
+    const way=connState?` · Way ${connState.idx+1} of ${connState.routes.length} — ${esc(connState.routes[connState.idx].label)}`:'';
+    const another=connState?`<button data-anotherway ${connState.idx>=connState.routes.length-1?'disabled':''}>⟳ Show another way</button>`:'';
+    bar.innerHTML=`<b>Lineage:</b> ${esc(nm(node(lineage.ids[0])))} → ${esc(nm(node(lineage.ids[lineage.ids.length-1])))} · ${lineage.steps.length} step${lineage.steps.length>1?'s':''}${way} · drag to pan, scroll to zoom${another}<button id="lineageclose">✕ Close lineage</button>`;
+    $('#lineageclose').onclick=resetAll;bindAnotherWay(bar);}
   else bar.hidden=true;
   const ps=$('#panelSearch');if(ps)ps.hidden=!(state.sel||lineage);
   const hint=document.querySelector('.hint');
@@ -614,7 +637,7 @@ function render(){
     :'Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi\'s page.';
   drawPanel();drawGraph();
 }
-function setLineage(ids,steps){lineage={ids,steps};state.sel=null;render()}
+function setLineage(ids,steps){lineage={ids,steps};connState=null;state.sel=null;render()}
 /* ---------- canvas graph renderer (Option A: same look, smooth canvas) ---------- */
 let cv=null,ctx=null,scene=null,hoverNode=null,rafId=0;
 let view={x:0,y:0,k:1};
@@ -763,7 +786,7 @@ function paintBoxNodes(C,inView){
 }
 
 /* ---------- welcome screen: blue web, one line of light filling it ---------- */
-let welcomeRaf=0,welcomeDone=false,welcomeRestore=null;
+let welcomeRaf=0,welcomeDone=false;
 function startWelcome(){
   const ov=$('#welcome');
   if(!ov||ov.hidden||lineage||!scene||scene.kind!=='web'||!scene.big){if(ov)ov.hidden=true;return}
@@ -953,9 +976,12 @@ function startWelcome(){
     if(!reduced)welcomeRaf=requestAnimationFrame(frame);
   }
   welcomeRaf=requestAnimationFrame(frame);
-  const dismiss=()=>{if(welcomeDone)return;welcomeDone=true;
+  const dismiss=()=>{if(welcomeDone)return;welcomeDone=true;entered=true;
     cancelAnimationFrame(welcomeRaf);ov.classList.add('gone');
-    setTimeout(()=>{ov.hidden=true;if(welcomeRestore){state.sel=welcomeRestore;welcomeRestore=null;render()}else schedulePaint()},700);
+    // Land on the first page (zoomed web + center search) and stay there;
+    // a profile opens only when Aaron searches/selects someone.
+    state.sel=null;lineage=null;
+    setTimeout(()=>{ov.hidden=true;render()},700);
     removeEventListener('keydown',onKey,true);removeEventListener('wheel',onWheel,true)};
   const onKey=e=>{if(e.key==='Enter'||e.key==='Escape'||e.key===' '){e.preventDefault();dismiss()}};
   const onWheel=()=>dismiss();
@@ -1150,10 +1176,16 @@ function portraitHtml(n){
 function drawPanel(){
   const n=node(state.sel),el=$('#panelBody')||$('#panel');
   if(!state.sel&&lineage){
+    const fromId=connState?connState.a:lineage.ids[0];
     el.innerHTML=`<h2>Lineage</h2><p class="note">${lineage.steps.length} step${lineage.steps.length>1?'s':''} from ${esc(nm(node(lineage.ids[0])))} to ${esc(nm(node(lineage.ids[lineage.ids.length-1])))}. The map beside this panel shows the chain; click any name to open that rabbi, or Reset to return to the big web.</p>`+
+      wayHtml()+
       `<div class="pathstep"><button class="chip" data-go="${lineage.ids[0]}">${esc(pname(lineage.ids[0]))}</button></div>`+
-      lineage.steps.map(st=>`<div class="pathstep"><span class="rel">— ${esc(st.label)} →</span><button class="chip" data-go="${st.to}">${esc(pname(st.to))}</button></div>`).join('');
-    el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));return}
+      lineage.steps.map(st=>`<div class="pathstep"><span class="rel">— ${esc(st.label)} →</span><button class="chip" data-go="${st.to}">${esc(pname(st.to))}</button></div>`).join('')+
+      (P.has(fromId)?connectBuilderHtml(fromId,'lc'):'');
+    el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+    bindAnotherWay(el);
+    if(P.has(fromId))bindConnectBuilder(fromId,'lc');
+    return}
   if(!state.sel){el.innerHTML=`<h2>The big web</h2><p class="note">${P.size.toLocaleString()} people, from Adam HaRishon to today. Search for a name to see that person and how they connect to others. Everything is described from the point of view of the person you open.</p><p class="also">Use the search box in the middle to jump to someone, or open the <b>☰ menu</b> (top left) for Connection, Add link, Add person and Report mistake.</p>${PENDING.length?`<div class="pend"><h3>Pending link suggestions</h3>${PENDING.map((x,i)=>`<div class="penditem"><span>${esc(sentence(x.a,x.b,x.type))}</span><button data-pend="${i}" title="Remove">✕</button></div>`).join('')}</div>`:''}`;el.querySelectorAll('[data-pend]').forEach(b=>b.onclick=()=>{PENDING.splice(+b.dataset.pend,1);savePending();render()});return}
   if(!n){el.innerHTML='<div class="empty">Pick a name</div>';return}
   let h='';
@@ -1185,9 +1217,11 @@ function drawPanel(){
     const mf=moreFamily(n.id);
     if(mf)h+=sec('More family',mf);
     if(n.note)h+=sec('Notes',`<div class="note">${esc(n.note)}</div>${unsure(n,'note')}`);else if(!NOTES)h+=sec('Notes','<div class="miss">Loading notes…</div>');
+    h+=connectBuilderHtml(n.id,'pc');
   }
   el.innerHTML=h;
   el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  if(n.kind==='p')bindConnectBuilder(n.id,'pc');
 }
 function sec(t,body){return `<div class="sec"><h3>${t}</h3>${body}</div>`}
 function moreFamily(id){
@@ -1352,12 +1386,183 @@ function findPath(a,b,mode){
     .filter(l=>l.type!=='wrote'&&l.type!=='commentary on'&&(!allowedTypes||allowedTypes.has(l.type)))
     .map(l=>({o:l.a===id?l.b:l.a,link:l})));
 }
+/* ---------- connection routes: first way + diverse alternatives ----------
+   First result always follows the chosen mode (default: upward teacher
+   chain, never a sideways fallback). "Show another way" then cycles through
+   distinct routes — other teacher chains, teachers-any-direction paths and
+   all-relationships paths — each labeled with how it connects. */
+let connState=null; // {a,b,mode,routes:[{ids,steps,label}],idx}
+const MODE_LABEL={up:'Teacher chain — student up to teacher',down:'Teacher chain — teacher down to student',
+  teachers:'Teachers only, any direction',all:'All relationships (family & succession too)'};
+function routeNeighbors(id,graph,dir){
+  const adj=ADJ.get(id)||[];
+  if(graph==='up')return adj.filter(l=>l.type==='teacher of'&&(dir==='down'?l.a===id:l.b===id))
+    .map(l=>({o:dir==='down'?l.b:l.a,link:l}));
+  return adj.filter(l=>l.type!=='wrote'&&l.type!=='commentary on'&&(graph!=='teachers'||l.type==='teacher of'))
+    .map(l=>({o:l.a===id?l.b:l.a,link:l}));
+}
+function bfsRoute(a,b,graph,dir,bannedNodes,bannedEdges){
+  if(bannedNodes&&bannedNodes.has(a))return null;
+  const prev=new Map([[a,null]]),q=[a];
+  while(q.length){const id=q.shift();
+    for(const {o,link} of routeNeighbors(id,graph,dir)){
+      if(prev.has(o))continue;
+      if(bannedNodes&&bannedNodes.has(o))continue;
+      if(bannedEdges&&bannedEdges.has(id+'>'+o))continue;
+      prev.set(o,{from:id,link});
+      if(o===b){const steps=[];let cur=b;while(prev.get(cur)){steps.unshift(prev.get(cur));cur=prev.get(cur).from}
+        return stepsToRoute(a,steps)}
+      q.push(o)}}
+  return null;
+}
+function stepsToRoute(a,steps,label){
+  const ids=[a];let cur=a;
+  const lsteps=steps.map(s=>{const o=s.link.a===cur?s.link.b:s.link.a;
+    const st={from:cur,to:o,link:s.link,label:describe(s.link,cur)};ids.push(o);cur=o;return st});
+  return {ids,steps:lsteps,label:label||''};
+}
+/* Yen's algorithm (unweighted): up to K distinct simple paths, shortest first */
+function kShortestRoutes(a,b,graph,dir,K){
+  const first=bfsRoute(a,b,graph,dir);if(!first)return [];
+  const A=[first],B=new Map(),seen=new Set([first.ids.join('>')]);
+  for(let k=1;k<K;k++){
+    const prevPath=A[A.length-1];
+    for(let i=0;i<prevPath.ids.length-1;i++){
+      const rootIds=prevPath.ids.slice(0,i+1),spur=rootIds[i];
+      const bannedEdges=new Set(),bannedNodes=new Set(rootIds.slice(0,-1));
+      A.forEach(p=>{if(p.ids.length>i+1&&rootIds.every((x,j)=>p.ids[j]===x))bannedEdges.add(p.ids[i]+'>'+p.ids[i+1])});
+      const spurPath=bfsRoute(spur,b,graph,dir,bannedNodes,bannedEdges);
+      if(!spurPath)continue;
+      const ids=rootIds.concat(spurPath.ids.slice(1)),key=ids.join('>');
+      if(seen.has(key)||B.has(key))continue;
+      const steps=prevPath.steps.slice(0,i).concat(spurPath.steps);
+      B.set(key,{ids,steps,label:''});
+    }
+    if(!B.size)break;
+    const next=[...B.values()].sort((x,y)=>x.ids.length-y.ids.length)[0];
+    B.delete(next.ids.join('>'));seen.add(next.ids.join('>'));A.push(next);
+  }
+  return A;
+}
+function buildRoutes(a,b,mode){
+  const steps=findPath(a,b,mode);
+  if(steps===null)return null;
+  if(!steps.length)return [];
+  let dir='up';
+  if(mode==='up'&&steps[0].link.a===a)dir='down';
+  const primary=stepsToRoute(a,steps,MODE_LABEL[mode==='up'&&dir==='down'?'down':mode]+(mode==='up'?' (default)':''));
+  const routes=[primary],seen=new Set([primary.ids.join('>')]);
+  const graphs=[...new Set(['all','teachers',mode])];
+  const pools={};graphs.forEach(g=>{pools[g]=kShortestRoutes(a,b,g,dir,8)});
+  for(let rank=0;rank<8&&routes.length<16;rank++){
+    for(const g of graphs){
+      if(routes.length>=16)break;
+      const cand=pools[g][rank];if(!cand)continue;
+      const key=cand.ids.join('>');if(seen.has(key))continue;
+      seen.add(key);
+      routes.push({ids:cand.ids,steps:cand.steps,
+        label:MODE_LABEL[g==='up'&&dir==='down'?'down':g]});
+    }
+  }
+  return routes;
+}
+function wayHtml(){
+  if(!connState)return '';
+  const r=connState.routes[connState.idx],last=connState.idx>=connState.routes.length-1;
+  return `<div><span class="waylabel">Way ${connState.idx+1} of ${connState.routes.length} — ${esc(r.label)} · ${r.steps.length} step${r.steps.length>1?'s':''}</span></div>`+
+    `<div class="anotherway"><button class="toolbtn primary" data-anotherway ${last?'disabled':''}>⟳ Show another way</button>`+
+    (last?`<div class="nomore">No more distinct ways between them — that was the last one we found.</div>`:'')+`</div>`;
+}
+function bindAnotherWay(root){
+  root.querySelectorAll('[data-anotherway]').forEach(btn=>btn.onclick=()=>{
+    if(!connState||connState.idx>=connState.routes.length-1)return;
+    connState.idx++;showRoute();
+    const out=$('#pathout');if(out&&!$('#overlay').hidden)renderConnOut(out);
+  });
+}
+function showRoute(){
+  const r=connState.routes[connState.idx];
+  lineage={ids:r.ids,steps:r.steps};state.sel=null;render();
+}
+function renderConnOut(out){
+  const r=connState.routes[connState.idx];
+  out.innerHTML=`<p class="guide">${r.steps.length} step${r.steps.length>1?'s':''} from ${esc(pname(connState.a))} to ${esc(pname(connState.b))} — shown as a lineage on the map:</p>`+
+    wayHtml()+
+    `<div class="pathstep"><button class="chip" data-go="${r.ids[0]}">${esc(pname(r.ids[0]))}</button></div>`+
+    r.steps.map(st=>`<div class="pathstep"><span class="rel">— ${esc(st.label)} →</span><button class="chip" data-go="${st.to}">${esc(pname(st.to))}</button></div>`).join('');
+  out.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeTool();go(b.dataset.go)});
+  bindAnotherWay(out);
+}
+function buildConnection(a,b,mode,out){
+  const routes=buildRoutes(a,b,mode);
+  if(routes===null){
+    if(out)out.innerHTML=`<div class="warn">No ${mode==='all'?'connection':'teacher chain'} found between ${esc(pname(a))} and ${esc(pname(b))}.${mode!=='all'?' That means the second person is not in the teacher lineage of the first person. Try “Teachers only, any direction” or “All relationships” if you want a sideways connection.':' They may be in separate islands of the web — a missing link suggestion could join them.'}</div>`;
+    return false;
+  }
+  if(!routes.length){if(out)out.innerHTML='<div class="sentence">That is the same person.</div>';return false}
+  connState={a,b,mode,routes,idx:0};
+  showRoute();
+  if(out&&out.id==='pathout')renderConnOut(out);
+  return true;
+}
+/* connection builder shown at the bottom of a rabbi's page (and lineage) */
+const builderState={};
+function connectBuilderHtml(fromId,prefix){
+  let st=builderState[prefix];
+  if(!st||st.for!==fromId){st=builderState[prefix]={for:fromId,target:null,mode:'up',msg:''}}
+  const sel=v=>st.mode===v?' selected':'';
+  return `<div class="sec connectsec" id="${prefix}-connect"><h3>Connection</h3>`+
+    `<p class="connectto">Connect <b>${esc(pname(fromId))}</b> to…</p>`+
+    `<div class="fld"><input type="search" id="${prefix}-q" placeholder="Search the second person…" autocomplete="off" aria-label="Search the second person">`+
+    `<div class="pickres" id="${prefix}-res" hidden></div><span id="${prefix}-chosen">${st.target?`<span class="picked">${esc(pname(st.target))}<button data-clear title="Clear">✕</button></span>`:''}</span></div>`+
+    `<div class="fld"><label>Connection type</label><select id="${prefix}-mode">`+
+    `<option value="up"${sel('up')}>Teacher chain — student up to teacher (default)</option>`+
+    `<option value="teachers"${sel('teachers')}>Teachers only, any direction</option>`+
+    `<option value="all"${sel('all')}>All relationships (family &amp; succession too)</option></select></div>`+
+    `<div class="rowbtns"><button class="toolbtn primary" id="${prefix}-build">Build connection</button></div>`+
+    `<div id="${prefix}-out" style="margin-top:10px">${st.msg||''}</div></div>`;
+}
+function bindConnectBuilder(fromId,prefix){
+  const st=builderState[prefix];if(!st)return;
+  const q=$('#'+prefix+'-q'),res=$('#'+prefix+'-res'),chosen=$('#'+prefix+'-chosen'),
+        modeSel=$('#'+prefix+'-mode'),out=$('#'+prefix+'-out');
+  if(!q)return;
+  const showChosen=()=>{chosen.innerHTML=st.target?`<span class="picked">${esc(pname(st.target))}<button data-clear title="Clear">✕</button></span>`:'';
+    const c=chosen.querySelector('[data-clear]');if(c)c.onclick=()=>{st.target=null;q.value='';showChosen()}};
+  showChosen();
+  let tm=null;
+  q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{
+    const v=q.value.trim().toLowerCase();if(!v){res.hidden=true;q._hits=[];return}
+    const scored=[];
+    for(const e of SEARCH){if(e.n.kind!=='p'||!e.hay.includes(v))continue;const n=e.n;
+      const names=[n.en,n.he,...(n.other||'').split(';')].map(x=>(x||'').trim().toLowerCase()).filter(Boolean);
+      let sc=4;if(names.some(x=>x===v))sc=0;else if(names.some(x=>x.startsWith(v)))sc=1;
+      else if(names.some(x=>x.includes(v)))sc=2;else if(n.id.includes(v.replace(/\s+/g,'-')))sc=3;
+      scored.push([sc,n])}
+    scored.sort((x,y)=>x[0]-y[0]);const hits=scored.slice(0,10).map(x=>x[1]);q._hits=hits;
+    res.innerHTML=hits.map(n=>`<button data-id="${n.id}">${esc(nm(n))}${esc(yrs(n))}${n.other?'<br><small>'+esc(n.other.split(';').slice(0,2).join(';'))+'</small>':''}</button>`).join('')||'<div class="empty">No match</div>';
+    res.hidden=false},60)});
+  res.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    st.target=b.dataset.id;q.value='';res.hidden=true;showChosen()});
+  q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
+    const h=q._hits&&q._hits[0];if(h){st.target=h.id;q.value='';res.hidden=true;showChosen()}}});
+  q.addEventListener('blur',()=>setTimeout(()=>res.hidden=true,180));
+  modeSel.onchange=()=>{st.mode=modeSel.value};
+  $('#'+prefix+'-build').onclick=()=>{
+    const target=st.target||(q._hits&&q._hits[0]&&q._hits[0].id);
+    if(!target){out.innerHTML='<div class="warn">Search and pick the second person first.</div>';st.msg=out.innerHTML;return}
+    if(target===fromId){out.innerHTML='<div class="warn">That is the same person — pick someone else.</div>';st.msg=out.innerHTML;return}
+    st.target=target;st.mode=modeSel.value;st.msg='';
+    buildConnection(fromId,target,st.mode,out);
+    if(connState&&connState.a===fromId&&connState.b===target)st.msg='';
+    else st.msg=out.innerHTML;
+  };
+}
 const TOOLTITLES={add:'＋ Add link',rabbi:'＋ Add person',path:'Connection',report:'⚑ Report mistake'};
 function syncSplit(){
-  const tool=!$('#overlay').hidden,menu=!$('#menu').hidden;
+  const tool=!$('#overlay').hidden;
   document.body.classList.toggle('tool-open',tool);
-  document.body.classList.toggle('menu-open',menu);
-  const hero=$('#hero');if(hero)hero.hidden=!!(state.sel||lineage||tool||menu);
+  const hero=$('#hero');if(hero)hero.hidden=!!(state.sel||lineage||tool); // menu is a pop-up overlay, never splits
   if(scene)requestAnimationFrame(()=>{scene=null;drawGraph();
     if(state.sel&&scene&&scene.kind==='web'){const n=scene.nodes.find(x=>x.id===state.sel);
       if(n){const st=$('#stage');view={k:view.k,x:st.clientWidth/2-n.x*view.k,y:st.clientHeight/2-n.y*view.k};schedulePaint()}}});
@@ -1376,8 +1581,10 @@ function openTool(tool){
   syncSplit();
 }
 function closeTool(){if($('#overlay').hidden)return;$('#overlay').hidden=true;syncSplit()}
-function openMenu(){$('#menu').hidden=false;$('#scrim').hidden=true;syncSplit()}
-function closeMenu(){const m=$('#menu');if(!m||m.hidden)return;m.hidden=true;const sc=$('#scrim');if(sc)sc.hidden=true;syncSplit()}
+/* Menu pops up over the main screen: no split, no resize, no redraw —
+   the web/profile behind it stays exactly as it was. */
+function openMenu(){$('#menu').hidden=false;$('#scrim').hidden=true;document.body.classList.add('menu-open')}
+function closeMenu(){const m=$('#menu');if(!m||m.hidden)return;m.hidden=true;const sc=$('#scrim');if(sc)sc.hidden=true;document.body.classList.remove('menu-open')}
 function focusSearch(){closeMenu();closeTool();
   setTimeout(()=>{const q=(state.sel||lineage)?$('#pq'):$('#q');if(q){q.focus();q.select&&q.select()}},60)}
 function reportText(){
@@ -1386,7 +1593,13 @@ function reportText(){
   return 'Mistake report for Our Mesorah\nRabbi/page: '+who+'\nWhat is wrong: '+wrong+(correct?'\nCorrect information/source: '+correct:'')+(by?'\nReported by: '+by:'');
 }
 function bindTools(){
-  $('#menubtn').onclick=openMenu;$('#menuclose').onclick=closeMenu;$('#scrim').onclick=closeMenu;
+  $('#menubtn').onclick=()=>{$('#menu').hidden?openMenu():closeMenu()};
+  $('#menuclose').onclick=closeMenu;$('#scrim').onclick=closeMenu;
+  document.addEventListener('click',e=>{
+    const m=$('#menu');if(!m||m.hidden)return;
+    if(e.target.closest('#menu')||e.target.closest('#menubtn'))return;
+    e.preventDefault();e.stopPropagation();closeMenu();
+  },true);
   $('#menusearch').onclick=focusSearch;
   $('#report').onclick=()=>openTool('report');
   $('#close4').onclick=closeTool;
@@ -1426,21 +1639,7 @@ function bindTools(){
   $('#findpath').onclick=()=>{
     const out=$('#pathout');
     if(!pick.c||!pick.d){out.innerHTML='<div class="warn">Pick both people first.</div>';return}
-    const mode=$('#pathmode').value;
-    const steps=findPath(pick.c,pick.d,mode);
-    if(steps===null){out.innerHTML=`<div class="warn">No ${mode==='all'?'connection':'teacher chain'} found between ${esc(pname(pick.c))} and ${esc(pname(pick.d))}.${mode!=='all'?' That means the second person is not in the teacher lineage of the first person. Try “Teachers only, any direction” or “All relationships” if you want a sideways connection.':' They may be in separate islands of the web — a missing link suggestion could join them.'}</div>`;return}
-    if(!steps.length){out.innerHTML='<div class="sentence">That is the same person.</div>';return}
-    let cur=pick.c;
-    const lids=[pick.c],lsteps=[];
-    const rows=steps.map(s=>{const o=s.link.a===cur?s.link.b:s.link.a;const lab=describe(s.link,cur);
-      lsteps.push({from:cur,to:o,link:s.link,label:lab});lids.push(o);cur=o;
-      return `<div class="pathstep"><span class="rel">— ${esc(lab)} →</span><button class="chip" data-go="${o}">${esc(pname(o))}</button></div>`}).join('');
-    out.innerHTML=`<p class="guide">${steps.length} step${steps.length>1?'s':''} from ${esc(pname(pick.c))} to ${esc(pname(pick.d))} — shown as a lineage on the map:</p>`+
-      `<div class="rowbtns" style="margin:8px 0"><button class="toolbtn primary" id="showlineage">Show lineage on map</button></div>`+
-      `<div class="pathstep"><button class="chip" data-go="${pick.c}">${esc(pname(pick.c))}</button></div>`+rows;
-    out.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeTool();go(b.dataset.go)});
-    $('#showlineage').onclick=()=>{setLineage(lids,lsteps);closeTool()};
-    setLineage(lids,lsteps)};
+    buildConnection(pick.c,pick.d,$('#pathmode').value,out)};
   $('#random').onclick=()=>{closeMenu();const ids=[...P.keys()];go(ids[Math.floor(Math.random()*ids.length)])};
   $('#share').onclick=async()=>{closeMenu();const url=location.href;
     try{await navigator.clipboard.writeText(url);toast(state.sel?'Link to this page copied':'Link copied')}catch(e){prompt('Copy this link:',url)}};
@@ -1450,7 +1649,8 @@ function bindTools(){
     if(e.key==='/'&&!typing){e.preventDefault();focusSearch()}
     if(e.key==='Escape'){$('#res').hidden=true;const pr=$('#pres');if(pr)pr.hidden=true;closeTool();closeMenu();if(typing)e.target.blur()}});
 }
-window.__mesorah={get state(){return state},get scene(){return scene},get view(){return view}};
+window.__mesorah={get state(){return state},get scene(){return scene},get view(){return view},
+  get lineage(){return lineage},get conn(){return connState}};
 let __lw=innerWidth,__lh=innerHeight;addEventListener('resize',()=>{if(Math.abs(innerWidth-__lw)<40&&Math.abs(innerHeight-__lh)<40)return;__lw=innerWidth;__lh=innerHeight;clearTimeout(window.__rz);window.__rz=setTimeout(drawGraph,200)});
 </script>
 

@@ -130,8 +130,13 @@ splash, and offline use after the first visit.
 
 1. `python3 scripts/sync_from_sheet.py` (sheet → data.json/notes.json)
 2. `python3 scripts/stamp_version.py` (bumps version.json + service-worker version)
-3. Push to GitHub and deploy BOTH Cloudflare workers (`web-of-rabbis` and
-   `our-mesorah`) with the usual helpers.
+3. Push to GitHub and deploy ONLY the `our-mesorah` Cloudflare worker
+   (https://our-mesorah.anewman2006.workers.dev) with the usual helper.
+   The old `web-of-rabbis` link was retired 2026-12-17: that worker is now
+   only a redirect to Our Mesorah (preserving path/query; browsers carry the
+   `#hash` across), deployed by `scripts/redirect_old_worker.py` — do not
+   deploy the site to it again. When `ourmesorah.eu.org` is approved, add
+   it alongside `our-mesorah`.
 
 Installed apps check `version.json` on open/refocus/hourly and show a gentle
 "A new version is available — Refresh" toast; the service worker also

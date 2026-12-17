@@ -129,8 +129,14 @@ splash, and offline use after the first visit.
 **To update every user:** edit the Google Sheet and/or site, then:
 
 1. `python3 scripts/sync_from_sheet.py` (sheet → data.json/notes.json)
-2. `python3 scripts/stamp_version.py` (bumps version.json + service-worker version)
-3. Push to GitHub and deploy ONLY the `our-mesorah` Cloudflare worker
+2. Hebrew notes: `notes-he.json` ships alongside `notes.json` and is shown
+   in עברית mode (English fallback if a Hebrew note is missing). Standing
+   rule (Aaron, 2026-12-17): whenever a new rabbi/book is added or a note
+   changes, also store its Hebrew translation in
+   `~/workspace/web-of-rabbis/research/hebrew-notes/notes-he.json` AND copy
+   it to this folder's `notes-he.json` in the same change/deploy.
+3. `python3 scripts/stamp_version.py` (bumps version.json + service-worker version)
+4. Push to GitHub and deploy ONLY the `our-mesorah` Cloudflare worker
    (https://our-mesorah.anewman2006.workers.dev) with the usual helper.
    The old `web-of-rabbis` link was retired 2026-12-17: that worker is now
    only a redirect to Our Mesorah (preserving path/query; browsers carry the
@@ -171,7 +177,9 @@ KV is eventually consistent: a submission can take ~a minute to appear in
 2. For each: confirm what the submitter wrote against reliable sources and
    add information they missed so the entry goes in complete.
 3. Verified → enter it into the Google Sheet (unique IDs, documented links
-   only, no women, Main marks untouched), sync, stamp version, push, deploy
+   only, no women, Main marks untouched), sync, store the new/changed
+   note's Hebrew translation in research/hebrew-notes/notes-he.json and
+   copy it to the shipped notes-he.json, stamp version, push, deploy
    ONLY `our-mesorah`, verify live, then mark processed with the outcome.
 4. Cannot confirm → do not add or discard; forward it to Aaron in the
    Our Mesorah chat with what was submitted and checked, and wait for his

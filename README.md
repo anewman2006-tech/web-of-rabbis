@@ -145,3 +145,35 @@ to reinstall or visit an app store.
 
 Later, if app-store presence is wanted, wrap this same site with Capacitor
 (one wrapper per store) — the PWA remains the single source that updates all.
+
+## Visitor suggestions (inbox, no GitHub for visitors)
+
+Add link / Add person / Report mistake each have one Send button. Sending
+POSTs to the worker's `/api/suggest`, which stores the submission in the
+Cloudflare KV namespace `our-mesorah-suggestions` (binding `SUGGESTIONS` in
+`worker.js`). Visitors need no account and never leave the site; they just
+see "Sent — thank you, we'll check it". Spam basics: honeypot field,
+16 KB body / 8 KB text limits, validation, 20 submissions/hour/IP.
+
+Muse (not visitors) reads the inbox with the authenticated helper
+(secret stays in the Cloudflare connector folder, never in this repo):
+
+```bash
+python3 ~/workspace/custom-connectors/custom.cloudflare/bin/suggestions_inbox.py list
+python3 ~/workspace/custom-connectors/custom.cloudflare/bin/suggestions_inbox.py processed <id>... --outcome "entered sheet"
+```
+
+KV is eventually consistent: a submission can take ~a minute to appear in
+`list`. The 2-hour suggestions cron should, each run:
+
+1. `suggestions_inbox.py list` for unprocessed submissions (also check legacy
+   GitHub issues as a fallback only — new submissions no longer go there).
+2. For each: confirm what the submitter wrote against reliable sources and
+   add information they missed so the entry goes in complete.
+3. Verified → enter it into the Google Sheet (unique IDs, documented links
+   only, no women, Main marks untouched), sync, stamp version, push, deploy
+   ONLY `our-mesorah`, verify live, then mark processed with the outcome.
+4. Cannot confirm → do not add or discard; forward it to Aaron in the
+   Our Mesorah chat with what was submitted and checked, and wait for his
+   confirmation. Leave it unprocessed until he answers.
+5. Clearly disproven → mark processed with outcome recording why.

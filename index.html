@@ -499,7 +499,7 @@ header h1 span{text-shadow:0 0 6px rgba(169,200,242,.55),0 0 14px rgba(120,170,2
   <label><input type="checkbox" id="f-succ" checked><span class="sw" style="border-top-style:dotted;border-color:var(--succ)"></span><span data-i18n="succession">Succession</span></label>
 </div>
 <div class="main">
-  <div id="stage"><div id="hero"><h2 class="herotitle" data-i18n="siteName">Our Mesorah</h2><div class="search"><input id="q" type="search" placeholder="" autocomplete="off" aria-label="Search a rabbi"><div class="results" id="res" hidden></div></div></div><canvas id="cv" data-renderer="canvas-v1" aria-label="Our Mesorah — interactive web of rabbis"></canvas><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
+  <div id="stage"><div id="hero"><h2 class="herotitle" data-i18n="siteName">Our Mesorah</h2><div class="search"><input id="q" type="search" data-i18n-ph="searchRabbiPh" placeholder="Search a rabbi…" autocomplete="off" aria-label="Search a rabbi"><div class="results" id="res" hidden></div></div></div><canvas id="cv" data-renderer="canvas-v1" aria-label="Our Mesorah — interactive web of rabbis"></canvas></div>
   <aside class="panel" id="panel"><div id="panelSearch" hidden><div class="search"><input id="pq" type="search" data-i18n-ph="searchElsePh" placeholder="Search someone else…" autocomplete="off" aria-label="Search someone else"><div class="results" id="pres" hidden></div></div></div><div id="panelBody"><div class="empty" data-i18n="loadingWeb">Loading the web…</div></div></aside>
 </div>
 
@@ -604,10 +604,9 @@ en:{siteName:'Our Mesorah',randomRabbi:'Random rabbi',share:'Share',installApp:'
  menuReport:'Report mistake',menuReportSub:'Something wrong? Tell us',
  resetBig:'Reset to big web',web:'Web',tree:'Tree',reach:'Reach',teachers:'Teachers',family:'Family',
  succession:'Succession',era:'Era',allEras:'All eras',
-searchElsePh:'Search someone else…',
+searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi…',
  loadingWeb:'Loading the web…',counts:'{p} people · {b} sefarim · {l} links',snapshot:'snapshot {d}',
  present:'present',book:'book',noMatch:'No match',noMatchToast:'No match — try another spelling',
- hintMain:'Full web: teacher lines only, in one colour. Search above to open a rabbi.',
  hintIndividual:"Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.",
  lineage:'Lineage',closeLineage:'✕ Close lineage',dragZoom:'drag to pan, scroll to zoom',
  steps:'{n} step',stepsPlural:'{n} steps',wayOf:'Way {i} of {n}',anotherWay:'⟳ Show another way',
@@ -690,10 +689,9 @@ he:{siteName:'המסורה שלנו',randomRabbi:'רב אקראי',share:'שית
  menuReport:'דיווח על טעות',menuReportSub:'משהו לא נכון? ספרו לנו',
  resetBig:'חזרה לרשת הגדולה',web:'רשת',tree:'עץ',reach:'מרחק',teachers:'רבותיו ותלמידיו',family:'משפחה',
  succession:'ירושת תפקיד',era:'תקופה',allEras:'כל התקופות',
-searchElsePh:'חפשו מישהו אחר…',
+searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב…',
  loadingWeb:'טוען את הרשת…',counts:'{p} אנשים · {b} ספרים · {l} קשרים',snapshot:'צילום מצב {d}',
  present:'היום',book:'ספר',noMatch:'אין התאמה',noMatchToast:'אין התאמה — נסו כתיב אחר',
- hintMain:'הרשת המלאה: קווי רב־תלמיד בלבד, בצבע אחד. חפשו למעלה כדי לפתוח רב.',
  hintIndividual:'הקישו על שם כדי לפתוח אותו. גררו כדי לזוז, גללו כדי להגדיל. הספרים בעמוד של כל רב.',
  lineage:'שושלת',closeLineage:'✕ סגירת השושלת',dragZoom:'גררו להזזה, גללו להגדלה',
  steps:'צעד {n}',stepsPlural:'{n} צעדים',wayOf:'דרך {i} מתוך {n}',anotherWay:'⟳ הראו דרך אחרת',
@@ -934,8 +932,6 @@ function render(){
   /* No lineage box over the map (Aaron 2026-12-17): way label,
      Show another way and Close lineage live in the lineage panel. */
   const ps=$('#panelSearch');if(ps)ps.hidden=!(state.sel||lineage);
-  const hint=document.querySelector('.hint');
-  if(hint)hint.textContent=isMainView()?t('hintMain'):t('hintIndividual');
   drawPanel();drawGraph();
 }
 function setLineage(ids,steps){lineage={ids,steps};connState=null;state.sel=null;render()}
@@ -1027,7 +1023,9 @@ function paint(){
     ctx.beginPath();
     edges.forEach(e=>{e.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y))});
     ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=isMainView()?0.32:1;
-    edges.forEach(e=>{if(!e.dir)return;const b=e.pts[e.pts.length-1],a=e.pts[e.pts.length-2]||e.pts[0];
+    /* Aaron 2026-12-17: no arrows on the first search page, lines only;
+       arrows remain on rabbi map/tree/lineage where direction matters */
+    if(!isMainView())edges.forEach(e=>{if(!e.dir)return;const b=e.pts[e.pts.length-1],a=e.pts[e.pts.length-2]||e.pts[0];
       arrowHead(b.x,b.y,Math.atan2(b.y-a.y,b.x-a.x),key==='lineage'?11:9,
         key==='pending'||key==='lineage'?C.sel:C[key])});
     ctx.globalAlpha=1;
@@ -1886,6 +1884,9 @@ function openMenu(){$('#menu').hidden=false;$('#scrim').hidden=true;document.bod
 function closeMenu(){const m=$('#menu');if(!m||m.hidden)return;m.hidden=true;const sc=$('#scrim');if(sc)sc.hidden=true;document.body.classList.remove('menu-open')}
 function focusSearch(){closeMenu();closeTool();
   setTimeout(()=>{const q=(state.sel||lineage)?$('#pq'):$('#q');if(q){q.focus();q.select&&q.select()}},60)}
+/* Aaron 2026-12-17: menu Search takes you back to the starting page */
+function goStartingPage(){closeMenu();closeTool();resetAll();
+  setTimeout(()=>{const q=$('#q');if(q)q.focus()},60)}
 function reportText(){
   const who=pick.f?pname(pick.f)+' (ID: '+pick.f+')':'(no rabbi picked)';
   const wrong=$('#rep-wrong').value.trim(),correct=$('#rep-correct').value.trim(),by=$('#rep-by').value.trim();
@@ -1899,7 +1900,7 @@ function bindTools(){
     if(e.target.closest('#menu')||e.target.closest('#menubtn')||e.target.closest('#randomtop'))return;
     e.preventDefault();e.stopPropagation();closeMenu();
   },true);
-  $('#menusearch').onclick=focusSearch;
+  $('#menusearch').onclick=goStartingPage;
   $('#report').onclick=()=>openTool('report');
   $('#close4').onclick=closeTool;
   $('#repsendgh').onclick=()=>{if(!$('#rep-wrong').value.trim()){toast(t('tellWrongFirst'));return}

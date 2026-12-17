@@ -488,8 +488,12 @@ header h1 span{text-shadow:0 0 6px rgba(169,200,242,.55),0 0 14px rgba(120,170,2
   <button class="menuitem" id="addrabbi"><span data-i18n="menuAddPerson">＋ Add person</span><small><span data-i18n="menuAddPersonSub">Suggest a rabbi missing from the web</span></small></button>
   <button class="menuitem" id="report"><span data-i18n="menuReport">⚑ Report mistake</span><small><span data-i18n="menuReportSub">Something wrong? Tell us</span></small></button>
   <button class="menuitem" id="share">↗ <span data-i18n="share">Share</span></button>
-  <button class="menuitem" id="installapp" hidden>⬇ <span data-i18n="installApp">Install app</span><small data-i18n="installSub">Put Our Mesorah on your home screen</small></button>
-  <div class="menuitem" id="iosinstall" hidden style="cursor:default">⬇ <span data-i18n="installApp">Install app</span><small data-i18n="iosInstallSub">Tap Share, then “Add to Home Screen”</small></div>
+  <div class="menuitem" id="installbox" style="cursor:default">⬇ <span data-i18n="installApp">Install app</span>
+    <small><b data-i18n="installIos">iPhone / iPad:</b> <span data-i18n="installIosSub">open in Safari, tap Share, then “Add to Home Screen” → Add</span></small>
+    <small><b data-i18n="installAndroid">Android:</b> <span data-i18n="installAndroidSub">tap the Install button below in Chrome</span></small>
+    <small><b data-i18n="installComputer">Computer:</b> <span data-i18n="installComputerSub">in Chrome/Edge, use the install icon in the address bar</span></small>
+  </div>
+  <button class="menuitem" id="installapp" hidden>⬇ <span data-i18n="installAndroidBtn">Install on Android / computer</span></button>
 </nav>
 <div class="bar">
   <button id="reset" class="resetbtn" hidden>⟲ <span data-i18n="resetBig">Reset to big web</span></button>
@@ -598,6 +602,10 @@ let state={sel:null,reach:1,mode:'web',lang:(function(){try{return localStorage.
 const I18N={
 en:{siteName:'Our Mesorah',randomRabbi:'Random rabbi',share:'Share',installApp:'Install app',
  installSub:'Put Our Mesorah on your home screen',iosInstallSub:'Tap Share, then “Add to Home Screen”',
+ installIos:'iPhone / iPad:',installIosSub:'open in Safari, tap Share, then “Add to Home Screen” → Add',
+ installAndroid:'Android:',installAndroidSub:'tap the Install button below in Chrome',
+ installComputer:'Computer:',installComputerSub:'in Chrome/Edge, use the install icon in the address bar',
+ installAndroidBtn:'Install on Android / computer',
  menuSearch:'Search',menuSearchSub:'Find a rabbi by name',menuConnection:'Connection',menuConnectionSub:'How are they connected?',
  menuAddLink:'Add link',menuAddLinkSub:'Suggest a teacher, family or succession link',
  menuAddPerson:'Add person',menuAddPersonSub:'Suggest a rabbi missing from the web',
@@ -685,6 +693,10 @@ searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi…',
  eraBiblical:'Biblical',eraNavi:'Navi',eraTanna:'Tanna',eraAmora:'Amora',eraSavora:'Savora',eraGaon:'Gaon',eraRishon:'Rishon',eraAcharon:'Acharon'},
 he:{siteName:'המסורה שלנו',randomRabbi:'רב אקראי',share:'שיתוף',installApp:'התקנת האפליקציה',
  installSub:'שימו את המסורה שלנו על מסך הבית',iosInstallSub:'הקישו שיתוף, ואז ״הוסף למסך הבית״',
+ installIos:'אייפון / אייפד:',installIosSub:'פתחו בספארי, הקישו שיתוף, ואז ״הוסף למסך הבית״ ← הוסף',
+ installAndroid:'אנדרואיד:',installAndroidSub:'הקישו את כפתור ההתקנה למטה בכרום',
+ installComputer:'מחשב:',installComputerSub:'בכרום/אדג׳, השתמשו בסמל ההתקנה בשורת הכתובת',
+ installAndroidBtn:'התקנה באנדרואיד / מחשב',
  menuSearch:'חיפוש',menuSearchSub:'מצאו רב לפי שם',menuConnection:'קשר',menuConnectionSub:'איך הם קשורים?',
  menuAddLink:'הוספת קשר',menuAddLinkSub:'הציעו קשר של רב, משפחה או ירושת תפקיד',
  menuAddPerson:'הוספת אדם',menuAddPersonSub:'הציעו רב שחסר ברשת',
@@ -1996,9 +2008,8 @@ let __lw=innerWidth,__lh=innerHeight;addEventListener('resize',()=>{if(Math.abs(
     deferredPrompt.userChoice.then(function(){deferredPrompt=null;ib.hidden=true});
   });
   // iOS Safari: no beforeinstallprompt — show instructions in menu
-  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
   var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  if(isIOS&&!standalone){var io=document.getElementById('iosinstall');if(io)io.hidden=false}
+  if(standalone){var io=document.getElementById('installbox');if(io)io.hidden=true}
 
   function showUpdateToast(){
     if(document.getElementById('updatetoast'))return;

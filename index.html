@@ -497,7 +497,6 @@ header .counts{font-size:13.5px;color:#a9c8f2}
   <label><input type="checkbox" id="f-teach" checked><span class="sw" style="border-color:var(--teach)"></span><span data-i18n="teachers">Teachers</span></label>
   <label><input type="checkbox" id="f-fam" checked><span class="sw" style="border-top-style:dashed;border-color:var(--fam)"></span><span data-i18n="family">Family</span></label>
   <label><input type="checkbox" id="f-succ" checked><span class="sw" style="border-top-style:dotted;border-color:var(--succ)"></span><span data-i18n="succession">Succession</span></label>
-  <label><span data-i18n="era">Era</span> <select id="era"><option value="">All eras</option></select></label>
 </div>
 <div class="main">
   <div id="stage"><div id="hero"><h2 class="herotitle" data-i18n="siteName">Our Mesorah</h2><p class="herosub" data-i18n="whoLooking">Who are you looking for?</p><div class="search"><input id="q" type="search" data-i18n-ph="searchRabbiPh" placeholder="Search a rabbi — English or Hebrew…" autocomplete="off" aria-label="Search a rabbi"><div class="results" id="res" hidden></div></div><p class="herohint" data-i18n="heroHint">Type a name and press Enter to open that rabbi.</p></div><canvas id="cv" data-renderer="canvas-v1" aria-label="Our Mesorah — interactive web of rabbis"></canvas><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
@@ -815,10 +814,7 @@ let NOTES=null,SEARCH=[],IMAGES=null;
 function updateCounts(){const c=window.__dataCounts;if(!c)return;
   $('#counts').textContent=innerWidth<=820?(c.p.toLocaleString()+' · '+c.b.toLocaleString()+' · '+c.l.toLocaleString()):t('counts',{p:c.p.toLocaleString(),b:c.b.toLocaleString(),l:c.l.toLocaleString()});
   const wc=$('#welcomecounts');if(wc)wc.textContent=c.p.toLocaleString()+' people · '+c.b.toLocaleString()+' sefarim · '+c.l.toLocaleString()+' links';}
-function buildEraOptions(){const sel=$('#era');if(!sel||!P.size)return;const cur=sel.value||state.era||'';
-  const eras=[...new Set([...P.values()].map(n=>n.era).filter(Boolean))];
-  sel.innerHTML='<option value="">'+esc(t('allEras'))+'</option>'+eras.map(e=>`<option value="${esc(e)}">${esc(eraText(e))}</option>`).join('');
-  sel.value=cur;
+function buildEraOptions(){state.era=''; /* Era filter removed from toolbar (Aaron) — always all eras */
   const re=$('#r-era');if(re)[...re.options].forEach(o=>{if(o.value)o.textContent=eraText(o.value)});}
 function init(d){
   window.__dataCounts={p:d.people.length,b:d.books.length,l:d.links.length,snap:d.snapshot};updateCounts();
@@ -1932,7 +1928,6 @@ function bindTools(){
   $('#randomtop').onclick=goRandom;
   $('#share').onclick=async()=>{closeMenu();const url=location.href;
     try{await navigator.clipboard.writeText(url);toast(t(state.sel?'pageLinkCopied':'linkCopied'))}catch(e){prompt(t('linkCopied')+':',url)}};
-  $('#era').onchange=e=>{state.era=e.target.value;if(state.sel||lineage)resetAll();else render()};
   document.addEventListener('keydown',e=>{
     const tag=(e.target.tagName||'').toLowerCase(),typing=tag==='input'||tag==='textarea'||tag==='select';
     if(e.key==='/'&&!typing){e.preventDefault();focusSearch()}

@@ -160,11 +160,11 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
 #menubtn{background:var(--panel);border:1px solid var(--line);border-radius:8px;width:42px;height:42px;font-size:20px;line-height:1;flex:none}
 #menubtn:hover{border-color:var(--teach)}
 #menu{position:fixed;top:0;left:0;bottom:0;width:min(320px,88vw);z-index:70;background:var(--panel);
-  border-right:1px solid var(--line);box-shadow:12px 0 40px rgba(0,0,0,.30);overflow:auto;padding:16px 18px 28px;
+  border-right:1px solid var(--line);box-shadow:12px 0 40px rgba(0,0,0,.30);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px));
   transform:translateX(0);transition:transform .28s ease}
 #menu[hidden]{display:none}
 #menu h2{margin:0 0 12px;font-size:20px}
-#menu .x{position:absolute;top:12px;right:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:50%;width:34px;height:34px;font-size:16px}
+#menu .x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:50%;width:34px;height:34px;font-size:16px}
 .menuitem{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);
   padding:13px 4px;font-size:17px}
 .menuitem:hover{color:var(--teach)}
@@ -291,10 +291,10 @@ body.tool-open .panel{display:none}
 #scrim{display:none!important}
 .toast{left:calc(var(--splitL) + var(--ctrlW,0px) + (100vw - var(--splitL) - var(--ctrlW,0px) - var(--splitR)) / 2);bottom:calc(var(--splitB) + 18px)}
 @media (max-width:820px){
-  body.has-sel,body.tool-open{--splitL:0px;--splitR:0px;--splitB:55dvh}
+  body.has-sel,body.tool-open{--splitL:0px;--splitR:0px;--splitB:50dvh}
   #stage{height:auto}
-  .panel{height:55dvh;padding:18px 18px 24px}
-  .overlay{top:auto;left:0;right:0;bottom:0;width:auto;height:55dvh;border-left:0;border-top:1px solid #2a4a7f}
+  .panel{height:50dvh;padding:18px 18px 24px}
+  .overlay{top:auto;left:0;right:0;bottom:0;width:auto;height:50dvh;border-left:0;border-top:1px solid #2a4a7f}
   /* menu pops up over the main screen on mobile too — no split, no shift */
   #menu{top:0;left:0;right:auto;bottom:0;width:min(320px,88vw);height:auto;border-right:1px solid #2a4a7f;border-top:0}
   .bar{bottom:calc(var(--splitB) + 10px);max-width:96vw}
@@ -432,12 +432,12 @@ body.tool-open #topright{right:16px} /* tab sits below the top bar now */
 #updatetoast button{padding:12px 34px;font-size:17px;border-radius:999px}
 #updatetoast .dismiss{padding:6px 14px;font-size:15px}
 @media (max-width:820px){
-  :root{--topbarH:calc(58px + env(safe-area-inset-top,0px))}
+  :root{--topbarH:calc(72px + env(safe-area-inset-top,0px))}
   header{padding:env(safe-area-inset-top,0px) 8px 0;gap:8px}
   header h1{font-size:17px}
   header .counts{display:none}
   #menubtn{width:44px;height:44px;min-width:44px;font-size:20px}
-  #topright{top:calc(env(safe-area-inset-top,0px) + (58px - 40px) / 2);right:8px;gap:5px}
+  #topright{top:calc(env(safe-area-inset-top,0px) + (72px - 40px) / 2);right:8px;gap:5px}
   #randomtop{padding:8px 10px;font-size:13px;min-height:40px}
   #langtop{min-height:40px}
   #langtop button{padding:8px 9px;font-size:13px}

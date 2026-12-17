@@ -177,13 +177,11 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
   padding:20px;pointer-events:none;text-align:center}
 #hero[hidden]{display:none}
 #hero .herotitle{font-size:clamp(30px,5vw,52px);margin:0 0 6px;font-weight:600;text-shadow:0 1px 0 var(--panel),0 0 26px var(--panel),0 0 46px var(--panel)}
-#hero .herosub{background:color-mix(in srgb,var(--panel) 72%,transparent);padding:2px 14px;border-radius:999px;margin:0 0 20px;color:var(--muted);font-style:italic;font-size:clamp(14px,2vw,18px);text-shadow:0 1px 0 var(--panel),0 0 20px var(--panel)}
 #hero .search{pointer-events:auto;width:min(560px,92%);flex:none}
 #hero .search input{padding:16px 20px;font-size:19px;border-radius:999px;border:1.5px solid var(--teach);
   box-shadow:0 12px 38px rgba(40,28,10,.28);text-align:center}
 #hero .results{text-align:left;border-radius:14px;max-height:46vh;box-shadow:0 16px 44px rgba(40,28,10,.30)}
 #hero .results button{padding:11px 16px;font-size:16px}
-#hero .herohint{background:color-mix(in srgb,var(--panel) 72%,transparent);padding:2px 12px;border-radius:999px;margin-top:14px;font-size:13px;color:var(--muted);text-shadow:0 1px 0 var(--panel),0 0 18px var(--panel)}
 @media (max-width:820px){#hero .search input{font-size:17px;padding:14px 16px}}
 
 /* ---------- welcome screen ---------- */
@@ -236,8 +234,6 @@ header h1{color:#eaf4ff}
 body.has-sel .panel{display:block}
 .foot{display:none}
 #hero .herotitle{color:#eaf4ff;text-shadow:0 1px 0 rgba(2,10,32,.9),0 0 26px rgba(2,10,32,.9),0 0 46px rgba(2,10,32,.8)}
-#hero .herosub{background:rgba(3,15,40,.55);color:#a9c8f2;text-shadow:none}
-#hero .herohint{background:rgba(3,15,40,.55);color:#8fb6ea;text-shadow:none}
 #hero .search input{background:rgba(234,244,255,.97);color:#06204d;border-color:#7db4ff;box-shadow:0 14px 44px rgba(0,0,0,.5)}
 #hero .search input::placeholder{color:#4a6a9a}
 .results{background:#071a3d;border-color:#2a4a7f;color:#eaf4ff}
@@ -468,6 +464,10 @@ header .counts{font-size:13.5px;color:#a9c8f2}
   #randomtop{padding:8px 9px;font-size:12.5px}
   #hero .search input{padding:16px 14px;font-size:16.5px}
 }
+/* slight light around Our Mesorah title (Aaron 2026-12-17) */
+header h1 span{text-shadow:0 0 6px rgba(169,200,242,.55),0 0 14px rgba(120,170,240,.35)}
+.welcome-text h2{text-shadow:0 0 10px rgba(169,200,242,.45),0 0 26px rgba(120,170,240,.28)}
+#hero .herotitle{text-shadow:0 1px 0 rgba(2,10,32,.9),0 0 18px rgba(150,195,250,.35),0 0 40px rgba(2,10,32,.75)}
 </style>
 </head>
 <body>
@@ -499,7 +499,7 @@ header .counts{font-size:13.5px;color:#a9c8f2}
   <label><input type="checkbox" id="f-succ" checked><span class="sw" style="border-top-style:dotted;border-color:var(--succ)"></span><span data-i18n="succession">Succession</span></label>
 </div>
 <div class="main">
-  <div id="stage"><div id="hero"><h2 class="herotitle" data-i18n="siteName">Our Mesorah</h2><p class="herosub" data-i18n="whoLooking">Who are you looking for?</p><div class="search"><input id="q" type="search" data-i18n-ph="searchRabbiPh" placeholder="Search a rabbi — English or Hebrew…" autocomplete="off" aria-label="Search a rabbi"><div class="results" id="res" hidden></div></div><p class="herohint" data-i18n="heroHint">Type a name and press Enter to open that rabbi.</p></div><canvas id="cv" data-renderer="canvas-v1" aria-label="Our Mesorah — interactive web of rabbis"></canvas><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
+  <div id="stage"><div id="hero"><h2 class="herotitle" data-i18n="siteName">Our Mesorah</h2><div class="search"><input id="q" type="search" placeholder="" autocomplete="off" aria-label="Search a rabbi"><div class="results" id="res" hidden></div></div></div><canvas id="cv" data-renderer="canvas-v1" aria-label="Our Mesorah — interactive web of rabbis"></canvas><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
   <aside class="panel" id="panel"><div id="panelSearch" hidden><div class="search"><input id="pq" type="search" data-i18n-ph="searchElsePh" placeholder="Search someone else…" autocomplete="off" aria-label="Search someone else"><div class="results" id="pres" hidden></div></div></div><div id="panelBody"><div class="empty" data-i18n="loadingWeb">Loading the web…</div></div></aside>
 </div>
 
@@ -604,8 +604,7 @@ en:{siteName:'Our Mesorah',randomRabbi:'Random rabbi',share:'Share',installApp:'
  menuReport:'Report mistake',menuReportSub:'Something wrong? Tell us',
  resetBig:'Reset to big web',web:'Web',tree:'Tree',reach:'Reach',teachers:'Teachers',family:'Family',
  succession:'Succession',era:'Era',allEras:'All eras',
- whoLooking:'Who are you looking for?',searchRabbiPh:'Search a rabbi — English or Hebrew…',
- heroHint:'Type a name and press Enter to open that rabbi.',searchElsePh:'Search someone else…',
+searchElsePh:'Search someone else…',
  loadingWeb:'Loading the web…',counts:'{p} people · {b} sefarim · {l} links',snapshot:'snapshot {d}',
  present:'present',book:'book',noMatch:'No match',noMatchToast:'No match — try another spelling',
  hintMain:'Full web: teacher lines only, in one colour. Search above to open a rabbi.',
@@ -691,8 +690,7 @@ he:{siteName:'המסורה שלנו',randomRabbi:'רב אקראי',share:'שית
  menuReport:'דיווח על טעות',menuReportSub:'משהו לא נכון? ספרו לנו',
  resetBig:'חזרה לרשת הגדולה',web:'רשת',tree:'עץ',reach:'מרחק',teachers:'רבותיו ותלמידיו',family:'משפחה',
  succession:'ירושת תפקיד',era:'תקופה',allEras:'כל התקופות',
- whoLooking:'את מי אתם מחפשים?',searchRabbiPh:'חפשו רב — בעברית או באנגלית…',
- heroHint:'הקלידו שם והקישו Enter כדי לפתוח את הרב.',searchElsePh:'חפשו מישהו אחר…',
+searchElsePh:'חפשו מישהו אחר…',
  loadingWeb:'טוען את הרשת…',counts:'{p} אנשים · {b} ספרים · {l} קשרים',snapshot:'צילום מצב {d}',
  present:'היום',book:'ספר',noMatch:'אין התאמה',noMatchToast:'אין התאמה — נסו כתיב אחר',
  hintMain:'הרשת המלאה: קווי רב־תלמיד בלבד, בצבע אחד. חפשו למעלה כדי לפתוח רב.',

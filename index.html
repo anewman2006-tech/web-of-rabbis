@@ -88,7 +88,7 @@ h1 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
 .tag.u{background:var(--unsure);color:#3a2e00}
 .tag.m{background:var(--missing);color:#fff}
 .miss{color:var(--muted);font-size:13px}
-.note{font-size:14px}
+.note{font-size:14px;text-align:start}
 details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
 .empty{padding:30px;text-align:center;color:var(--muted)}
 .foot{margin-top:10px;font-size:12px;color:var(--muted)}
@@ -787,6 +787,7 @@ function applyI18n(){
 }
 function setLang(l){
   state.lang=l==='he'?'he':'en';
+  if(state.lang==='he')loadNotesHe();
   try{localStorage.setItem('om-lang',state.lang)}catch(e){}
   applyI18n();
   if(window.__dataCounts)updateCounts();
@@ -810,7 +811,19 @@ try{if(location.hash)history.replaceState(null,'',location.pathname+location.sea
 
 fetch('data.json').then(r=>r.json()).then(init).catch(e=>{$('#panel').innerHTML='<div class="empty">Could not load data.json ('+e+')</div>'});
 
-let NOTES=null,SEARCH=[],IMAGES=null;
+let NOTES=null,NOTES_HE=null,SEARCH=[],IMAGES=null;
+// Hebrew notes (Aaron 2026-12-17: put them on the site). Loaded lazily in
+// Hebrew mode; a missing Hebrew note (new rabbi not yet translated) falls
+// back to the English note. New rabbis/books must get a Hebrew note stored
+// in research/hebrew-notes/notes-he.json and shipped here in the same change.
+let notesHeLoading=false;
+function loadNotesHe(){if(NOTES_HE||notesHeLoading)return;notesHeLoading=true;
+  fetch('notes-he.json').then(r=>r.json()).then(nt=>{NOTES_HE=nt;
+    Object.entries(nt.p||{}).forEach(([id,v])=>{if(P.has(id))P.get(id).noteHe=v});
+    Object.entries(nt.b||{}).forEach(([id,v])=>{if(B.has(id))B.get(id).noteHe=v});
+    if(state.sel)drawPanel()}).catch(()=>{NOTES_HE={p:{},b:{}}})}
+const noteText=n=>(state.lang==='he'&&n.noteHe)?n.noteHe:(n.note||'');
+const noteDir=n=>(state.lang==='he'&&n.noteHe)?'rtl':'ltr';
 function updateCounts(){const c=window.__dataCounts;if(!c)return;
   $('#counts').textContent=innerWidth<=820?(c.p.toLocaleString()+' · '+c.b.toLocaleString()+' · '+c.l.toLocaleString()):t('counts',{p:c.p.toLocaleString(),b:c.b.toLocaleString(),l:c.l.toLocaleString()});
   const wc=$('#welcomecounts');if(wc)wc.textContent=c.p.toLocaleString()+' people · '+c.b.toLocaleString()+' sefarim · '+c.l.toLocaleString()+' links';}
@@ -836,6 +849,9 @@ function init(d){
     Object.entries(nt.b||{}).forEach(([id,v])=>{if(B.has(id))B.get(id).note=v});
     if(state.sel)drawPanel()}).catch(()=>{NOTES={p:{},b:{}}});
   if(window.requestIdleCallback)requestIdleCallback(loadNotes,{timeout:2500});else setTimeout(loadNotes,300);
+  if(NOTES_HE){Object.entries(NOTES_HE.p||{}).forEach(([id,v])=>{if(P.has(id))P.get(id).noteHe=v});
+    Object.entries(NOTES_HE.b||{}).forEach(([id,v])=>{if(B.has(id))B.get(id).noteHe=v})}
+  else if(state.lang==='he')loadNotesHe();
   fetch('images.json').then(r=>r.ok?r.json():{}).then(im=>{IMAGES=im||{};if(state.sel)drawPanel()}).catch(()=>{IMAGES={}});
   buildEraOptions();
   PENDING=PENDING.filter(x=>P.has(x.a)&&P.has(x.b));
@@ -1513,7 +1529,7 @@ function drawPanel(){
     if(con.length)h+=sec(t('commentaryOn'),`<div class="chips">${con.map(b=>chip(b)).join('')}</div>`);
     const by=(ADJ.get(n.id)||[]).filter(l=>l.type==='commentary on'&&l.b===n.id).map(l=>l.a);
     if(by.length)h+=sec(t('commentariesOn'),`<div class="chips">${by.map(b=>chip(b)).join('')}</div>`);
-    if(n.note)h+=sec(t('notes'),`<div class="note">${esc(n.note)}</div>`);else if(!NOTES)h+=sec(t('notes'),'<div class="miss">'+esc(t('loadingNotes'))+'</div>');
+    if(noteText(n))h+=sec(t('notes'),`<div class="note" dir="${noteDir(n)}">${esc(noteText(n))}</div>`);else if(!NOTES)h+=sec(t('notes'),'<div class="miss">'+esc(t('loadingNotes'))+'</div>');
   }else{
     h+=portraitHtml(n);
     h+=`<p class="heb">${esc(state.lang==='he'?(n.en||''):n.he||'')}</p>`;
@@ -1530,7 +1546,7 @@ function drawPanel(){
     h+=sec(t('books'),bk.length?`<div class="chips">${bk.map(b=>chip(b)).join('')}</div>`:miss(t('books')));
     const mf=moreFamily(n.id);
     if(mf)h+=sec(t('moreFamily'),mf);
-    if(n.note)h+=sec(t('notes'),`<div class="note">${esc(n.note)}</div>${unsure(n,'note')}`);else if(!NOTES)h+=sec(t('notes'),'<div class="miss">'+esc(t('loadingNotes'))+'</div>');
+    if(noteText(n))h+=sec(t('notes'),`<div class="note" dir="${noteDir(n)}">${esc(noteText(n))}</div>${unsure(n,'note')}`);else if(!NOTES)h+=sec(t('notes'),'<div class="miss">'+esc(t('loadingNotes'))+'</div>');
     h+=connectBuilderHtml(n.id,'pc');
   }
   el.innerHTML=h;

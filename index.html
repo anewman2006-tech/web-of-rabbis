@@ -415,16 +415,17 @@ body.tool-open #topright{right:16px} /* tab sits below the top bar now */
 #hero .search{width:min(740px,94%)}
 #hero .search input{padding:20px 26px;font-size:21px}
 #hero .results button{padding:13px 18px;font-size:17px}
-/* bigger panel search: fixed under the top bar, wide enough to cross
-   the split line into the map side; panel content padded below it */
+/* panel search: fixed under the top bar, filling the panel (right) side
+   only — never crossing the split line into the map; a bit shorter
+   (Aaron, 2026-12-17). Panel width is min(420px,94vw). */
 @media (min-width:821px){
-  body.has-sel .panel{padding-top:96px}
+  body.has-sel .panel{padding-top:80px}
   body.has-sel #panelSearch{position:fixed;top:calc(var(--topbarH) + 12px);right:16px;left:auto;
-    width:min(680px,calc(100vw - 32px));z-index:57;margin:0;padding:0;min-height:0;background:none}
+    width:calc(min(420px,94vw) - 32px);z-index:57;margin:0;padding:0;min-height:0;background:none}
   body.rtl.has-sel #panelSearch{right:auto;left:16px;padding:0}
-  #panelSearch input{padding:16px 22px;font-size:19px;border-width:2px;
+  #panelSearch input{padding:11px 18px;font-size:16.5px;border-width:2px;
     box-shadow:0 14px 44px rgba(0,0,0,.55)}
-  #panelSearch .results button{padding:13px 18px;font-size:16.5px}
+  #panelSearch .results button{padding:10px 15px;font-size:15px}
 }
 /* update prompt: middle of the screen */
 #updatetoast{top:50%;bottom:auto;left:50%;transform:translate(-50%,-50%);
@@ -447,8 +448,8 @@ body.tool-open #topright{right:16px} /* tab sits below the top bar now */
   .panel{top:auto} /* bottom sheet on mobile */
   .overlay{top:auto}
   #hero .search input{padding:17px 20px;font-size:19px}
-  #panelSearch input{padding:15px 20px;font-size:18px;border-width:2px}
-  #panelSearch .results button{padding:12px 16px;font-size:16px}
+  #panelSearch input{padding:11px 16px;font-size:16px;border-width:2px}
+  #panelSearch .results button{padding:10px 14px;font-size:15px}
 }
 
 /* counts up top on the title line; no snapshot date (Aaron 2026-12-17) */
@@ -497,7 +498,6 @@ header .counts{font-size:13.5px;color:#a9c8f2}
   <label><input type="checkbox" id="f-fam" checked><span class="sw" style="border-top-style:dashed;border-color:var(--fam)"></span><span data-i18n="family">Family</span></label>
   <label><input type="checkbox" id="f-succ" checked><span class="sw" style="border-top-style:dotted;border-color:var(--succ)"></span><span data-i18n="succession">Succession</span></label>
   <label><span data-i18n="era">Era</span> <select id="era"><option value="">All eras</option></select></label>
-  <span data-i18n="pressSearch">Press / to search.</span>
 </div>
 <div class="main">
   <div id="stage"><div id="hero"><h2 class="herotitle" data-i18n="siteName">Our Mesorah</h2><p class="herosub" data-i18n="whoLooking">Who are you looking for?</p><div class="search"><input id="q" type="search" data-i18n-ph="searchRabbiPh" placeholder="Search a rabbi — English or Hebrew…" autocomplete="off" aria-label="Search a rabbi"><div class="results" id="res" hidden></div></div><p class="herohint" data-i18n="heroHint">Type a name and press Enter to open that rabbi.</p></div><canvas id="cv" data-renderer="canvas-v1" aria-label="Our Mesorah — interactive web of rabbis"></canvas><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
@@ -604,7 +604,7 @@ en:{siteName:'Our Mesorah',randomRabbi:'Random rabbi',share:'Share',installApp:'
  menuAddPerson:'Add person',menuAddPersonSub:'Suggest a rabbi missing from the web',
  menuReport:'Report mistake',menuReportSub:'Something wrong? Tell us',
  resetBig:'Reset to big web',web:'Web',tree:'Tree',reach:'Reach',teachers:'Teachers',family:'Family',
- succession:'Succession',era:'Era',allEras:'All eras',pressSearch:'Press / to search.',
+ succession:'Succession',era:'Era',allEras:'All eras',
  whoLooking:'Who are you looking for?',searchRabbiPh:'Search a rabbi — English or Hebrew…',
  heroHint:'Type a name and press Enter to open that rabbi.',searchElsePh:'Search someone else…',
  loadingWeb:'Loading the web…',counts:'{p} people · {b} sefarim · {l} links',snapshot:'snapshot {d}',
@@ -691,7 +691,7 @@ he:{siteName:'המסורה שלנו',randomRabbi:'רב אקראי',share:'שית
  menuAddPerson:'הוספת אדם',menuAddPersonSub:'הציעו רב שחסר ברשת',
  menuReport:'דיווח על טעות',menuReportSub:'משהו לא נכון? ספרו לנו',
  resetBig:'חזרה לרשת הגדולה',web:'רשת',tree:'עץ',reach:'מרחק',teachers:'רבותיו ותלמידיו',family:'משפחה',
- succession:'ירושת תפקיד',era:'תקופה',allEras:'כל התקופות',pressSearch:'הקישו / לחיפוש.',
+ succession:'ירושת תפקיד',era:'תקופה',allEras:'כל התקופות',
  whoLooking:'את מי אתם מחפשים?',searchRabbiPh:'חפשו רב — בעברית או באנגלית…',
  heroHint:'הקלידו שם והקישו Enter כדי לפתוח את הרב.',searchElsePh:'חפשו מישהו אחר…',
  loadingWeb:'טוען את הרשת…',counts:'{p} אנשים · {b} ספרים · {l} קשרים',snapshot:'צילום מצב {d}',

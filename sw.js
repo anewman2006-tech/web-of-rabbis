@@ -1,6 +1,6 @@
 /* Our Mesorah service worker — offline + auto-updates.
    Bump VERSION on each deploy (version.json check also prompts refresh). */
-const VERSION = '2026-12-17-123926';
+const VERSION = '2026-12-17-124056';
 const SHELL = 'our-mesorah-shell-' + VERSION;
 const DATA = 'our-mesorah-data-' + VERSION;
 const IMG = 'our-mesorah-images-v1';

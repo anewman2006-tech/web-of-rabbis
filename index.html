@@ -9,6 +9,14 @@
 <meta property="og:description" content="Who taught whom, from Adam to today. Explore the connections between rabbis, their teachers, students, family and books.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#04122e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Our Mesorah">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="preload" href="data.json" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -318,6 +326,12 @@ body.has-individual .bar select{max-width:100%}
     max-height:calc(45dvh - 84px);padding:10px 10px;font-size:12px;border-radius:14px}
   body.has-individual .bar .seg button{padding:4px 3px;font-size:12px}
 }
+
+/* PWA standalone */
+@media (display-mode:standalone){body{overscroll-behavior:none;padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}}
+#updatetoast{position:fixed;bottom:calc(var(--splitB,0px) + 18px);left:50%;transform:translateX(-50%);z-index:120;background:#cfe8ff;color:#06204d;padding:10px 16px;border-radius:10px;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 32px rgba(0,0,0,.45)}
+#updatetoast button{background:#06204d;color:#eaf4ff;border:0;border-radius:7px;padding:6px 14px;font-weight:600}
+#updatetoast .dismiss{background:none;color:#06204d;padding:6px 4px}
 </style>
 </head>
 <body>
@@ -337,6 +351,8 @@ body.has-individual .bar select{max-width:100%}
   <button class="menuitem" id="report">⚑ Report mistake<small>Something wrong? Tell us</small></button>
   <button class="menuitem" id="random">🎲 Random rabbi</button>
   <button class="menuitem" id="share">↗ Share</button>
+  <button class="menuitem" id="installapp" hidden>⬇ Install app<small>Put Our Mesorah on your home screen</small></button>
+  <div class="menuitem" id="iosinstall" hidden style="cursor:default">⬇ Install app<small>Tap Share, then “Add to Home Screen”</small></div>
 </nav>
 <div class="bar">
   <button id="reset" class="resetbtn" hidden>⟲ Reset to big web</button>
@@ -1412,4 +1428,64 @@ function bindTools(){
 let __lw=innerWidth,__lh=innerHeight;addEventListener('resize',()=>{if(Math.abs(innerWidth-__lw)<40&&Math.abs(innerHeight-__lh)<40)return;__lw=innerWidth;__lh=innerHeight;clearTimeout(window.__rz);window.__rz=setTimeout(drawGraph,200)});
 </script>
 
+
+<script>
+/* ---------- PWA: install + auto-update for all users ---------- */
+(function(){
+  var deferredPrompt=null;
+  addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();deferredPrompt=e;
+    var b=document.getElementById('installapp');if(b)b.hidden=false;
+  });
+  var ib=document.getElementById('installapp');
+  if(ib)ib.addEventListener('click',function(){
+    if(!deferredPrompt)return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(){deferredPrompt=null;ib.hidden=true});
+  });
+  // iOS Safari: no beforeinstallprompt — show instructions in menu
+  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(isIOS&&!standalone){var io=document.getElementById('iosinstall');if(io)io.hidden=false}
+
+  function showUpdateToast(){
+    if(document.getElementById('updatetoast'))return;
+    var t=document.createElement('div');t.id='updatetoast';
+    t.innerHTML='<span>A new version of Our Mesorah is available.</span>';
+    var r=document.createElement('button');r.textContent='Refresh';
+    r.onclick=function(){location.reload()};
+    var x=document.createElement('button');x.className='dismiss';x.textContent='Later';
+    x.onclick=function(){t.remove()};
+    t.appendChild(r);t.appendChild(x);document.body.appendChild(t);
+  }
+
+  if('serviceWorker' in navigator){
+    addEventListener('load',function(){
+      navigator.serviceWorker.register('sw.js').then(function(reg){
+        // check for a new service worker hourly + on refocus
+        setInterval(function(){reg.update()},3600000);
+        document.addEventListener('visibilitychange',function(){
+          if(!document.hidden)reg.update();
+        });
+      }).catch(function(){});
+      var refreshing=false;
+      navigator.serviceWorker.addEventListener('controllerchange',function(){
+        if(refreshing)return;refreshing=true;showUpdateToast();
+      });
+    });
+  }
+
+  // version.json check: prompt when the deployed version differs from ours
+  var myVersion=null;
+  function checkVersion(){
+    fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){
+      if(!myVersion){myVersion=v.version;return}
+      if(v.version!==myVersion)showUpdateToast();
+    }).catch(function(){});
+  }
+  checkVersion();
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)checkVersion()});
+  setInterval(checkVersion,3600000);
+})();
+</script>
 </body></html>

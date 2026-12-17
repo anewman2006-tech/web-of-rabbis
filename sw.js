@@ -1,12 +1,12 @@
 /* Our Mesorah service worker — offline + auto-updates.
    Bump VERSION on each deploy (version.json check also prompts refresh). */
-const VERSION = '2026-12-17-182740';
+const VERSION = '2026-12-17-201409';
 const SHELL = 'our-mesorah-shell-' + VERSION;
 const DATA = 'our-mesorah-data-' + VERSION;
 const IMG = 'our-mesorah-images-v1';
 const PRECACHE = [
   '/', '/index.html', '/manifest.webmanifest',
-  '/data.json', '/notes.json', '/images.json', '/d3.min.js',
+  '/data.json', '/notes.json', '/notes-he.json', '/images.json', '/d3.min.js',
   '/icons/icon-192.png', '/icons/icon-512.png',
   '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png'
 ];
@@ -51,7 +51,7 @@ self.addEventListener('fetch', e => {
   }
   // Same-origin app shell + data: stale-while-revalidate (instant + fresh next open)
   if (url.origin === location.origin) {
-    const isData = /\/(data|notes|images)\.json$/.test(url.pathname);
+    const isData = /\/(data|notes|notes-he|images)\.json$/.test(url.pathname);
     e.respondWith(staleWhileRevalidate(e.request, isData ? DATA : SHELL));
     return;
   }

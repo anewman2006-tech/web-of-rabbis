@@ -118,3 +118,25 @@ does not mean studying under them. Corrections are welcome.
   individuals, while the graph stays the front door.
 - **Path finder** — "how is X connected to Y?" with labeled steps.
 - **Timeline view** — people laid out by era/century.
+
+## The app (PWA) — updating all users
+
+Our Mesorah is an installable Progressive Web App: one codebase, no app-store
+review. Users install from the browser (menu → Install app; on iPhone:
+Share → Add to Home Screen) and get a home-screen icon, full-screen blue
+splash, and offline use after the first visit.
+
+**To update every user:** edit the Google Sheet and/or site, then:
+
+1. `python3 scripts/sync_from_sheet.py` (sheet → data.json/notes.json)
+2. `python3 scripts/stamp_version.py` (bumps version.json + service-worker version)
+3. Push to GitHub and deploy BOTH Cloudflare workers (`web-of-rabbis` and
+   `our-mesorah`) with the usual helpers.
+
+Installed apps check `version.json` on open/refocus/hourly and show a gentle
+"A new version is available — Refresh" toast; the service worker also
+stale-while-revalidates data, so new counts appear on next open. Nobody needs
+to reinstall or visit an app store.
+
+Later, if app-store presence is wanted, wrap this same site with Capacitor
+(one wrapper per store) — the PWA remains the single source that updates all.

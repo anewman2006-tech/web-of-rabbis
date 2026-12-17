@@ -393,17 +393,17 @@ body.rtl .overlay .x{right:auto;left:12px}
 
 /* ---------- top bar on every page except intro + bigger search +
    centered update prompt (Aaron, 2026-12-17) ---------- */
-:root{--topbarH:64px}
+:root{--topbarH:calc(64px + env(safe-area-inset-top,0px))}
 body:not(.entered) header{display:none}
 header{left:0;right:0;height:var(--topbarH);z-index:55;pointer-events:auto;
   display:flex;align-items:center;gap:12px;flex-wrap:nowrap;
-  padding:0 320px 0 16px;text-shadow:none;
+  padding:env(safe-area-inset-top,0px) 320px 0 16px;text-shadow:none;
   background:linear-gradient(180deg,#12315f 0%,#0a2149 100%);
   border-bottom:1px solid #2a4a7f;box-shadow:0 6px 24px rgba(0,0,0,.45)}
 header h1{white-space:nowrap;font-size:21px}
 header .counts{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.rtl header{left:0;right:0}
-#topright{top:calc((var(--topbarH) - 44px) / 2)}
+#topright{top:calc(env(safe-area-inset-top,0px) + (64px - 44px) / 2)}
 body.tool-open #topright{right:16px} /* tab sits below the top bar now */
 #stage{top:var(--topbarH)}
 .panel{top:var(--topbarH)}
@@ -432,12 +432,12 @@ body.tool-open #topright{right:16px} /* tab sits below the top bar now */
 #updatetoast button{padding:12px 34px;font-size:17px;border-radius:999px}
 #updatetoast .dismiss{padding:6px 14px;font-size:15px}
 @media (max-width:820px){
-  :root{--topbarH:58px}
-  header{padding:0 8px;gap:8px}
+  :root{--topbarH:calc(58px + env(safe-area-inset-top,0px))}
+  header{padding:env(safe-area-inset-top,0px) 8px 0;gap:8px}
   header h1{font-size:17px}
   header .counts{display:none}
-  #menubtn{width:38px;height:38px;font-size:18px}
-  #topright{top:calc((var(--topbarH) - 40px) / 2);right:8px;gap:5px}
+  #menubtn{width:44px;height:44px;min-width:44px;font-size:20px}
+  #topright{top:calc(env(safe-area-inset-top,0px) + (58px - 40px) / 2);right:8px;gap:5px}
   #randomtop{padding:8px 10px;font-size:13px;min-height:40px}
   #langtop{min-height:40px}
   #langtop button{padding:8px 9px;font-size:13px}

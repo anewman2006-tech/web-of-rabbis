@@ -354,22 +354,44 @@ body.has-sel .panel{padding-top:10px}
 .anotherway .toolbtn[disabled]{opacity:.45;cursor:default}
 .nomore{color:#8fb6ea;font-size:13px;margin-top:6px}
 
-/* ---------- Random rabbi: top-right of every page except the intro ---------- */
-#randomtop{position:fixed;top:14px;right:16px;z-index:60;display:none;
-  background:rgba(13,42,87,.92);color:#eaf4ff;border:1px solid #2a4a7f;border-radius:999px;
+/* ---------- Random rabbi + EN|עברית: top-right, every page except intro ---------- */
+#topright{position:fixed;top:14px;right:16px;z-index:60;display:none;gap:8px;align-items:center;direction:ltr}
+body.entered #topright{display:flex}
+#randomtop{background:rgba(13,42,87,.92);color:#eaf4ff;border:1px solid #2a4a7f;border-radius:999px;
   padding:10px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;
-  box-shadow:0 8px 28px rgba(0,0,0,.45);backdrop-filter:blur(6px);min-height:44px}
+  box-shadow:0 8px 28px rgba(0,0,0,.45);backdrop-filter:blur(6px);min-height:44px;white-space:nowrap}
 #randomtop:hover{border-color:#7db4ff;filter:brightness(1.12)}
-body.entered #randomtop{display:block}
-header{padding-right:178px}
-body.tool-open #randomtop{right:66px} /* clear of the tab's close ✕ */
+#langtop{display:inline-flex;background:rgba(13,42,87,.92);border:1px solid #2a4a7f;border-radius:999px;
+  overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.45);backdrop-filter:blur(6px);min-height:44px}
+#langtop button{background:none;border:0;color:#cfe4ff;padding:10px 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#langtop button[aria-pressed="true"]{background:#cfe8ff;color:#06204d}
+header{padding-right:300px}
+body.tool-open #topright{right:66px} /* clear of the tab's close ✕ */
 @media (min-width:821px){
-  body.has-sel #panelSearch{padding-right:164px;min-height:54px} /* clear of panel search */
+  body.has-sel #panelSearch{padding-right:288px;min-height:54px} /* clear of panel search */
+  body.rtl.has-sel #panelSearch{padding-right:0} /* panel mirrors left; top-right sits over map */
 }
 @media (max-width:820px){
-  #randomtop{top:10px;right:10px;padding:9px 13px;font-size:14px}
-  body.tool-open #randomtop{right:10px} /* tabs are bottom sheets; top-right is clear */
-  header{padding-right:158px}
+  #topright{top:10px;right:10px;gap:6px}
+  #randomtop{padding:9px 12px;font-size:13.5px}
+  #langtop button{padding:9px 10px;font-size:13.5px}
+  body.tool-open #topright{right:10px} /* tabs are bottom sheets; top-right is clear */
+  header{padding-right:262px}
+}
+/* ---------- Hebrew RTL: panels/tabs mirror, menu + top-right stay put ---------- */
+body.rtl .panel{right:auto;left:0;border-left:0;border-right:1px solid #2a4a7f}
+body.rtl .overlay{right:auto;left:0;border-left:0;border-right:1px solid #2a4a7f}
+body.rtl #stage{left:var(--splitR);right:var(--splitL)}
+body.rtl header{left:var(--splitR);right:var(--splitL)}
+body.rtl.has-individual .bar{left:auto;right:calc(var(--splitR) + 10px)}
+body.rtl .hint{left:auto;right:16px}
+body.rtl #lineagebar{left:auto;right:10px}
+body.rtl .overlay .x{right:auto;left:12px}
+@media (max-width:820px){
+  body.rtl .panel{left:0;right:0;border-right:0}
+  body.rtl .overlay{left:0;right:0;border-right:0}
+  body.rtl #stage{left:0;right:0}
+  body.rtl.has-individual .bar{right:6px;left:auto}
 }
 
 /* PWA standalone */
@@ -382,38 +404,37 @@ body.tool-open #randomtop{right:66px} /* clear of the tab's close ✕ */
 <body>
 <header>
   <button id="menubtn" aria-label="Open menu" title="Menu">☰</button>
-  <h1>Our Mesorah <small id="snap"></small></h1>
+  <h1><span data-i18n="siteName">Our Mesorah</span> <small id="snap"></small></h1>
   <span class="counts" id="counts"></span>
 </header>
-<button id="randomtop" title="Open a random rabbi">🎲 Random rabbi</button>
+<div id="topright"><div id="langtop" role="group" aria-label="Language / שפה"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="he" aria-pressed="false">עברית</button></div><button id="randomtop" title="Open a random rabbi">🎲 <span data-i18n="randomRabbi">Random rabbi</span></button></div>
 <div id="scrim" hidden></div>
 <nav id="menu" hidden aria-label="Menu">
   <button class="x" id="menuclose" aria-label="Close menu">✕</button>
-  <h2>Our Mesorah</h2>
-  <button class="menuitem" id="menusearch">🔎 Search<small>Find a rabbi by name</small></button>
-  <button class="menuitem" id="connect">🔗 Connection<small>How are they connected?</small></button>
-  <button class="menuitem" id="addlink">＋ Add link<small>Suggest a teacher, family or succession link</small></button>
-  <button class="menuitem" id="addrabbi">＋ Add person<small>Suggest a rabbi missing from the web</small></button>
-  <button class="menuitem" id="report">⚑ Report mistake<small>Something wrong? Tell us</small></button>
-  <button class="menuitem" id="random">🎲 Random rabbi</button>
-  <button class="menuitem" id="share">↗ Share</button>
-  <button class="menuitem" id="installapp" hidden>⬇ Install app<small>Put Our Mesorah on your home screen</small></button>
-  <div class="menuitem" id="iosinstall" hidden style="cursor:default">⬇ Install app<small>Tap Share, then “Add to Home Screen”</small></div>
+  <h2 data-i18n="siteName">Our Mesorah</h2>
+  <button class="menuitem" id="menusearch"><span data-i18n="menuSearch">🔎 Search</span><small><span data-i18n="menuSearchSub">Find a rabbi by name</span></small></button>
+  <button class="menuitem" id="connect"><span data-i18n="menuConnection">🔗 Connection</span><small><span data-i18n="menuConnectionSub">How are they connected?</span></small></button>
+  <button class="menuitem" id="addlink"><span data-i18n="menuAddLink">＋ Add link</span><small><span data-i18n="menuAddLinkSub">Suggest a teacher, family or succession link</span></small></button>
+  <button class="menuitem" id="addrabbi"><span data-i18n="menuAddPerson">＋ Add person</span><small><span data-i18n="menuAddPersonSub">Suggest a rabbi missing from the web</span></small></button>
+  <button class="menuitem" id="report"><span data-i18n="menuReport">⚑ Report mistake</span><small><span data-i18n="menuReportSub">Something wrong? Tell us</span></small></button>
+  <button class="menuitem" id="random">🎲 <span data-i18n="randomRabbi">Random rabbi</span></button>
+  <button class="menuitem" id="share">↗ <span data-i18n="share">Share</span></button>
+  <button class="menuitem" id="installapp" hidden>⬇ <span data-i18n="installApp">Install app</span><small data-i18n="installSub">Put Our Mesorah on your home screen</small></button>
+  <div class="menuitem" id="iosinstall" hidden style="cursor:default">⬇ <span data-i18n="installApp">Install app</span><small data-i18n="iosInstallSub">Tap Share, then “Add to Home Screen”</small></div>
 </nav>
 <div class="bar">
-  <button id="reset" class="resetbtn" hidden>⟲ Reset to big web</button>
-  <div class="seg" id="mode"><button data-v="web" aria-pressed="true">Web</button><button data-v="tree" aria-pressed="false">Tree</button></div>
-  <div class="seg" id="lang"><button data-v="en" aria-pressed="true">English</button><button data-v="he" aria-pressed="false">עברית</button></div>
-  <span id="reachwrap">Reach <span class="seg" id="reach"><button data-v="1" aria-pressed="true">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></span></span></span>
-  <label><input type="checkbox" id="f-teach" checked><span class="sw" style="border-color:var(--teach)"></span>Teachers</label>
-  <label><input type="checkbox" id="f-fam" checked><span class="sw" style="border-top-style:dashed;border-color:var(--fam)"></span>Family</label>
-  <label><input type="checkbox" id="f-succ" checked><span class="sw" style="border-top-style:dotted;border-color:var(--succ)"></span>Succession</label>
-  <label>Era <select id="era"><option value="">All eras</option></select></label>
-  <span>Press <b>/</b> to search.</span>
+  <button id="reset" class="resetbtn" hidden>⟲ <span data-i18n="resetBig">Reset to big web</span></button>
+  <div class="seg" id="mode"><button data-v="web" aria-pressed="true" data-i18n="web">Web</button><button data-v="tree" aria-pressed="false" data-i18n="tree">Tree</button></div>
+  <span id="reachwrap"><span data-i18n="reach">Reach</span> <span class="seg" id="reach"><button data-v="1" aria-pressed="true">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></span></span></span>
+  <label><input type="checkbox" id="f-teach" checked><span class="sw" style="border-color:var(--teach)"></span><span data-i18n="teachers">Teachers</span></label>
+  <label><input type="checkbox" id="f-fam" checked><span class="sw" style="border-top-style:dashed;border-color:var(--fam)"></span><span data-i18n="family">Family</span></label>
+  <label><input type="checkbox" id="f-succ" checked><span class="sw" style="border-top-style:dotted;border-color:var(--succ)"></span><span data-i18n="succession">Succession</span></label>
+  <label><span data-i18n="era">Era</span> <select id="era"><option value="">All eras</option></select></label>
+  <span data-i18n="pressSearch">Press / to search.</span>
 </div>
 <div class="main">
-  <div id="stage"><div id="hero"><h2 class="herotitle">Our Mesorah</h2><p class="herosub">Who are you looking for?</p><div class="search"><input id="q" type="search" placeholder="Search a rabbi — English or Hebrew…" autocomplete="off" aria-label="Search a rabbi"><div class="results" id="res" hidden></div></div><p class="herohint">Type a name and press Enter to open that rabbi.</p></div><canvas id="cv" data-renderer="canvas-v1" aria-label="Our Mesorah — interactive web of rabbis"></canvas><div id="lineagebar" hidden></div><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
-  <aside class="panel" id="panel"><div id="panelSearch" hidden><div class="search"><input id="pq" type="search" placeholder="Search someone else…" autocomplete="off" aria-label="Search someone else"><div class="results" id="pres" hidden></div></div></div><div id="panelBody"><div class="empty">Loading the web…</div></div></aside>
+  <div id="stage"><div id="hero"><h2 class="herotitle" data-i18n="siteName">Our Mesorah</h2><p class="herosub" data-i18n="whoLooking">Who are you looking for?</p><div class="search"><input id="q" type="search" data-i18n-ph="searchRabbiPh" placeholder="Search a rabbi — English or Hebrew…" autocomplete="off" aria-label="Search a rabbi"><div class="results" id="res" hidden></div></div><p class="herohint" data-i18n="heroHint">Type a name and press Enter to open that rabbi.</p></div><canvas id="cv" data-renderer="canvas-v1" aria-label="Our Mesorah — interactive web of rabbis"></canvas><div id="lineagebar" hidden></div><div class="hint">Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.</div></div>
+  <aside class="panel" id="panel"><div id="panelSearch" hidden><div class="search"><input id="pq" type="search" data-i18n-ph="searchElsePh" placeholder="Search someone else…" autocomplete="off" aria-label="Search someone else"><div class="results" id="pres" hidden></div></div></div><div id="panelBody"><div class="empty" data-i18n="loadingWeb">Loading the web…</div></div></aside>
 </div>
 
 <div id="welcome" role="dialog" aria-label="Welcome to Our Mesorah">
@@ -430,62 +451,62 @@ body.tool-open #randomtop{right:66px} /* clear of the tab's close ✕ */
   <button class="x" id="closex" title="Close" aria-label="Close">✕</button>
   <h2 id="mtitle">Add a link</h2>
   <div id="pane-add">
-    <p class="sub">Suggested links are checked before entering the database, so nobody can vandalize it.</p>
-    <div class="fld"><label>Person A</label><input type="search" id="pick-a" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-a" hidden></div><span id="chosen-a"></span></div>
-    <div class="fld"><label>Relationship — A is the … of B</label>
-      <select id="reltype"><option value="teacher of">teacher of</option><option value="parent of">parent of</option><option value="sibling of">sibling of</option><option value="passed office to">predecessor in office to (passed office to)</option></select></div>
-    <div class="fld"><label>Person B</label><input type="search" id="pick-b" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-b" hidden></div><span id="chosen-b"></span></div>
-    <div class="rowbtns"><button class="toolbtn" id="swap">⇅ Swap A and B</button></div>
+    <p class="sub" data-i18n="addLinkSub">Suggested links are checked before entering the database, so nobody can vandalize it.</p>
+    <div class="fld"><label data-i18n="personA">Person A</label><input type="search" id="pick-a" data-i18n-ph="searchNamePh" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-a" hidden></div><span id="chosen-a"></span></div>
+    <div class="fld"><label data-i18n="relationshipAB">Relationship — A is the … of B</label>
+      <select id="reltype"><option value="teacher of" data-i18n="optTeacherOf">teacher of</option><option value="parent of" data-i18n="optParentOf">parent of</option><option value="sibling of" data-i18n="optSiblingOf">sibling of</option><option value="passed office to" data-i18n="optPassedOffice">predecessor in office to (passed office to)</option></select></div>
+    <div class="fld"><label data-i18n="personB">Person B</label><input type="search" id="pick-b" data-i18n-ph="searchNamePh" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-b" hidden></div><span id="chosen-b"></span></div>
+    <div class="rowbtns"><button class="toolbtn" id="swap">⇅ <span data-i18n="swapAB">Swap A and B</span></button></div>
     <div class="sentence" id="sentence">Pick two people to see the link.</div>
     <p class="guide" id="guide">Only documented personal study counts as a teacher link — not correspondence, influence, or learning from books.</p>
     <div id="formmsg"></div>
-    <div class="fld"><label>Note / source (how do you know?)</label><textarea id="linknote" rows="2" placeholder="e.g. Studied in his shiur at RIETS, per YU biography"></textarea></div>
-    <div class="fld"><label>Your name (optional)</label><input type="text" id="linkby" placeholder=""></div>
+    <div class="fld"><label data-i18n="noteSource">Note / source (how do you know?)</label><textarea id="linknote" rows="2" data-i18n-ph="linkNotePh" placeholder="e.g. Studied in his shiur at RIETS, per YU biography"></textarea></div>
+    <div class="fld"><label data-i18n="yourName">Your name (optional)</label><input type="text" id="linkby" placeholder=""></div>
     <div class="rowbtns">
-      <button class="toolbtn primary" id="sendgh">Send</button>
-      <span class="sp"></span><button class="toolbtn" id="close1">Close</button>
+      <button class="toolbtn primary" id="sendgh" data-i18n="send">Send</button>
+      <span class="sp"></span><button class="toolbtn" id="close1" data-i18n="close">Close</button>
     </div>
   </div>
   <div id="pane-rabbi" hidden>
-    <p class="sub">Suggested rabbis go for review before entering the database, so nobody can vandalize it. Nothing is added until it is checked and approved.</p>
-    <div class="fld"><label>English / main name *</label><input type="text" id="r-name" placeholder="e.g. Rav Hershel Schachter" autocomplete="off"><p class="guide">Use the name most people know him by — formal names go in Other names.</p></div>
+    <p class="sub" data-i18n="addPersonSub">Suggested rabbis go for review before entering the database, so nobody can vandalize it. Nothing is added until it is checked and approved.</p>
+    <div class="fld"><label data-i18n="englishMainName">English / main name *</label><input type="text" id="r-name" data-i18n-ph="exampleNamePh" placeholder="e.g. Rav Hershel Schachter" autocomplete="off"><p class="guide" data-i18n="mainNameGuide">Use the name most people know him by — formal names go in Other names.</p></div>
     <div id="rdup"></div>
     <div class="idprev" id="rid"></div>
-    <div class="fld"><label>Hebrew name</label><input type="text" id="r-heb" placeholder="e.g. צבי שכטר" autocomplete="off"></div>
-    <div class="fld"><label>Other names</label><input type="text" id="r-other" placeholder="Full name; acronyms; titles; alternate spellings — separated by semicolons" autocomplete="off"></div>
-    <div class="fld"><label>Born (year)</label><input type="text" id="r-born" placeholder="e.g. 1941, or c. 1040" autocomplete="off"></div>
-    <div class="fld"><label>Died (year — blank if living)</label><input type="text" id="r-died" placeholder="e.g. 2013" autocomplete="off"></div>
-    <div class="fld"><label>Places lived</label><input type="text" id="r-places" placeholder="e.g. Scranton; New York" autocomplete="off"></div>
-    <div class="fld"><label>Era</label><select id="r-era"><option value="">— choose —</option><option>Biblical</option><option>Navi</option><option>Tanna</option><option>Amora</option><option>Savora</option><option>Gaon</option><option>Rishon</option><option selected>Acharon</option></select></div>
-    <div class="fld"><label>Notes</label><textarea id="r-notes" rows="3" placeholder="Who was he? Where did he learn and teach?"></textarea></div>
-    <div class="fld"><label>Books he wrote (optional)</label><input type="text" id="r-books" placeholder="Titles, separated by semicolons" autocomplete="off"></div>
-    <div class="fld"><label>Connect him to someone already in the web (optional)</label><input type="search" id="pick-e" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-e" hidden></div><span id="chosen-e"></span></div>
-    <div class="fld"><label>That person is his…</label><select id="r-rel"><option value="teacher">teacher</option><option value="father">father</option><option value="student">student</option><option value="son">son</option></select></div>
-    <div class="fld"><label>Source — how do you know? *</label><textarea id="r-source" rows="2" placeholder="e.g. Yeshiva University biography; Wikipedia; Jewish Encyclopedia"></textarea></div>
-    <div class="fld"><label>Your name (optional)</label><input type="text" id="r-by" placeholder="" autocomplete="off"></div>
+    <div class="fld"><label data-i18n="hebrewName">Hebrew name</label><input type="text" id="r-heb" placeholder="e.g. צבי שכטר" autocomplete="off"></div>
+    <div class="fld"><label data-i18n="otherNames">Other names</label><input type="text" id="r-other" data-i18n-ph="otherNamesPh" placeholder="Full name; acronyms; titles; alternate spellings — separated by semicolons" autocomplete="off"></div>
+    <div class="fld"><label data-i18n="bornYear">Born (year)</label><input type="text" id="r-born" data-i18n-ph="bornPh" placeholder="e.g. 1941, or c. 1040" autocomplete="off"></div>
+    <div class="fld"><label data-i18n="diedYear">Died (year — blank if living)</label><input type="text" id="r-died" data-i18n-ph="diedPh" placeholder="e.g. 2013" autocomplete="off"></div>
+    <div class="fld"><label data-i18n="placesLived">Places lived</label><input type="text" id="r-places" data-i18n-ph="placesPh" placeholder="e.g. Scranton; New York" autocomplete="off"></div>
+    <div class="fld"><label data-i18n="era">Era</label><select id="r-era"><option value="" data-i18n="choose">— choose —</option><option>Biblical</option><option>Navi</option><option>Tanna</option><option>Amora</option><option>Savora</option><option>Gaon</option><option>Rishon</option><option selected>Acharon</option></select></div>
+    <div class="fld"><label data-i18n="notes">Notes</label><textarea id="r-notes" rows="3" data-i18n-ph="notesPh" placeholder="Who was he? Where did he learn and teach?"></textarea></div>
+    <div class="fld"><label data-i18n="booksWrote">Books he wrote (optional)</label><input type="text" id="r-books" data-i18n-ph="booksPh" placeholder="Titles, separated by semicolons" autocomplete="off"></div>
+    <div class="fld"><label data-i18n="connectExisting">Connect him to someone already in the web (optional)</label><input type="search" id="pick-e" data-i18n-ph="searchNamePh" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-e" hidden></div><span id="chosen-e"></span></div>
+    <div class="fld"><label data-i18n="thatPersonIs">That person is his…</label><select id="r-rel"><option value="teacher" data-i18n="optTeacher">teacher</option><option value="father" data-i18n="optFather">father</option><option value="student" data-i18n="optStudent">student</option><option value="son" data-i18n="optSon">son</option></select></div>
+    <div class="fld"><label data-i18n="sourceHow">Source — how do you know? *</label><textarea id="r-source" rows="2" data-i18n-ph="sourcePh" placeholder="e.g. Yeshiva University biography; Wikipedia; Jewish Encyclopedia"></textarea></div>
+    <div class="fld"><label data-i18n="yourName">Your name (optional)</label><input type="text" id="r-by" placeholder="" autocomplete="off"></div>
     <div id="rmsg"></div>
     <div class="rowbtns">
-      <button class="toolbtn primary" id="rsendgh">Send</button>
-      <span class="sp"></span><button class="toolbtn" id="close3">Close</button>
+      <button class="toolbtn primary" id="rsendgh" data-i18n="send">Send</button>
+      <span class="sp"></span><button class="toolbtn" id="close3" data-i18n="close">Close</button>
     </div>
   </div>
   <div id="pane-path" hidden>
-    <p class="sub">Trace the chain between two people — by default, student up to teacher, all the way up.</p>
-    <div class="fld"><label>From — the student</label><input type="search" id="pick-c" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-c" hidden></div><span id="chosen-c"></span></div>
-    <div class="fld"><label>Up to — the teacher</label><input type="search" id="pick-d" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-d" hidden></div><span id="chosen-d"></span></div>
-    <div class="fld"><label>Connection type</label><select id="pathmode"><option value="up" selected>Teacher chain — student up to teacher (default)</option><option value="teachers">Teachers only, any direction</option><option value="all">All relationships (family &amp; succession too)</option></select></div>
-    <div class="rowbtns"><button class="toolbtn primary" id="findpath">Find connection</button><span class="sp"></span><button class="toolbtn" id="close2">Close</button></div>
+    <p class="sub" data-i18n="pathSub">Trace the chain between two people — by default, student up to teacher, all the way up.</p>
+    <div class="fld"><label data-i18n="fromStudent">From — the student</label><input type="search" id="pick-c" data-i18n-ph="searchNamePh" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-c" hidden></div><span id="chosen-c"></span></div>
+    <div class="fld"><label data-i18n="upToTeacher">Up to — the teacher</label><input type="search" id="pick-d" data-i18n-ph="searchNamePh" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-d" hidden></div><span id="chosen-d"></span></div>
+    <div class="fld"><label data-i18n="connectionType">Connection type</label><select id="pathmode"><option value="up" selected data-i18n="modeUp">Teacher chain — student up to teacher (default)</option><option value="teachers" data-i18n="modeTeachers">Teachers only, any direction</option><option value="all" data-i18n="modeAll">All relationships (family &amp; succession too)</option></select></div>
+    <div class="rowbtns"><button class="toolbtn primary" id="findpath" data-i18n="findConnection">Find connection</button><span class="sp"></span><button class="toolbtn" id="close2" data-i18n="close">Close</button></div>
     <div id="pathout" style="margin-top:12px"></div>
   </div>
   <div id="pane-report" hidden>
-    <p class="sub">Found a mistake — a wrong teacher, date, name or link? Report it here. Reports go for review and are checked against sources before anything changes.</p>
-    <div class="fld"><label>Which rabbi / page?</label><input type="search" id="pick-f" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-f" hidden></div><span id="chosen-f"></span></div>
-    <div class="fld"><label>What's wrong? *</label><textarea id="rep-wrong" rows="3" placeholder="e.g. It says X was his teacher, but he actually learned by Y"></textarea></div>
-    <div class="fld"><label>Correct information / source</label><textarea id="rep-correct" rows="2" placeholder="What should it say, and how do you know? (book, website, family knowledge…)"></textarea></div>
-    <div class="fld"><label>Your name (optional)</label><input type="text" id="rep-by" placeholder="" autocomplete="off"></div>
+    <p class="sub" data-i18n="reportSub">Found a mistake — a wrong teacher, date, name or link? Report it here. Reports go for review and are checked against sources before anything changes.</p>
+    <div class="fld"><label data-i18n="whichRabbi">Which rabbi / page?</label><input type="search" id="pick-f" data-i18n-ph="searchNamePh" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-f" hidden></div><span id="chosen-f"></span></div>
+    <div class="fld"><label data-i18n="whatsWrong">What's wrong? *</label><textarea id="rep-wrong" rows="3" data-i18n-ph="wrongPh" placeholder="e.g. It says X was his teacher, but he actually learned by Y"></textarea></div>
+    <div class="fld"><label data-i18n="correctInfo">Correct information / source</label><textarea id="rep-correct" rows="2" data-i18n-ph="correctPh" placeholder="What should it say, and how do you know? (book, website, family knowledge…)"></textarea></div>
+    <div class="fld"><label data-i18n="yourName">Your name (optional)</label><input type="text" id="rep-by" placeholder="" autocomplete="off"></div>
     <div class="rowbtns">
-      <button class="toolbtn primary" id="repsendgh">Send report</button>
-      <span class="sp"></span><button class="toolbtn" id="close4">Close</button>
+      <button class="toolbtn primary" id="repsendgh" data-i18n="sendReport">Send report</button>
+      <span class="sp"></span><button class="toolbtn" id="close4" data-i18n="close">Close</button>
     </div>
   </div>
 </div></div>
@@ -506,7 +527,212 @@ const TONE_ORDER={teach:0,succ:1,fam:2,work:3};
 const sid=x=>x&&typeof x==='object'?x.id:x;
 const $=s=>document.querySelector(s);
 let P=new Map(),B=new Map(),L=[],ADJ=new Map(),PAR=new Map(),CHI=new Map(),SIB=new Map();
-let state={sel:null,reach:1,mode:'web',lang:'en',era:'',f:{teach:true,fam:true,succ:true,work:true}};
+let state={sel:null,reach:1,mode:'web',lang:(function(){try{return localStorage.getItem('om-lang')==='he'?'he':'en'}catch(e){return 'en'}})(),era:'',f:{teach:true,fam:true,succ:true,work:true}};
+/* ---------- i18n: UI + names (EN | עברית); long notes stay English ---------- */
+const I18N={
+en:{siteName:'Our Mesorah',randomRabbi:'Random rabbi',share:'Share',installApp:'Install app',
+ installSub:'Put Our Mesorah on your home screen',iosInstallSub:'Tap Share, then “Add to Home Screen”',
+ menuSearch:'Search',menuSearchSub:'Find a rabbi by name',menuConnection:'Connection',menuConnectionSub:'How are they connected?',
+ menuAddLink:'Add link',menuAddLinkSub:'Suggest a teacher, family or succession link',
+ menuAddPerson:'Add person',menuAddPersonSub:'Suggest a rabbi missing from the web',
+ menuReport:'Report mistake',menuReportSub:'Something wrong? Tell us',
+ resetBig:'Reset to big web',web:'Web',tree:'Tree',reach:'Reach',teachers:'Teachers',family:'Family',
+ succession:'Succession',era:'Era',allEras:'All eras',pressSearch:'Press / to search.',
+ whoLooking:'Who are you looking for?',searchRabbiPh:'Search a rabbi — English or Hebrew…',
+ heroHint:'Type a name and press Enter to open that rabbi.',searchElsePh:'Search someone else…',
+ loadingWeb:'Loading the web…',counts:'{p} people · {b} sefarim · {l} links',snapshot:'snapshot {d}',
+ present:'present',book:'book',noMatch:'No match',noMatchToast:'No match — try another spelling',
+ hintMain:'Full web: teacher lines only, in one colour. Search above to open a rabbi.',
+ hintIndividual:"Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.",
+ lineage:'Lineage',closeLineage:'✕ Close lineage',dragZoom:'drag to pan, scroll to zoom',
+ steps:'{n} step',stepsPlural:'{n} steps',wayOf:'Way {i} of {n}',anotherWay:'⟳ Show another way',
+ noMoreWays:'No more distinct ways between them — that was the last one we found.',
+ lineageNote:'{steps} from {a} to {b}. The map beside this panel shows the chain; click any name to open that rabbi, or Reset to return to the big web.',
+ connection:'Connection',connectTo:'Connect {name} to…',searchSecondPh:'Search the second person…',
+ connectionType:'Connection type',buildConnection:'Build connection',
+ modeUp:'Teacher chain — student up to teacher (default)',modeUpShort:'Teacher chain — student up to teacher',
+ modeDown:'Teacher chain — teacher down to student',modeTeachers:'Teachers only, any direction',
+ modeAll:'All relationships (family & succession too)',
+ pickSecondFirst:'Search and pick the second person first.',samePersonPickOther:'That is the same person — pick someone else.',
+ samePerson:'That is the same person.',
+ noTeacherChain:'No teacher chain found between {a} and {b}. That means the second person is not in the teacher lineage of the first person. Try “Teachers only, any direction” or “All relationships” if you want a sideways connection.',
+ noConnection:'No connection found between {a} and {b}. They may be in separate islands of the web — a missing link suggestion could join them.',
+ shownOnMap:'{steps} from {a} to {b} — shown as a lineage on the map:',
+ bigWeb:'The big web',bigWebNote:'{n} people, from Adam HaRishon to today. Search for a name to see that person and how they connect to others. Everything is described from the point of view of the person you open.',
+ bigWebAlso:'Use the search box in the middle to jump to someone, or open the ☰ menu (top left) for Connection, Add link, Add person and Report mistake.',
+ pickName:'Pick a name',author:'Author',year:'Year',commentaryOn:'Commentary on',commentariesOn:'Commentaries on this book',
+ notes:'Notes',loadingNotes:'Loading notes…',hebrewTitle:'Hebrew title',hebrewName:'Hebrew name',
+ alsoKnownAs:'Also known as:',otherNames:'Other names',connections:'Connections',yearsAlive:'Years alive',
+ livedIn:'Lived in',places:'Places',books:'Books',moreFamily:'More family',years:'Years',
+ notYetFilled:'not yet filled in',unsure:'unsure',more:'{n} more',source:'Source',
+ catStudentOf:'Student of:',catTeacherOf:'Teacher of:',catSonOf:'Son of:',catFatherOf:'Father of:',
+ catBrotherOf:'Brother of:',catSucceeded:'Succeeded in office after:',catPassedOffice:'Passed office to:',
+ catSpouseOf:'Spouse of:',catGrandsonOf:'Grandson of:',catNephewOf:'Nephew of:',catCousinOf:'Cousin of:',catGrandfatherOf:'Grandfather of:',
+ relTeacherOf:'teacher of',relStudentOf:'student of',relParentOf:'parent of',relSonOf:'son of',
+ relSpouseOf:'spouse of',relSiblingOf:'sibling of',relAuthorOf:'author of',relWrittenBy:'written by',
+ relCommentaryOn:'commentary on',relHasCommentary:'has commentary',
+ relPredecessor:'predecessor in office to',relSuccessor:'successor in office to',
+ sentThanks:"Sent — thank you, we'll check it",close:'Close',send:'Send',sendReport:'Send report',
+ addLinkTitle:'＋ Add link',addPersonTitle:'＋ Add person',connectionTitle:'Connection',reportTitle:'⚑ Report mistake',
+ addLinkSub:'Suggested links are checked before entering the database, so nobody can vandalize it.',
+ personA:'Person A',personB:'Person B',relationshipAB:'Relationship — A is the … of B',swapAB:'Swap A and B',
+ noteSource:'Note / source (how do you know?)',yourName:'Your name (optional)',
+ searchNamePh:'Search a name…',linkNotePh:'e.g. Studied in his shiur at RIETS, per YU biography',
+ optTeacherOf:'teacher of',optParentOf:'parent of',optSiblingOf:'sibling of',
+ optPassedOffice:'predecessor in office to (passed office to)',
+ pickTwo:'Pick two people to see the link.',
+ guideTeacher:'Only documented personal study counts as a teacher link — not correspondence, influence, or learning from books.',
+ guideSibling:'Sibling links are used when the shared parent is not in the database.',
+ guideSuccession:'Succession in office only — this does not claim he taught him.',
+ addPersonSub:'Suggested rabbis go for review before entering the database, so nobody can vandalize it. Nothing is added until it is checked and approved.',
+ englishMainName:'English / main name *',mainNameGuide:'Use the name most people know him by — formal names go in Other names.',
+ bornYear:'Born (year)',diedYear:'Died (year — blank if living)',placesLived:'Places lived',
+ booksWrote:'Books he wrote (optional)',connectExisting:'Connect him to someone already in the web (optional)',
+ thatPersonIs:'That person is his…',sourceHow:'Source — how do you know? *',choose:'— choose —',
+ optTeacher:'teacher',optFather:'father',optStudent:'student',optSon:'son',
+ exampleNamePh:'e.g. Rav Hershel Schachter',otherNamesPh:'Full name; acronyms; titles; alternate spellings — separated by semicolons',
+ bornPh:'e.g. 1941, or c. 1040',diedPh:'e.g. 2013',placesPh:'e.g. Scranton; New York',
+ notesPh:'Who was he? Where did he learn and teach?',booksPh:'Titles, separated by semicolons',
+ sourcePh:'e.g. Yeshiva University biography; Wikipedia; Jewish Encyclopedia',
+ alreadyInWeb:'Already in the web?',alreadyInWebNote:'Possible matches — check the years before adding a duplicate:',
+ proposedId:'Proposed ID: {id}',addSourceWarn:'Please add a source — where does this information come from?',
+ bornAfterDied:'Chronology problem: born ({a}) after he died ({b}).',
+ pathSub:'Trace the chain between two people — by default, student up to teacher, all the way up.',
+ fromStudent:'From — the student',upToTeacher:'Up to — the teacher',findConnection:'Find connection',
+ pickBothFirst:'Pick both people first.',
+ reportSub:'Found a mistake — a wrong teacher, date, name or link? Report it here. Reports go for review and are checked against sources before anything changes.',
+ whichRabbi:'Which rabbi / page?',whatsWrong:"What's wrong? *",correctInfo:'Correct information / source',
+ wrongPh:'e.g. It says X was his teacher, but he actually learned by Y',
+ correctPh:'What should it say, and how do you know? (book, website, family knowledge…)',
+ tellWrongFirst:'Tell us what is wrong first',fixProblem:'Fix the problem shown above first',
+ linkCopied:'Link copied',pageLinkCopied:'Link to this page copied',
+ sameTwice:'That is the same person twice — pick two different people.',
+ linkExists:'This link already exists: {s}.',linkExistsBetween:'A link already exists between them: {s}.',
+ chronTeacherBornAfter:'Chronology problem: the teacher was born ({a}) after the student died ({b}).',
+ chronTeacherDiedBefore:'Chronology problem: the teacher died ({a}) before the student ({b}) could have studied with him.',
+ chronTeacherYounger:'The teacher is more than 10 years younger than the student — possible, but double-check the direction.',
+ chronParentAge:'Chronology looks off for a parent: born {a} and {b}. Double-check.',
+ chronParentDied:'Chronology problem: the parent died ({a}) before the child was born ({b}).',
+ chronSuccession:'The predecessor died before the successor was born — double-check.',
+ sentIsTeacherOf:'is the teacher of',sentIsParentOf:'is the parent of',sentIsSiblingOf:'is the sibling of',sentPassedOffice:'passed office to',
+ updateAvailable:'A new version of Our Mesorah is available.',refresh:'Refresh',later:'Later',
+ eraBiblical:'Biblical',eraNavi:'Navi',eraTanna:'Tanna',eraAmora:'Amora',eraSavora:'Savora',eraGaon:'Gaon',eraRishon:'Rishon',eraAcharon:'Acharon'},
+he:{siteName:'המסורה שלנו',randomRabbi:'רב אקראי',share:'שיתוף',installApp:'התקנת האפליקציה',
+ installSub:'שימו את המסורה שלנו על מסך הבית',iosInstallSub:'הקישו שיתוף, ואז ״הוסף למסך הבית״',
+ menuSearch:'חיפוש',menuSearchSub:'מצאו רב לפי שם',menuConnection:'קשר',menuConnectionSub:'איך הם קשורים?',
+ menuAddLink:'הוספת קשר',menuAddLinkSub:'הציעו קשר של רב, משפחה או ירושת תפקיד',
+ menuAddPerson:'הוספת אדם',menuAddPersonSub:'הציעו רב שחסר ברשת',
+ menuReport:'דיווח על טעות',menuReportSub:'משהו לא נכון? ספרו לנו',
+ resetBig:'חזרה לרשת הגדולה',web:'רשת',tree:'עץ',reach:'מרחק',teachers:'רבותיו ותלמידיו',family:'משפחה',
+ succession:'ירושת תפקיד',era:'תקופה',allEras:'כל התקופות',pressSearch:'הקישו / לחיפוש.',
+ whoLooking:'את מי אתם מחפשים?',searchRabbiPh:'חפשו רב — בעברית או באנגלית…',
+ heroHint:'הקלידו שם והקישו Enter כדי לפתוח את הרב.',searchElsePh:'חפשו מישהו אחר…',
+ loadingWeb:'טוען את הרשת…',counts:'{p} אנשים · {b} ספרים · {l} קשרים',snapshot:'צילום מצב {d}',
+ present:'היום',book:'ספר',noMatch:'אין התאמה',noMatchToast:'אין התאמה — נסו כתיב אחר',
+ hintMain:'הרשת המלאה: קווי רב־תלמיד בלבד, בצבע אחד. חפשו למעלה כדי לפתוח רב.',
+ hintIndividual:'הקישו על שם כדי לפתוח אותו. גררו כדי לזוז, גללו כדי להגדיל. הספרים בעמוד של כל רב.',
+ lineage:'שושלת',closeLineage:'✕ סגירת השושלת',dragZoom:'גררו להזזה, גללו להגדלה',
+ steps:'צעד {n}',stepsPlural:'{n} צעדים',wayOf:'דרך {i} מתוך {n}',anotherWay:'⟳ הראו דרך אחרת',
+ noMoreWays:'אין עוד דרכים שונות ביניהם — זו הייתה האחרונה שמצאנו.',
+ lineageNote:'{steps} מ{a} אל {b}. המפה ליד החלונית מראה את השרשרת; הקישו על שם כדי לפתוח את הרב, או חזרו לרשת הגדולה.',
+ connection:'קשר',connectTo:'חברו את {name} אל…',searchSecondPh:'חפשו את האדם השני…',
+ connectionType:'סוג הקשר',buildConnection:'בניית הקשר',
+ modeUp:'שרשרת רב־תלמיד — מתלמיד אל רבו (ברירת מחדל)',modeUpShort:'שרשרת רב־תלמיד — מתלמיד אל רבו',
+ modeDown:'שרשרת רב־תלמיד — מרב אל תלמידו',modeTeachers:'רב־תלמיד בלבד, בכל כיוון',
+ modeAll:'כל הקשרים (גם משפחה וירושת תפקיד)',
+ pickSecondFirst:'חפשו ובחרו קודם את האדם השני.',samePersonPickOther:'זה אותו אדם — בחרו מישהו אחר.',
+ samePerson:'זה אותו אדם.',
+ noTeacherChain:'לא נמצאה שרשרת רב־תלמיד בין {a} ל{b}. כלומר האדם השני אינו בשושלת הרבותית של הראשון. נסו ״רב־תלמיד בלבד, בכל כיוון״ או ״כל הקשרים״ לקשר צדדי.',
+ noConnection:'לא נמצא קשר בין {a} ל{b}. ייתכן שהם באיים נפרדים של הרשת — הצעת קשר חסר יכולה לחבר אותם.',
+ shownOnMap:'{steps} מ{a} אל {b} — מוצג כשושלת על המפה:',
+ bigWeb:'הרשת הגדולה',bigWebNote:'{n} אנשים, מאדם הראשון ועד היום. חפשו שם כדי לראות את האדם ואת קשריו. הכול מתואר מנקודת המבט של האדם שפתחתם.',
+ bigWebAlso:'השתמשו בתיבת החיפוש באמצע כדי לקפוץ למישהו, או פתחו את תפריט ☰ (למעלה משמאל) לקשר, הוספת קשר, הוספת אדם ודיווח על טעות.',
+ pickName:'בחרו שם',author:'מחבר',year:'שנה',commentaryOn:'פירוש על',commentariesOn:'פירושים על ספר זה',
+ notes:'הערות',loadingNotes:'טוען הערות…',hebrewTitle:'שם הספר בעברית',hebrewName:'שם בעברית',
+ alsoKnownAs:'ידוע גם כ:',otherNames:'שמות נוספים',connections:'קשרים',yearsAlive:'שנות חיים',
+ livedIn:'מקומות מגורים',places:'מקומות',books:'ספרים',moreFamily:'עוד משפחה',years:'שנים',
+ notYetFilled:'טרם מולא',unsure:'לא ודאי',more:'עוד {n}',source:'מקור',
+ catStudentOf:'תלמיד של:',catTeacherOf:'רב של:',catSonOf:'בן של:',catFatherOf:'אב של:',
+ catBrotherOf:'אח של:',catSucceeded:'ירש בתפקיד את:',catPassedOffice:'העביר את התפקיד ל:',
+ catSpouseOf:'בן זוג של:',catGrandsonOf:'נכד של:',catNephewOf:'אחיין של:',catCousinOf:'בן דוד של:',catGrandfatherOf:'סב של:',
+ relTeacherOf:'רב של',relStudentOf:'תלמיד של',relParentOf:'אב של',relSonOf:'בן של',
+ relSpouseOf:'בן זוג של',relSiblingOf:'אח של',relAuthorOf:'מחבר של',relWrittenBy:'נכתב על ידי',
+ relCommentaryOn:'פירוש על',relHasCommentary:'יש עליו פירוש',
+ relPredecessor:'קדם בתפקיד ל',relSuccessor:'ירש בתפקיד את',
+ sentThanks:'נשלח — תודה, נבדוק את זה',close:'סגירה',send:'שליחה',sendReport:'שליחת הדיווח',
+ addLinkTitle:'＋ הוספת קשר',addPersonTitle:'＋ הוספת אדם',connectionTitle:'קשר',reportTitle:'⚑ דיווח על טעות',
+ addLinkSub:'קשרים מוצעים נבדקים לפני כניסתם למאגר, כדי שאף אחד לא יוכל להשחית אותו.',
+ personA:'אדם א׳',personB:'אדם ב׳',relationshipAB:'הקשר — א׳ הוא ה… של ב׳',swapAB:'החליפו א׳ וב׳',
+ noteSource:'הערה / מקור (איך אתם יודעים?)',yourName:'השם שלכם (לא חובה)',
+ searchNamePh:'חפשו שם…',linkNotePh:'למשל: למד בשיעור שלו ב־RIETS, לפי הביוגרפיה של YU',
+ optTeacherOf:'רב של',optParentOf:'אב של',optSiblingOf:'אח של',
+ optPassedOffice:'קודמו בתפקיד (העביר את התפקיד ל)',
+ pickTwo:'בחרו שני אנשים כדי לראות את הקשר.',
+ guideTeacher:'רק לימוד אישי מתועד נחשב קשר רב־תלמיד — לא התכתבות, השפעה או לימוד מספרים.',
+ guideSibling:'קשרי אחים משמשים כשההורה המשותף אינו במאגר.',
+ guideSuccession:'ירושת תפקיד בלבד — אין בכך טענה שלימד אותו.',
+ addPersonSub:'רבנים מוצעים עוברים בדיקה לפני כניסתם למאגר, כדי שאף אחד לא יוכל להשחית אותו. שום דבר לא נוסף עד שנבדק ואושר.',
+ englishMainName:'שם באנגלית / שם עיקרי *',mainNameGuide:'השתמשו בשם שרוב האנשים מכירים אותו בו — שמות רשמיים הולכים לשמות נוספים.',
+ bornYear:'נולד (שנה)',diedYear:'נפטר (שנה — ריק אם חי)',placesLived:'מקומות מגורים',
+ booksWrote:'ספרים שכתב (לא חובה)',connectExisting:'חברו אותו למישהו שכבר ברשת (לא חובה)',
+ thatPersonIs:'אותו אדם הוא ה… שלו',sourceHow:'מקור — איך אתם יודעים? *',choose:'— בחרו —',
+ optTeacher:'רבו',optFather:'אביו',optStudent:'תלמידו',optSon:'בנו',
+ exampleNamePh:'למשל: הרב צבי שכטר',otherNamesPh:'שם מלא; ראשי תיבות; תארים; כתיבים חלופיים — מופרדים בנקודה־פסיק',
+ bornPh:'למשל: 1941, או כ־1040',diedPh:'למשל: 2013',placesPh:'למשל: סקרנטון; ניו יורק',
+ notesPh:'מי הוא היה? היכן למד ולימד?',booksPh:'כותרות, מופרדות בנקודה־פסיק',
+ sourcePh:'למשל: ביוגרפיה של Yeshiva University; ויקיפדיה; Jewish Encyclopedia',
+ alreadyInWeb:'כבר ברשת?',alreadyInWebNote:'התאמות אפשריות — בדקו את השנים לפני הוספת כפילות:',
+ proposedId:'מזהה מוצע: {id}',addSourceWarn:'הוסיפו מקור — מאין המידע?',
+ bornAfterDied:'בעיית כרונולוגיה: נולד ({a}) אחרי שנפטר ({b}).',
+ pathSub:'עקבו אחרי השרשרת בין שני אנשים — כברירת מחדל, מתלמיד אל רבו, כל הדרך למעלה.',
+ fromStudent:'מ — התלמיד',upToTeacher:'אל — הרב',findConnection:'מציאת קשר',
+ pickBothFirst:'בחרו קודם את שני האנשים.',
+ reportSub:'מצאתם טעות — רב, תאריך, שם או קשר שגויים? דווחו כאן. דיווחים עוברים בדיקה מול מקורות לפני שמשהו משתנה.',
+ whichRabbi:'איזה רב / עמוד?',whatsWrong:'מה שגוי? *',correctInfo:'המידע הנכון / מקור',
+ wrongPh:'למשל: כתוב ש־X היה רבו, אבל למעשה למד אצל Y',
+ correctPh:'מה צריך להיות כתוב, ואיך אתם יודעים? (ספר, אתר, ידע משפחתי…)',
+ tellWrongFirst:'ספרו קודם מה שגוי',fixProblem:'תקנו קודם את הבעיה שמוצגת למעלה',
+ linkCopied:'הקישור הועתק',pageLinkCopied:'הקישור לעמוד זה הועתק',
+ sameTwice:'זה אותו אדם פעמיים — בחרו שני אנשים שונים.',
+ linkExists:'הקשר הזה כבר קיים: {s}.',linkExistsBetween:'כבר קיים קשר ביניהם: {s}.',
+ chronTeacherBornAfter:'בעיית כרונולוגיה: הרב נולד ({a}) אחרי שהתלמיד נפטר ({b}).',
+ chronTeacherDiedBefore:'בעיית כרונולוגיה: הרב נפטר ({a}) לפני שהתלמיד ({b}) יכול היה ללמוד אצלו.',
+ chronTeacherYounger:'הרב צעיר מהתלמיד ביותר מ־10 שנים — אפשרי, אבל בדקו את הכיוון.',
+ chronParentAge:'הכרונולוגיה של הורה נראית שגויה: נולדו {a} ו־{b}. בדקו.',
+ chronParentDied:'בעיית כרונולוגיה: ההורה נפטר ({a}) לפני שהילד נולד ({b}).',
+ chronSuccession:'הקודם בתפקיד נפטר לפני שהיורש נולד — בדקו.',
+ sentIsTeacherOf:'הוא רבו של',sentIsParentOf:'הוא אביו של',sentIsSiblingOf:'הוא אחיו של',sentPassedOffice:'העביר את התפקיד ל',
+ updateAvailable:'יש גרסה חדשה של המסורה שלנו.',refresh:'רענון',later:'מאוחר יותר',
+ eraBiblical:'מקראי',eraNavi:'נביא',eraTanna:'תנא',eraAmora:'אמורא',eraSavora:'סבורא',eraGaon:'גאון',eraRishon:'ראשון',eraAcharon:'אחרון'}};
+const t=(k,v)=>{let s=(I18N[state.lang]&&I18N[state.lang][k])||I18N.en[k]||k;
+  if(v)for(const x in v)s=s.replaceAll('{'+x+'}',v[x]);return s};
+const stepsText=n=>t(n===1?'steps':'stepsPlural',{n});
+const eraText=e=>t('era'+e)||e;
+function applyI18n(){
+  document.documentElement.lang=state.lang==='he'?'he':'en';
+  const rtl=state.lang==='he'&&entered; // welcome/intro stays as is
+  document.documentElement.dir=rtl?'rtl':'ltr';
+  document.body.classList.toggle('rtl',rtl);
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh)});
+  document.querySelectorAll('#langtop button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===state.lang));
+  const rt=$('#randomtop');if(rt)rt.title=state.lang==='he'?'פתחו רב אקראי':'Open a random rabbi';
+  document.title=t('siteName');
+}
+function setLang(l){
+  state.lang=l==='he'?'he':'en';
+  try{localStorage.setItem('om-lang',state.lang)}catch(e){}
+  applyI18n();
+  if(window.__dataCounts)updateCounts();
+  buildEraOptions();
+  refreshForm();refreshRabbi();
+  const mt=$('#mtitle');
+  if(mt&&!$('#overlay').hidden){const tool=['add','rabbi','path','report'].find(x=>!$('#pane-'+x).hidden);
+    if(tool)mt.textContent=t(TOOLTITLES[tool])}
+  if(connState)renderConnOut($('#pathout'));
+  render();
+}
+
 let PENDING=[]; // device-only pending suggestions removed (one Send button)
 let sim=null,zoomer=null;
 let lineage=null; // {ids:[],steps:[{from,to,link,label}]} — connection chain shown on the map
@@ -519,9 +745,17 @@ try{if(location.hash)history.replaceState(null,'',location.pathname+location.sea
 fetch('data.json').then(r=>r.json()).then(init).catch(e=>{$('#panel').innerHTML='<div class="empty">Could not load data.json ('+e+')</div>'});
 
 let NOTES=null,SEARCH=[],IMAGES=null;
+function updateCounts(){const c=window.__dataCounts;if(!c)return;
+  $('#snap').textContent=t('snapshot',{d:c.snap});
+  $('#counts').textContent=t('counts',{p:c.p.toLocaleString(),b:c.b.toLocaleString(),l:c.l.toLocaleString()});
+  const wc=$('#welcomecounts');if(wc)wc.textContent=c.p.toLocaleString()+' people · '+c.b.toLocaleString()+' sefarim · '+c.l.toLocaleString()+' links';}
+function buildEraOptions(){const sel=$('#era');if(!sel||!P.size)return;const cur=sel.value||state.era||'';
+  const eras=[...new Set([...P.values()].map(n=>n.era).filter(Boolean))];
+  sel.innerHTML='<option value="">'+esc(t('allEras'))+'</option>'+eras.map(e=>`<option value="${esc(e)}">${esc(eraText(e))}</option>`).join('');
+  sel.value=cur;
+  const re=$('#r-era');if(re)[...re.options].forEach(o=>{if(o.value)o.textContent=eraText(o.value)});}
 function init(d){
-  $('#snap').textContent='snapshot '+d.snapshot;
-  $('#counts').textContent=d.people.length.toLocaleString()+' people · '+d.books.length.toLocaleString()+' sefarim · '+d.links.length.toLocaleString()+' links';
+  window.__dataCounts={p:d.people.length,b:d.books.length,l:d.links.length,snap:d.snapshot};updateCounts();
   d.people.forEach(a=>P.set(a[0],{id:a[0],he:a[1],en:a[2],other:a[3],born:a[4],died:a[5],places:a[6],era:a[7]||'',note:'',unsure:new Set(),kind:'p'}));
   d.books.forEach(a=>B.set(a[0],{id:a[0],he:a[1],en:a[2],author:a[3],year:a[4],note:'',kind:'b',unsure:new Set()}));
   const ids=[...P.keys(),...B.keys()];
@@ -541,12 +775,10 @@ function init(d){
     if(state.sel)drawPanel()}).catch(()=>{NOTES={p:{},b:{}}});
   if(window.requestIdleCallback)requestIdleCallback(loadNotes,{timeout:2500});else setTimeout(loadNotes,300);
   fetch('images.json').then(r=>r.ok?r.json():{}).then(im=>{IMAGES=im||{};if(state.sel)drawPanel()}).catch(()=>{IMAGES={}});
-  const eras=[...new Set([...P.values()].map(n=>n.era).filter(Boolean))];
-  $('#era').innerHTML='<option value="">All eras</option>'+eras.map(e=>`<option>${esc(e)}</option>`).join('');
+  buildEraOptions();
   PENDING=PENDING.filter(x=>P.has(x.a)&&P.has(x.b));
   state.sel=null;lineage=null; // never auto-open a rabbi on load/entering
-  bind();render();
-  $('#welcomecounts').textContent=d.people.length.toLocaleString()+' people · '+d.books.length.toLocaleString()+' sefarim · '+d.links.length.toLocaleString()+' links';
+  applyI18n();bind();render();
   startWelcome();
 }
 const node=id=>P.get(id)||B.get(id);
@@ -556,7 +788,8 @@ const uniq=a=>[...new Set(a)];
 function bind(){
   const seg=(id,key,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     $(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));state[key]=key==='reach'?+b.dataset.v:b.dataset.v;fn()});
-  seg('#mode','mode',render);seg('#lang','lang',render);seg('#reach','reach',render);
+  seg('#mode','mode',render);seg('#reach','reach',render);
+  document.querySelectorAll('#langtop button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
   ['teach','fam','succ'].forEach(k=>$('#f-'+k).addEventListener('change',e=>{state.f[k]=e.target.checked;render()}));
   addEventListener('hashchange',()=>{if(!entered){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return}
     const h=location.hash.slice(1);if(h&&node(h)&&h!==state.sel){lineage=null;state.sel=h;setReach(1);render()}else if(!h&&state.sel){state.sel=null;render()}});
@@ -575,10 +808,10 @@ function bindSearch(q,res){
       else if(names.some(x=>x.includes(v)))sc=2;else if(n.id.includes(v.replace(/\s+/g,'-')))sc=3;
       scored.push([sc+(n.kind==='b'?0.5:0),n])}
     scored.sort((a,b)=>a[0]-b[0]);const hits=scored.slice(0,12).map(x=>x[1]);q._hits=hits;
-    res.innerHTML=hits.map(n=>{const yrs=n.kind==='p'?((n.born||n.died)?' <small>('+esc(n.born||'?')+' – '+esc(n.died||'present')+')</small>':''):(n.year?' <small>('+esc(n.year)+')</small>':'');return `<button data-id="${n.id}">${esc(nm(n))}${yrs}${n.kind==='b'?' <small>(book)</small>':''}${n.other?'<br><small>'+esc(n.other.split(';').slice(0,3).join(';'))+'</small>':''}</button>`}).join('')||'<div class="empty">No match</div>';
+    res.innerHTML=hits.map(n=>{const yrs=n.kind==='p'?((n.born||n.died)?' <small>('+esc(n.born||'?')+' – '+esc(n.died||t('present'))+')</small>':''):(n.year?' <small>('+esc(n.year)+')</small>':'');return `<button data-id="${n.id}">${esc(nm(n))}${yrs}${n.kind==='b'?' <small>('+esc(t('book'))+')</small>':''}${n.other?'<br><small>'+esc(n.other.split(';').slice(0,3).join(';'))+'</small>':''}</button>`}).join('')||'<div class="empty">'+esc(t('noMatch'))+'</div>';
     res.hidden=false},70)});
   res.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;res.hidden=true;q.value='';go(b.dataset.id)});
-  q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const h=q._hits&&q._hits[0];if(h){res.hidden=true;q.value='';go(h.id)}else toast('No match — try another spelling')}});
+  q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const h=q._hits&&q._hits[0];if(h){res.hidden=true;q.value='';go(h.id)}else toast(t('noMatchToast'))}});
 }
 function setReach(v){state.reach=v;const r=$('#reach');if(r)r.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===v))}
 const isMainView=()=>!state.sel&&!lineage;
@@ -624,28 +857,30 @@ function layers(ids,edges){
   if(!state.sel){const mn=Math.min(...lay.values());lay.forEach((v,k)=>lay.set(k,v-mn))}
   return lay;
 }
-function describe(l,from){const r=REL[l.type];return l.a===from?r.fwd:r.back}
+const REL_I18N={'teacher of':['relTeacherOf','relStudentOf'],'parent of':['relParentOf','relSonOf'],
+ 'spouse of':['relSpouseOf','relSpouseOf'],'sibling of':['relSiblingOf','relSiblingOf'],
+ 'wrote':['relAuthorOf','relWrittenBy'],'commentary on':['relCommentaryOn','relHasCommentary'],
+ 'passed office to':['relPredecessor','relSuccessor']};
+function describe(l,from){const k=REL_I18N[l.type];return k?t(k[l.a===from?0:1]):l.type}
 
 function resetAll(){lineage=null;connState=null;state.sel=null;state.mode='web';
   const md=$('#mode');if(md)md.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==='web'));try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}$('#q').value='';render()}
 function render(){
-  document.title='Our Mesorah';
+  document.title=t('siteName');
   document.body.classList.toggle('has-sel',!!(state.sel||lineage));
   document.body.classList.toggle('has-individual',!!(state.sel&&!lineage));
   const hero=$('#hero');if(hero)hero.hidden=!!(state.sel||lineage||!$('#overlay').hidden); // menu pops over, hero stays
   $('#reset').hidden=!(state.sel||lineage);$('#reachwrap').style.visibility=(state.sel&&!lineage)?'visible':'hidden';
   const bar=$('#lineagebar');
   if(lineage){bar.hidden=false;
-    const way=connState?` · Way ${connState.idx+1} of ${connState.routes.length} — ${esc(connState.routes[connState.idx].label)}`:'';
-    const another=connState?`<button data-anotherway ${connState.idx>=connState.routes.length-1?'disabled':''}>⟳ Show another way</button>`:'';
-    bar.innerHTML=`<b>Lineage:</b> ${esc(nm(node(lineage.ids[0])))} → ${esc(nm(node(lineage.ids[lineage.ids.length-1])))} · ${lineage.steps.length} step${lineage.steps.length>1?'s':''}${way} · drag to pan, scroll to zoom${another}<button id="lineageclose">✕ Close lineage</button>`;
+    const way=connState?` · ${esc(t('wayOf',{i:connState.idx+1,n:connState.routes.length}))} — ${esc(t(connState.routes[connState.idx].label))}`:'';
+    const another=connState?`<button data-anotherway ${connState.idx>=connState.routes.length-1?'disabled':''}>${esc(t('anotherWay'))}</button>`:'';
+    bar.innerHTML=`<b>${esc(t('lineage'))}:</b> ${esc(nm(node(lineage.ids[0])))} → ${esc(nm(node(lineage.ids[lineage.ids.length-1])))} · ${esc(stepsText(lineage.steps.length))}${way} · ${esc(t('dragZoom'))}${another}<button id="lineageclose">${esc(t('closeLineage'))}</button>`;
     $('#lineageclose').onclick=resetAll;bindAnotherWay(bar);}
   else bar.hidden=true;
   const ps=$('#panelSearch');if(ps)ps.hidden=!(state.sel||lineage);
   const hint=document.querySelector('.hint');
-  if(hint)hint.textContent=isMainView()
-    ?'Full web: teacher lines only, in one colour. Search above to open a rabbi.'
-    :'Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi\'s page.';
+  if(hint)hint.textContent=isMainView()?t('hintMain'):t('hintIndividual');
   drawPanel();drawGraph();
 }
 function setLineage(ids,steps){lineage={ids,steps};connState=null;state.sel=null;render()}
@@ -987,7 +1222,7 @@ function startWelcome(){
     if(!reduced)welcomeRaf=requestAnimationFrame(frame);
   }
   welcomeRaf=requestAnimationFrame(frame);
-  const dismiss=()=>{if(welcomeDone)return;welcomeDone=true;entered=true;document.body.classList.add('entered');
+  const dismiss=()=>{if(welcomeDone)return;welcomeDone=true;entered=true;document.body.classList.add('entered');applyI18n();
     cancelAnimationFrame(welcomeRaf);ov.classList.add('gone');
     // Land on the first page (zoomed web + center search) and stay there;
     // a profile opens only when Aaron searches/selects someone.
@@ -1142,8 +1377,8 @@ function drawTree(){
 function short(s){return s.length>26?s.slice(0,25)+'…':s}
 
 /* ---------- rabbi page ---------- */
-const miss=t=>`<span class="miss">${t} <span class="tag m">not yet filled in</span></span>`;
-const unsure=(n,k)=>n.unsure&&n.unsure.has(k)?'<span class="tag u">unsure</span>':'';
+const miss=x=>`<span class="miss">${x} <span class="tag m">${esc(t('notYetFilled'))}</span></span>`;
+const unsure=(n,k)=>n.unsure&&n.unsure.has(k)?'<span class="tag u">'+esc(t('unsure'))+'</span>':'';
 function chip(id){const n=node(id);const yrs=n.kind==='p'&&n.born?' <small>('+esc(n.born)+(n.died?'–'+esc(n.died):'–')+')</small>':'';return `<button class="chip" data-go="${id}">${esc(nm(n))}${yrs}</button>`}
 function connections(id){
   const adj=ADJ.get(id)||[];
@@ -1154,20 +1389,20 @@ function connections(id){
     const by2=ny?parseInt(String(ny.born).replace(/[^0-9]/g,''))||9999:9999;
     return bx-by2||nm(nx||{}).localeCompare(nm(ny||{}))});
   const cats=[
-    ['Student of:',pickIds('teacher of','in')],
-    ['Teacher of:',pickIds('teacher of','out')],
-    ['Son of:',uniq(PAR.get(id)||[])],
-    ['Father of:',uniq(CHI.get(id)||[])],
-    ['Brother of:',uniq(SIB.get(id)||[])],
-    ['Succeeded in office after:',pickIds('passed office to','in')],
-    ['Passed office to:',pickIds('passed office to','out')]
+    [t('catStudentOf'),pickIds('teacher of','in')],
+    [t('catTeacherOf'),pickIds('teacher of','out')],
+    [t('catSonOf'),uniq(PAR.get(id)||[])],
+    [t('catFatherOf'),uniq(CHI.get(id)||[])],
+    [t('catBrotherOf'),uniq(SIB.get(id)||[])],
+    [t('catSucceeded'),pickIds('passed office to','in')],
+    [t('catPassedOffice'),pickIds('passed office to','out')]
   ].filter(([,a])=>a.length);
-  if(!cats.length)return miss('Connections');
+  if(!cats.length)return miss(t('connections'));
   return cats.map(([label,ids])=>{
     const sorted=byYear(ids);
     const shown=sorted.slice(0,20),rest=sorted.slice(20);
     return `<div class="grp">${label}</div><div class="chips">${shown.map(x=>chip(x)).join('')}</div>`+
-      (rest.length?`<details><summary>${rest.length} more</summary><div class="chips" style="margin-top:6px">${rest.map(x=>chip(x)).join('')}</div></details>`:'');
+      (rest.length?`<details><summary>${esc(t('more',{n:rest.length}))}</summary><div class="chips" style="margin-top:6px">${rest.map(x=>chip(x)).join('')}</div></details>`:'');
   }).join('');
 }
 
@@ -1179,7 +1414,7 @@ function portraitHtml(n){
     return `<div class="monogram" aria-hidden="true">${esc(ch)}</div>`;
   }
   const cap=[im.caption||'',im.artist?('· '+im.artist):'',im.license?('· '+im.license):''].join(' ').trim();
-  const src=im.source?` <a href="${esc(im.source)}" target="_blank" rel="noopener">Source</a>`:'';
+  const src=im.source?` <a href="${esc(im.source)}" target="_blank" rel="noopener">${esc(t('source'))}</a>`:'';
   const img=`<img src="${esc(im.url)}" alt="${esc(n.en||n.he||'')}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.portrait').style.display='none'">`;
   const linked=im.source?`<a href="${esc(im.source)}" target="_blank" rel="noopener" title="Image source">${img}</a>`:img;
   return `<figure class="portrait">${linked}<figcaption>${esc(cap)}${src}</figcaption></figure>`;
@@ -1188,46 +1423,46 @@ function drawPanel(){
   const n=node(state.sel),el=$('#panelBody')||$('#panel');
   if(!state.sel&&lineage){
     const fromId=connState?connState.a:lineage.ids[0];
-    el.innerHTML=`<h2>Lineage</h2><p class="note">${lineage.steps.length} step${lineage.steps.length>1?'s':''} from ${esc(nm(node(lineage.ids[0])))} to ${esc(nm(node(lineage.ids[lineage.ids.length-1])))}. The map beside this panel shows the chain; click any name to open that rabbi, or Reset to return to the big web.</p>`+
+    el.innerHTML=`<h2>${esc(t('lineage'))}</h2><p class="note">${esc(t('lineageNote',{steps:stepsText(lineage.steps.length),a:nm(node(lineage.ids[0])),b:nm(node(lineage.ids[lineage.ids.length-1]))}))}</p>`+
       wayHtml()+
       `<div class="pathstep"><button class="chip" data-go="${lineage.ids[0]}">${esc(pname(lineage.ids[0]))}</button></div>`+
-      lineage.steps.map(st=>`<div class="pathstep"><span class="rel">— ${esc(st.label)} →</span><button class="chip" data-go="${st.to}">${esc(pname(st.to))}</button></div>`).join('')+
+      lineage.steps.map(st=>`<div class="pathstep"><span class="rel">— ${esc(describe(st.link,st.from))} →</span><button class="chip" data-go="${st.to}">${esc(pname(st.to))}</button></div>`).join('')+
       (P.has(fromId)?connectBuilderHtml(fromId,'lc'):'');
     el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
     bindAnotherWay(el);
     if(P.has(fromId))bindConnectBuilder(fromId,'lc');
     return}
-  if(!state.sel){el.innerHTML=`<h2>The big web</h2><p class="note">${P.size.toLocaleString()} people, from Adam HaRishon to today. Search for a name to see that person and how they connect to others. Everything is described from the point of view of the person you open.</p><p class="also">Use the search box in the middle to jump to someone, or open the <b>☰ menu</b> (top left) for Connection, Add link, Add person and Report mistake.</p>`;return}
-  if(!n){el.innerHTML='<div class="empty">Pick a name</div>';return}
+  if(!state.sel){el.innerHTML=`<h2>${esc(t('bigWeb'))}</h2><p class="note">${esc(t('bigWebNote',{n:P.size.toLocaleString()}))}</p><p class="also">${esc(t('bigWebAlso'))}</p>`;return}
+  if(!n){el.innerHTML='<div class="empty">'+esc(t('pickName'))+'</div>';return}
   let h='';
   if(n.kind==='b'){
-    h+=`<p class="heb">${esc(n.he||'')}</p><h2>${esc(n.en||n.he)}</h2>`;
-    if(!n.he)h+=`<div class="also">${miss('Hebrew title')}</div>`;
+    h+=`<p class="heb">${esc(state.lang==='he'?(n.en||''):n.he||'')}</p><h2>${esc(nm(n))}</h2>`;
+    if(!n.he)h+=`<div class="also">${miss(t('hebrewTitle'))}</div>`;
     const au=(ADJ.get(n.id)||[]).filter(l=>l.type==='wrote').map(l=>l.a);
-    h+=sec('Author',au.length?`<div class="chips">${au.map(a=>chip(a)).join('')}</div>`:miss('Author'));
-    h+=sec('Year',n.year?esc(n.year):miss('Year'));
+    h+=sec(t('author'),au.length?`<div class="chips">${au.map(a=>chip(a)).join('')}</div>`:miss(t('author')));
+    h+=sec(t('year'),n.year?esc(n.year):miss(t('year')));
     const con=(ADJ.get(n.id)||[]).filter(l=>l.type==='commentary on'&&l.a===n.id).map(l=>l.b);
-    if(con.length)h+=sec('Commentary on',`<div class="chips">${con.map(b=>chip(b)).join('')}</div>`);
+    if(con.length)h+=sec(t('commentaryOn'),`<div class="chips">${con.map(b=>chip(b)).join('')}</div>`);
     const by=(ADJ.get(n.id)||[]).filter(l=>l.type==='commentary on'&&l.b===n.id).map(l=>l.a);
-    if(by.length)h+=sec('Commentaries on this book',`<div class="chips">${by.map(b=>chip(b)).join('')}</div>`);
-    if(n.note)h+=sec('Notes',`<div class="note">${esc(n.note)}</div>`);else if(!NOTES)h+=sec('Notes','<div class="miss">Loading notes…</div>');
+    if(by.length)h+=sec(t('commentariesOn'),`<div class="chips">${by.map(b=>chip(b)).join('')}</div>`);
+    if(n.note)h+=sec(t('notes'),`<div class="note">${esc(n.note)}</div>`);else if(!NOTES)h+=sec(t('notes'),'<div class="miss">'+esc(t('loadingNotes'))+'</div>');
   }else{
     h+=portraitHtml(n);
-    h+=`<p class="heb">${esc(n.he||'')}</p>`;
-    h+=`<h2>${esc(n.en||n.he)}${(n.born||n.died)?` <span class="years">(${esc(n.born||'?')} – ${esc(n.died||'present')})</span>`:''}</h2>`;
-    h+=n.he?'':`<div class="also">${miss('Hebrew name')}</div>`;
-    if(n.other)h+=`<div class="also">Also known as: ${esc(n.other.split(';').map(s=>s.trim()).join(' · '))}</div>`;
-    else h+=`<div class="also">${miss('Other names')}</div>`;
+    h+=`<p class="heb">${esc(state.lang==='he'?(n.en||''):n.he||'')}</p>`;
+    h+=`<h2>${esc(nm(n))}${(n.born||n.died)?` <span class="years">(${esc(n.born||'?')} – ${esc(n.died||t('present'))})</span>`:''}</h2>`;
+    h+=n.he?'':`<div class="also">${miss(t('hebrewName'))}</div>`;
+    if(n.other)h+=`<div class="also">${esc(t('alsoKnownAs'))} ${esc(n.other.split(';').map(s=>s.trim()).join(' · '))}</div>`;
+    else h+=`<div class="also">${miss(t('otherNames'))}</div>`;
     const yrs=(n.born||n.died)?`${esc(n.born||'?')} – ${esc(n.died||'?')}`:'';
-    if(n.era)h+=sec('Era',esc(n.era));
-    h+=sec('Connections',connections(n.id));
-    h+=sec('Years alive',yrs?yrs+unsure(n,'born')+unsure(n,'died'):miss('Years'));
-    h+=sec('Lived in',n.places?esc(n.places.split(';').map(s=>s.trim()).join(' · '))+unsure(n,'places'):miss('Places'));
+    if(n.era)h+=sec(t('era'),esc(eraText(n.era)));
+    h+=sec(t('connections'),connections(n.id));
+    h+=sec(t('yearsAlive'),yrs?yrs+unsure(n,'born')+unsure(n,'died'):miss(t('years')));
+    h+=sec(t('livedIn'),n.places?esc(n.places.split(';').map(s=>s.trim()).join(' · '))+unsure(n,'places'):miss(t('places')));
     const bk=(ADJ.get(n.id)||[]).filter(l=>l.type==='wrote'&&l.a===n.id).map(l=>l.b);
-    h+=sec('Books',bk.length?`<div class="chips">${bk.map(b=>chip(b)).join('')}</div>`:miss('Books'));
+    h+=sec(t('books'),bk.length?`<div class="chips">${bk.map(b=>chip(b)).join('')}</div>`:miss(t('books')));
     const mf=moreFamily(n.id);
-    if(mf)h+=sec('More family',mf);
-    if(n.note)h+=sec('Notes',`<div class="note">${esc(n.note)}</div>${unsure(n,'note')}`);else if(!NOTES)h+=sec('Notes','<div class="miss">Loading notes…</div>');
+    if(mf)h+=sec(t('moreFamily'),mf);
+    if(n.note)h+=sec(t('notes'),`<div class="note">${esc(n.note)}</div>${unsure(n,'note')}`);else if(!NOTES)h+=sec(t('notes'),'<div class="miss">'+esc(t('loadingNotes'))+'</div>');
     h+=connectBuilderHtml(n.id,'pc');
   }
   el.innerHTML=h;
@@ -1242,63 +1477,64 @@ function moreFamily(id){
   const unc=uniq(par.flatMap(p=>SIB.get(p)||[]).filter(x=>!par.includes(x)));
   const cou=uniq(unc.flatMap(u=>CHI.get(u)||[]));
   const gc=uniq(chi.flatMap(c=>CHI.get(c)||[]));
-  const groups=[['Spouse of:',sp],['Grandson of:',gp],['Nephew of:',unc],['Cousin of:',cou],['Grandfather of:',gc]].filter(g=>g[1].length);
+  const groups=[[t('catSpouseOf'),sp],[t('catGrandsonOf'),gp],[t('catNephewOf'),unc],[t('catCousinOf'),cou],[t('catGrandfatherOf'),gc]].filter(g=>g[1].length);
   if(!groups.length)return '';
   return groups.map(([t,a])=>`<div class="grp">${t}</div><div class="chips">${a.map(x=>chip(x)).join('')}</div>`).join('');
 }
 /* ---------- add-a-link + path finder ---------- */
-const yrs=n=>n&&(n.born||n.died)?` (${n.born||'?'} – ${n.died||'present'})`:'';
+const yrs=n=>n&&(n.born||n.died)?` (${n.born||'?'} – ${n.died||t('present')})`:'';
 const pname=id=>{const n=P.get(id);return n?nm(n)+yrs(n):id};
 function parseYear(s){if(!s)return null;const m=String(s).match(/(\d{1,4})/);if(!m)return null;let y=+m[1];if(/BCE/i.test(s))y=-y;return y}
-const RELWORD={'teacher of':'is the teacher of','parent of':'is the parent of','sibling of':'is the sibling of','passed office to':'passed office to'};
-const sentence=(a,b,t)=>a&&b?`${pname(a)} ${RELWORD[t]||t} ${pname(b)}`:'Pick two people to see the link.';
+const RELWORD={'teacher of':'sentIsTeacherOf','parent of':'sentIsParentOf','sibling of':'sentIsSiblingOf','passed office to':'sentPassedOffice'};
+const sentence=(a,b,ty)=>a&&b?`${pname(a)} ${t(RELWORD[ty]||ty)} ${pname(b)}`:t('pickTwo');
 let pick={a:null,b:null,c:null,d:null,e:null,f:null};
 let PENDING_RABBIS=[];
-function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}
 function setupPicker(key){
   const inp=$('#pick-'+key),res=$('#res-'+key),ch=$('#chosen-'+key);let tm=null;
   const show=()=>{ch.innerHTML=pick[key]?`<span class="picked">${esc(pname(pick[key]))}<button data-clear="${key}" title="Clear">✕</button></span>`:'';
     const c=ch.querySelector('[data-clear]');if(c)c.onclick=()=>{pick[key]=null;inp.value='';show();refreshForm();refreshRabbi()}};
   inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{const v=inp.value.trim().toLowerCase();if(!v){res.hidden=true;return}
     const hits=[];for(const e of SEARCH){if(e.n.kind!=='p')continue;if(e.hay.includes(v)){hits.push(e.n);if(hits.length>=10)break}}
-    res.innerHTML=hits.map(n=>`<button data-id="${n.id}">${esc(nm(n))}${esc(yrs(n))}${n.other?'<br><small>'+esc(n.other.split(';').slice(0,2).join(';'))+'</small>':''}</button>`).join('')||'<div class="empty">No match</div>';
+    res.innerHTML=hits.map(n=>`<button data-id="${n.id}">${esc(nm(n))}${esc(yrs(n))}${n.other?'<br><small>'+esc(n.other.split(';').slice(0,2).join(';'))+'</small>':''}</button>`).join('')||'<div class="empty">'+esc(t('noMatch'))+'</div>';
     res.hidden=false},60)});
   res.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pick[key]=b.dataset.id;inp.value='';res.hidden=true;show();refreshForm();refreshRabbi()});
   inp.addEventListener('blur',()=>setTimeout(()=>res.hidden=true,180));
   return show;
 }
 let showPickers={};
-function linkWarnings(a,b,t){
+function linkWarnings(a,b,ty){
   const w=[];if(!a||!b)return w;
-  if(a===b){w.push(['err','That is the same person twice — pick two different people.']);return w}
+  if(a===b){w.push(['err',t('sameTwice')]);return w}
   L.forEach(l=>{if((l.a===a&&l.b===b)||(l.a===b&&l.b===a)){
-    if(l.a===a&&l.b===b&&l.type===t)w.push(['warn',`This link already exists: ${pname(a)} ${RELWORD[l.type]||l.type} ${pname(b)}.`]);
-    else w.push(['warn',`A link already exists between them: ${pname(l.a)} ${RELWORD[l.type]||l.type} ${pname(l.b)}.`])}});
+    if(l.a===a&&l.b===b&&l.type===ty)w.push(['warn',t('linkExists',{s:sentence(a,b,l.type)})]);
+    else w.push(['warn',t('linkExistsBetween',{s:sentence(l.a,l.b,l.type)})])}});
   const A=P.get(a),B=P.get(b),ab=parseYear(A.born),ad=parseYear(A.died),bb=parseYear(B.born),bd=parseYear(B.died);
-  if(t==='teacher of'){
-    if(ab!=null&&bd!=null&&ab>bd)w.push(['err',`Chronology problem: the teacher was born (${A.born}) after the student died (${B.died}).`]);
-    else if(ad!=null&&bb!=null&&ad<bb+5)w.push(['err',`Chronology problem: the teacher died (${A.died}) before the student (${B.born}) could have studied with him.`]);
-    else if(ab!=null&&bb!=null&&ab>bb+10)w.push(['warn','The teacher is more than 10 years younger than the student — possible, but double-check the direction.'])}
-  if(t==='parent of'){
-    if(ab!=null&&bb!=null&&(bb-ab<13||bb-ab>90))w.push(['warn',`Chronology looks off for a parent: born ${A.born} and ${B.born}. Double-check.`]);
-    if(ad!=null&&bb!=null&&ad<bb-1)w.push(['err',`Chronology problem: the parent died (${A.died}) before the child was born (${B.born}).`])}
-  if(t==='passed office to'&&ad!=null&&bb!=null&&ad<bb)w.push(['warn','The predecessor died before the successor was born — double-check.']);
+  if(ty==='teacher of'){
+    if(ab!=null&&bd!=null&&ab>bd)w.push(['err',t('chronTeacherBornAfter',{a:A.born,b:B.died})]);
+    else if(ad!=null&&bb!=null&&ad<bb+5)w.push(['err',t('chronTeacherDiedBefore',{a:A.died,b:B.born})]);
+    else if(ab!=null&&bb!=null&&ab>bb+10)w.push(['warn',t('chronTeacherYounger')])}
+  if(ty==='parent of'){
+    if(ab!=null&&bb!=null&&(bb-ab<13||bb-ab>90))w.push(['warn',t('chronParentAge',{a:A.born,b:B.born})]);
+    if(ad!=null&&bb!=null&&ad<bb-1)w.push(['err',t('chronParentDied',{a:A.died,b:B.born})])}
+  if(ty==='passed office to'&&ad!=null&&bb!=null&&ad<bb)w.push(['warn',t('chronSuccession')]);
   return w;
 }
 function refreshForm(){
-  const t=$('#reltype').value;
-  $('#sentence').textContent=sentence(pick.a,pick.b,t);
-  $('#guide').textContent=t==='teacher of'?'Only documented personal study counts as a teacher link — not correspondence, influence, or learning from books.':t==='sibling of'?'Sibling links are used when the shared parent is not in the database.':t==='passed office to'?'Succession in office only — this does not claim he taught him.':'';
-  const w=linkWarnings(pick.a,pick.b,t);
+  const ty=$('#reltype').value;
+  $('#sentence').textContent=sentence(pick.a,pick.b,ty);
+  $('#guide').textContent=ty==='teacher of'?t('guideTeacher'):ty==='sibling of'?t('guideSibling'):ty==='passed office to'?t('guideSuccession'):'';
+  const w=linkWarnings(pick.a,pick.b,ty);
   $('#formmsg').innerHTML=w.map(([k,m])=>`<div class="${k}">${esc(m)}</div>`).join('');
 }
 function suggestionText(){
-  const t=$('#reltype').value,note=$('#linknote').value.trim(),by=$('#linkby').value.trim();
-  return `Link suggestion for Our Mesorah\n${sentence(pick.a,pick.b,t)}\nFrom ID: ${pick.a}\nTo ID: ${pick.b}\nType: ${t}${note?'\nNote/source: '+note:''}${by?'\nSuggested by: '+by:''}`;
+  const ty=$('#reltype').value,note=$('#linknote').value.trim(),by=$('#linkby').value.trim();
+  const en={'teacher of':'is the teacher of','parent of':'is the parent of','sibling of':'is the sibling of','passed office to':'passed office to'};
+  return `Link suggestion for Our Mesorah\n${pname(pick.a)} ${en[ty]||ty} ${pname(pick.b)}\nFrom ID: ${pick.a}\nTo ID: ${pick.b}\nType: ${ty}${note?'\nNote/source: '+note:''}${by?'\nSuggested by: '+by:''}`;
 }
 function validForm(){const w=linkWarnings(pick.a,pick.b,$('#reltype').value);
-  if(!pick.a||!pick.b){toast('Pick both people first');return false}
-  if(w.some(x=>x[0]==='err')){toast('Fix the problem shown above first');return false}
+  if(!pick.a||!pick.b){toast(t('pickBothFirst'));return false}
+  if(w.some(x=>x[0]==='err')){toast(t('fixProblem'));return false}
   return true}
 function slugify(name){
   let base=(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
@@ -1325,11 +1561,11 @@ function duplicateMatches(f){
 function refreshRabbi(){
   const f=rabbiFields();
   const dup=f.name?duplicateMatches(f):[];
-  $('#rdup').innerHTML=dup.length?`<div class="dupbox"><b>Already in the web?</b> Possible matches — check the years before adding a duplicate:<ul>${dup.map(n=>`<li>${esc(nm(n))}${esc(yrs(n))}${n.other?' — <small>'+esc(n.other.split(';').slice(0,2).join(';'))+'</small>':''}</li>`).join('')}</ul></div>`:'';
-  $('#rid').textContent=f.name?'Proposed ID: '+slugify(f.name):'';
+  $('#rdup').innerHTML=dup.length?`<div class="dupbox"><b>${esc(t('alreadyInWeb'))}</b> ${esc(t('alreadyInWebNote'))}<ul>${dup.map(n=>`<li>${esc(nm(n))}${esc(yrs(n))}${n.other?' — <small>'+esc(n.other.split(';').slice(0,2).join(';'))+'</small>':''}</li>`).join('')}</ul></div>`:'';
+  $('#rid').textContent=f.name?t('proposedId',{id:slugify(f.name)}):'';
   const w=[],by=parseYear(f.born),dy=parseYear(f.died);
-  if(by!=null&&dy!=null&&by>dy)w.push(['err',`Chronology problem: born (${f.born}) after he died (${f.died}).`]);
-  if(f.name&&!f.source)w.push(['warn','Please add a source — where does this information come from?']);
+  if(by!=null&&dy!=null&&by>dy)w.push(['err',t('bornAfterDied',{a:f.born,b:f.died})]);
+  if(f.name&&!f.source)w.push(['warn',t('addSourceWarn')]);
   $('#rmsg').innerHTML=w.map(([k,m])=>`<div class="${k}">${esc(m)}</div>`).join('');
 }
 function rabbiSuggestion(){
@@ -1359,9 +1595,9 @@ function rabbiText(){
 }
 function validRabbi(){
   const f=rabbiFields();
-  if(!f.name){toast('Enter his name first');return false}
+  if(!f.name){toast(t('englishMainName'));return false}
   const by=parseYear(f.born),dy=parseYear(f.died);
-  if(by!=null&&dy!=null&&by>dy){toast('Fix the born/died years first');return false}
+  if(by!=null&&dy!=null&&by>dy){toast(t('fixProblem'));return false}
   return true;
 }
 function findPath(a,b,mode){
@@ -1391,8 +1627,7 @@ function findPath(a,b,mode){
    distinct routes — other teacher chains, teachers-any-direction paths and
    all-relationships paths — each labeled with how it connects. */
 let connState=null; // {a,b,mode,routes:[{ids,steps,label}],idx}
-const MODE_LABEL={up:'Teacher chain — student up to teacher',down:'Teacher chain — teacher down to student',
-  teachers:'Teachers only, any direction',all:'All relationships (family & succession too)'};
+const MODE_LABEL={up:'modeUpShort',down:'modeDown',teachers:'modeTeachers',all:'modeAll'};
 function routeNeighbors(id,graph,dir){
   const adj=ADJ.get(id)||[];
   if(graph==='up')return adj.filter(l=>l.type==='teacher of'&&(dir==='down'?l.a===id:l.b===id))
@@ -1449,7 +1684,7 @@ function buildRoutes(a,b,mode){
   if(!steps.length)return [];
   let dir='up';
   if(mode==='up'&&steps[0].link.a===a)dir='down';
-  const primary=stepsToRoute(a,steps,MODE_LABEL[mode==='up'&&dir==='down'?'down':mode]+(mode==='up'?' (default)':''));
+  const primary=stepsToRoute(a,steps,mode==='up'?(dir==='down'?'modeDown':'modeUp'):MODE_LABEL[mode]);
   const routes=[primary],seen=new Set([primary.ids.join('>')]);
   const graphs=[...new Set(['all','teachers',mode])];
   const pools={};graphs.forEach(g=>{pools[g]=kShortestRoutes(a,b,g,dir,8)});
@@ -1468,9 +1703,9 @@ function buildRoutes(a,b,mode){
 function wayHtml(){
   if(!connState)return '';
   const r=connState.routes[connState.idx],last=connState.idx>=connState.routes.length-1;
-  return `<div><span class="waylabel">Way ${connState.idx+1} of ${connState.routes.length} — ${esc(r.label)} · ${r.steps.length} step${r.steps.length>1?'s':''}</span></div>`+
-    `<div class="anotherway"><button class="toolbtn primary" data-anotherway ${last?'disabled':''}>⟳ Show another way</button>`+
-    (last?`<div class="nomore">No more distinct ways between them — that was the last one we found.</div>`:'')+`</div>`;
+  return `<div><span class="waylabel">${esc(t('wayOf',{i:connState.idx+1,n:connState.routes.length}))} — ${esc(t(r.label))} · ${esc(stepsText(r.steps.length))}</span></div>`+
+    `<div class="anotherway"><button class="toolbtn primary" data-anotherway ${last?'disabled':''}>${esc(t('anotherWay'))}</button>`+
+    (last?`<div class="nomore">${esc(t('noMoreWays'))}</div>`:'')+`</div>`;
 }
 function bindAnotherWay(root){
   root.querySelectorAll('[data-anotherway]').forEach(btn=>btn.onclick=()=>{
@@ -1485,20 +1720,20 @@ function showRoute(){
 }
 function renderConnOut(out){
   const r=connState.routes[connState.idx];
-  out.innerHTML=`<p class="guide">${r.steps.length} step${r.steps.length>1?'s':''} from ${esc(pname(connState.a))} to ${esc(pname(connState.b))} — shown as a lineage on the map:</p>`+
+  out.innerHTML=`<p class="guide">${esc(t('shownOnMap',{steps:stepsText(r.steps.length),a:pname(connState.a),b:pname(connState.b)}))}</p>`+
     wayHtml()+
     `<div class="pathstep"><button class="chip" data-go="${r.ids[0]}">${esc(pname(r.ids[0]))}</button></div>`+
-    r.steps.map(st=>`<div class="pathstep"><span class="rel">— ${esc(st.label)} →</span><button class="chip" data-go="${st.to}">${esc(pname(st.to))}</button></div>`).join('');
+    r.steps.map(st=>`<div class="pathstep"><span class="rel">— ${esc(describe(st.link,st.from))} →</span><button class="chip" data-go="${st.to}">${esc(pname(st.to))}</button></div>`).join('');
   out.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeTool();go(b.dataset.go)});
   bindAnotherWay(out);
 }
 function buildConnection(a,b,mode,out){
   const routes=buildRoutes(a,b,mode);
   if(routes===null){
-    if(out)out.innerHTML=`<div class="warn">No ${mode==='all'?'connection':'teacher chain'} found between ${esc(pname(a))} and ${esc(pname(b))}.${mode!=='all'?' That means the second person is not in the teacher lineage of the first person. Try “Teachers only, any direction” or “All relationships” if you want a sideways connection.':' They may be in separate islands of the web — a missing link suggestion could join them.'}</div>`;
+    if(out)out.innerHTML=`<div class="warn">${esc(t(mode==='all'?'noConnection':'noTeacherChain',{a:pname(a),b:pname(b)}))}</div>`;
     return false;
   }
-  if(!routes.length){if(out)out.innerHTML='<div class="sentence">That is the same person.</div>';return false}
+  if(!routes.length){if(out)out.innerHTML='<div class="sentence">'+esc(t('samePerson'))+'</div>';return false}
   connState={a,b,mode,routes,idx:0};
   showRoute();
   if(out&&out.id==='pathout')renderConnOut(out);
@@ -1510,15 +1745,15 @@ function connectBuilderHtml(fromId,prefix){
   let st=builderState[prefix];
   if(!st||st.for!==fromId){st=builderState[prefix]={for:fromId,target:null,mode:'up',msg:''}}
   const sel=v=>st.mode===v?' selected':'';
-  return `<div class="sec connectsec" id="${prefix}-connect"><h3>Connection</h3>`+
-    `<p class="connectto">Connect <b>${esc(pname(fromId))}</b> to…</p>`+
-    `<div class="fld"><input type="search" id="${prefix}-q" placeholder="Search the second person…" autocomplete="off" aria-label="Search the second person">`+
+  return `<div class="sec connectsec" id="${prefix}-connect"><h3>${esc(t('connection'))}</h3>`+
+    `<p class="connectto">${esc(t('connectTo',{name:pname(fromId)}))}</p>`+
+    `<div class="fld"><input type="search" id="${prefix}-q" placeholder="${esc(t('searchSecondPh'))}" autocomplete="off" aria-label="Search the second person">`+
     `<div class="pickres" id="${prefix}-res" hidden></div><span id="${prefix}-chosen">${st.target?`<span class="picked">${esc(pname(st.target))}<button data-clear title="Clear">✕</button></span>`:''}</span></div>`+
-    `<div class="fld"><label>Connection type</label><select id="${prefix}-mode">`+
-    `<option value="up"${sel('up')}>Teacher chain — student up to teacher (default)</option>`+
-    `<option value="teachers"${sel('teachers')}>Teachers only, any direction</option>`+
-    `<option value="all"${sel('all')}>All relationships (family &amp; succession too)</option></select></div>`+
-    `<div class="rowbtns"><button class="toolbtn primary" id="${prefix}-build">Build connection</button></div>`+
+    `<div class="fld"><label>${esc(t('connectionType'))}</label><select id="${prefix}-mode">`+
+    `<option value="up"${sel('up')}>${esc(t('modeUp'))}</option>`+
+    `<option value="teachers"${sel('teachers')}>${esc(t('modeTeachers'))}</option>`+
+    `<option value="all"${sel('all')}>${esc(t('modeAll'))}</option></select></div>`+
+    `<div class="rowbtns"><button class="toolbtn primary" id="${prefix}-build">${esc(t('buildConnection'))}</button></div>`+
     `<div id="${prefix}-out" style="margin-top:10px">${st.msg||''}</div></div>`;
 }
 function bindConnectBuilder(fromId,prefix){
@@ -1539,7 +1774,7 @@ function bindConnectBuilder(fromId,prefix){
       else if(names.some(x=>x.includes(v)))sc=2;else if(n.id.includes(v.replace(/\s+/g,'-')))sc=3;
       scored.push([sc,n])}
     scored.sort((x,y)=>x[0]-y[0]);const hits=scored.slice(0,10).map(x=>x[1]);q._hits=hits;
-    res.innerHTML=hits.map(n=>`<button data-id="${n.id}">${esc(nm(n))}${esc(yrs(n))}${n.other?'<br><small>'+esc(n.other.split(';').slice(0,2).join(';'))+'</small>':''}</button>`).join('')||'<div class="empty">No match</div>';
+    res.innerHTML=hits.map(n=>`<button data-id="${n.id}">${esc(nm(n))}${esc(yrs(n))}${n.other?'<br><small>'+esc(n.other.split(';').slice(0,2).join(';'))+'</small>':''}</button>`).join('')||'<div class="empty">'+esc(t('noMatch'))+'</div>';
     res.hidden=false},60)});
   res.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     st.target=b.dataset.id;q.value='';res.hidden=true;showChosen()});
@@ -1549,15 +1784,15 @@ function bindConnectBuilder(fromId,prefix){
   modeSel.onchange=()=>{st.mode=modeSel.value};
   $('#'+prefix+'-build').onclick=()=>{
     const target=st.target||(q._hits&&q._hits[0]&&q._hits[0].id);
-    if(!target){out.innerHTML='<div class="warn">Search and pick the second person first.</div>';st.msg=out.innerHTML;return}
-    if(target===fromId){out.innerHTML='<div class="warn">That is the same person — pick someone else.</div>';st.msg=out.innerHTML;return}
+    if(!target){out.innerHTML='<div class="warn">'+esc(t('pickSecondFirst'))+'</div>';st.msg=out.innerHTML;return}
+    if(target===fromId){out.innerHTML='<div class="warn">'+esc(t('samePersonPickOther'))+'</div>';st.msg=out.innerHTML;return}
     st.target=target;st.mode=modeSel.value;st.msg='';
     buildConnection(fromId,target,st.mode,out);
     if(connState&&connState.a===fromId&&connState.b===target)st.msg='';
     else st.msg=out.innerHTML;
   };
 }
-const TOOLTITLES={add:'＋ Add link',rabbi:'＋ Add person',path:'Connection',report:'⚑ Report mistake'};
+const TOOLTITLES={add:'addLinkTitle',rabbi:'addPersonTitle',path:'connectionTitle',report:'reportTitle'};
 function syncSplit(){
   const tool=!$('#overlay').hidden;
   document.body.classList.toggle('tool-open',tool);
@@ -1573,7 +1808,7 @@ function openTool(tool){
   $('#pane-rabbi').hidden=tool!=='rabbi';
   $('#pane-path').hidden=tool!=='path';
   $('#pane-report').hidden=tool!=='report';
-  $('#mtitle').textContent=TOOLTITLES[tool]||tool;
+  $('#mtitle').textContent=t(TOOLTITLES[tool]||tool);
   if(tool==='add'){if(state.sel&&P.has(state.sel)&&!pick.a){pick.a=state.sel;showPickers.a()}refreshForm()}
   if(tool==='rabbi')refreshRabbi();
   if(tool==='report'&&state.sel&&P.has(state.sel)&&!pick.f){pick.f=state.sel;showPickers.f()}
@@ -1602,10 +1837,10 @@ function bindTools(){
   $('#menusearch').onclick=focusSearch;
   $('#report').onclick=()=>openTool('report');
   $('#close4').onclick=closeTool;
-  $('#repsendgh').onclick=()=>{if(!$('#rep-wrong').value.trim()){toast('Tell us what is wrong first');return}
+  $('#repsendgh').onclick=()=>{if(!$('#rep-wrong').value.trim()){toast(t('tellWrongFirst'));return}
     const title='Mistake report'+(pick.f?': '+pname(pick.f):'');
     window.open('https://github.com/anewman2006-tech/web-of-rabbis/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(reportText()),'_blank');
-    toast("Sent — thank you, we'll check it")};
+    toast(t('sentThanks'))};
   ['a','b','c','d','e','f'].forEach(k=>showPickers[k]=setupPicker(k));
   $('#addlink').onclick=()=>openTool('add');
   $('#addrabbi').onclick=()=>openTool('rabbi');
@@ -1616,23 +1851,22 @@ function bindTools(){
   $('#rsendgh').onclick=()=>{if(!validRabbi())return;
     const title='Rabbi suggestion: '+rabbiFields().name;
     window.open('https://github.com/anewman2006-tech/web-of-rabbis/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(rabbiText()),'_blank');
-    toast("Sent — thank you, we'll check it")};
+    toast(t('sentThanks'))};
   $('#reltype').onchange=refreshForm;
   $('#swap').onclick=()=>{[pick.a,pick.b]=[pick.b,pick.a];showPickers.a();showPickers.b();refreshForm()};
   $('#sendgh').onclick=()=>{if(!validForm())return;
-    const t=$('#reltype').value;
-    const title=`Link suggestion: ${pname(pick.a)} ${RELWORD[t]||t} ${pname(pick.b)}`;
+    const title=`Link suggestion: ${pname(pick.a)} ${$('#reltype').value} ${pname(pick.b)}`;
     window.open('https://github.com/anewman2006-tech/web-of-rabbis/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(suggestionText()),'_blank');
-    toast("Sent — thank you, we'll check it")};
+    toast(t('sentThanks'))};
   $('#findpath').onclick=()=>{
     const out=$('#pathout');
-    if(!pick.c||!pick.d){out.innerHTML='<div class="warn">Pick both people first.</div>';return}
+    if(!pick.c||!pick.d){out.innerHTML='<div class="warn">'+esc(t('pickBothFirst'))+'</div>';return}
     buildConnection(pick.c,pick.d,$('#pathmode').value,out)};
   const goRandom=()=>{closeMenu();closeTool();const ids=[...P.keys()];go(ids[Math.floor(Math.random()*ids.length)])};
   $('#random').onclick=goRandom;
   $('#randomtop').onclick=goRandom;
   $('#share').onclick=async()=>{closeMenu();const url=location.href;
-    try{await navigator.clipboard.writeText(url);toast(state.sel?'Link to this page copied':'Link copied')}catch(e){prompt('Copy this link:',url)}};
+    try{await navigator.clipboard.writeText(url);toast(t(state.sel?'pageLinkCopied':'linkCopied'))}catch(e){prompt(t('linkCopied')+':',url)}};
   $('#era').onchange=e=>{state.era=e.target.value;if(state.sel||lineage)resetAll();else render()};
   document.addEventListener('keydown',e=>{
     const tag=(e.target.tagName||'').toLowerCase(),typing=tag==='input'||tag==='textarea'||tag==='select';
@@ -1666,13 +1900,14 @@ let __lw=innerWidth,__lh=innerHeight;addEventListener('resize',()=>{if(Math.abs(
 
   function showUpdateToast(){
     if(document.getElementById('updatetoast'))return;
-    var t=document.createElement('div');t.id='updatetoast';
-    t.innerHTML='<span>A new version of Our Mesorah is available.</span>';
-    var r=document.createElement('button');r.textContent='Refresh';
+    var el=document.createElement('div');el.id='updatetoast';
+    var tr=(typeof t==='function')?t:function(k){return k};
+    el.innerHTML='<span></span>';el.firstChild.textContent=tr('updateAvailable');
+    var r=document.createElement('button');r.textContent=tr('refresh');
     r.onclick=function(){location.reload()};
-    var x=document.createElement('button');x.className='dismiss';x.textContent='Later';
-    x.onclick=function(){t.remove()};
-    t.appendChild(r);t.appendChild(x);document.body.appendChild(t);
+    var x=document.createElement('button');x.className='dismiss';x.textContent=tr('later');
+    x.onclick=function(){el.remove()};
+    el.appendChild(r);el.appendChild(x);document.body.appendChild(el);
   }
 
   if('serviceWorker' in navigator){

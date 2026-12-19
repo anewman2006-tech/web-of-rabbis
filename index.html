@@ -24,7 +24,7 @@
 <style>
 :root{
   --bg:#04122e; --panel:#071a3d; --ink:#eaf4ff; --muted:#a9c8f2; --line:#2a4a7f;
-  --teach:#7db4ff; --fam:#ffb08a; --work:#a8d8a8; --succ:#c3d4ea; --sel:#ffd75e;
+  --teach:#7db4ff; --mesorah:#c9a7ff; --fam:#ffb08a; --work:#a8d8a8; --succ:#c3d4ea; --sel:#ffd75e;
   --unsure:#f2c94c; --missing:#ff8a80; --chip:#0d2a57;
   --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
   --heb:'Frank Ruhl Libre','Times New Roman',serif;
@@ -69,6 +69,7 @@ h1 small{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
 .persp{font-size:12px;color:var(--muted);margin:0 0 4px}
 .edge{fill:none;stroke-width:1.6;opacity:.75}
 .edge.teach{stroke:var(--teach);stroke-width:2.2}
+.edge.mesorah{stroke:var(--mesorah);stroke-width:2.2;stroke-dasharray:7 4}
 .edge.fam{stroke:var(--fam);stroke-dasharray:5 4}
 .edge.work{stroke:var(--work);stroke-width:1.2}
 .edge.succ{stroke:var(--succ);stroke-dasharray:2 4;stroke-width:1.8}
@@ -501,6 +502,7 @@ header h1 span{text-shadow:0 0 6px rgba(169,200,242,.55),0 0 14px rgba(120,170,2
   <span id="reachwrap"><span data-i18n="reach">Reach</span> <span class="seg" id="reach"><button data-v="1" aria-pressed="true">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></span></span></span>
   <label><input type="checkbox" id="f-teach" checked><span class="sw" style="border-color:var(--teach)"></span><span data-i18n="teachers">Teachers</span></label>
   <label><input type="checkbox" id="f-fam" checked><span class="sw" style="border-top-style:dashed;border-color:var(--fam)"></span><span data-i18n="family">Family</span></label>
+  <label><input type="checkbox" id="f-mesorah" checked><span class="sw" style="border-top-style:dashed;border-color:var(--mesorah)"></span><span data-i18n="mesorah">Mesorah</span></label>
   <label><input type="checkbox" id="f-succ" checked><span class="sw" style="border-top-style:dotted;border-color:var(--succ)"></span><span data-i18n="succession">Succession</span></label>
 </div>
 <div class="main">
@@ -590,15 +592,17 @@ const REL={
  'spouse of':{fwd:'spouse of',back:'spouse of',tone:'fam',dir:false},
  'sibling of':{fwd:'sibling of',back:'sibling of',tone:'fam',dir:false},
  'cousin of':{fwd:'cousin of',back:'cousin of',tone:'fam',dir:false,profileOnly:true}, /* Aaron 2026-12-19: rare cases only, profile family only — never web/tree/layout/connection */
+ 'ancestor of':{fwd:'ancestor of',back:'descendant of',tone:'fam',dir:true,profileOnly:true}, /* Aaron 2026-12-19: same as cousin — rare, profile family only, never web/tree/layout/connection */
+ 'passed mesorah to':{fwd:'passed mesorah to',back:'received mesorah from',tone:'mesorah',dir:true}, /* Aaron 2026-12-19: mesorah reception, not documented personal study */
  'wrote':{fwd:'author of',back:'written by',tone:'work',dir:true},
  'commentary on':{fwd:'commentary on',back:'has commentary',tone:'work',dir:true},
  'passed office to':{fwd:'predecessor in office to',back:'successor in office to',tone:'succ',dir:true}
 };
-const TONE_ORDER={teach:0,succ:1,fam:2,work:3};
+const TONE_ORDER={teach:0,mesorah:1,succ:2,fam:3,work:4};
 const sid=x=>x&&typeof x==='object'?x.id:x;
 const $=s=>document.querySelector(s);
 let P=new Map(),B=new Map(),L=[],ADJ=new Map(),PAR=new Map(),CHI=new Map(),SIB=new Map();
-let state={sel:null,reach:1,mode:'web',lang:(function(){try{return localStorage.getItem('om-lang')==='he'?'he':'en'}catch(e){return 'en'}})(),era:'',f:{teach:true,fam:true,succ:true,work:true}};
+let state={sel:null,reach:1,mode:'web',lang:(function(){try{return localStorage.getItem('om-lang')==='he'?'he':'en'}catch(e){return 'en'}})(),era:'',f:{teach:true,mesorah:true,fam:true,succ:true,work:true}};
 /* ---------- i18n: UI + names (EN | עברית); long notes stay English ---------- */
 const I18N={
 en:{siteName:'Our Mesorah',randomRabbi:'Random rabbi',share:'Share',installApp:'Install app',
@@ -612,7 +616,7 @@ en:{siteName:'Our Mesorah',randomRabbi:'Random rabbi',share:'Share',installApp:'
  menuAddPerson:'Add person',menuAddPersonSub:'Suggest a rabbi missing from the web',
  menuReport:'Report mistake',menuReportSub:'Something wrong? Tell us',
  resetBig:'Reset to big web',web:'Web',tree:'Tree',reach:'Reach',teachers:'Teachers',family:'Family',
- succession:'Succession',era:'Era',allEras:'All eras',
+ succession:'Succession',mesorah:'Mesorah',era:'Era',allEras:'All eras',
 searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi…',
  loadingWeb:'Loading the web…',counts:'{p} people · {b} sefarim · {l} links',snapshot:'snapshot {d}',
  present:'present',book:'book',noMatch:'No match',noMatchToast:'No match — try another spelling',
@@ -623,7 +627,7 @@ searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi…',
  lineageNote:'{steps} from {a} to {b}. The map beside this panel shows the chain; click any name to open that rabbi, or Reset to return to the big web.',
  connection:'Connection',connectTo:'Connect {name} to…',searchSecondPh:'Search the second person…',
  buildConnection:'Build connection',
- modeUpShort:'Teacher chain — student up to teacher',
+ modeUpShort:'Teacher / mesorah chain — student up to teacher',
  modeDown:'Teacher chain — teacher down to student',
  modeOneUp:'One direction — up to teacher, father or predecessor',
  modeOneDown:'One direction — down to student, son or successor',
@@ -642,9 +646,9 @@ searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi…',
  notYetFilled:'not yet filled in',unsure:'unsure',more:'{n} more',source:'Source',
  catStudentOf:'Student of:',catTeacherOf:'Teacher of:',catSonOf:'Son of:',catFatherOf:'Father of:',
  catBrotherOf:'Brother of:',catSucceeded:'Succeeded in office after:',catPassedOffice:'Passed office to:',
- catSpouseOf:'Spouse of:',catGrandsonOf:'Grandson of:',catNephewOf:'Nephew of:',catCousinOf:'Cousin of:',catGrandfatherOf:'Grandfather of:',
+ catSpouseOf:'Spouse of:',catGrandsonOf:'Grandson of:',catNephewOf:'Nephew of:',catCousinOf:'Cousin of:',catGrandfatherOf:'Grandfather of:',catAncestorOf:'Ancestor of:',catDescendantOf:'Descendant of:',catPassedMesorah:'Passed mesorah to:',catReceivedMesorah:'Received mesorah from:',
  relTeacherOf:'teacher of',relStudentOf:'student of',relParentOf:'parent of',relSonOf:'son of',
- relSpouseOf:'spouse of',relSiblingOf:'sibling of',relCousinOf:'cousin of',relAuthorOf:'author of',relWrittenBy:'written by',
+ relSpouseOf:'spouse of',relSiblingOf:'sibling of',relCousinOf:'cousin of',relAncestorOf:'ancestor of',relDescendantOf:'descendant of',relPassedMesorah:'passed mesorah to',relReceivedMesorah:'received mesorah from',relAuthorOf:'author of',relWrittenBy:'written by',
  relCommentaryOn:'commentary on',relHasCommentary:'has commentary',
  relPredecessor:'predecessor in office to',relSuccessor:'successor in office to',
  sentThanks:"Sent — thank you, we'll check it",sendFailed:'Could not send — please try again',sending:'Sending…',close:'Close',send:'Send',sendReport:'Send report',
@@ -703,7 +707,7 @@ he:{siteName:'המסורה שלנו',randomRabbi:'רב אקראי',share:'שית
  menuAddPerson:'הוספת אדם',menuAddPersonSub:'הציעו רב שחסר ברשת',
  menuReport:'דיווח על טעות',menuReportSub:'משהו לא נכון? ספרו לנו',
  resetBig:'חזרה לרשת הגדולה',web:'רשת',tree:'עץ',reach:'מרחק',teachers:'רבותיו ותלמידיו',family:'משפחה',
- succession:'ירושת תפקיד',era:'תקופה',allEras:'כל התקופות',
+ succession:'ירושת תפקיד',mesorah:'מסורה',era:'תקופה',allEras:'כל התקופות',
 searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב…',
  loadingWeb:'טוען את הרשת…',counts:'{p} אנשים · {b} ספרים · {l} קשרים',snapshot:'צילום מצב {d}',
  present:'היום',book:'ספר',noMatch:'אין התאמה',noMatchToast:'אין התאמה — נסו כתיב אחר',
@@ -714,7 +718,7 @@ searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב…',
  lineageNote:'{steps} מ{a} אל {b}. המפה ליד החלונית מראה את השרשרת; הקישו על שם כדי לפתוח את הרב, או חזרו לרשת הגדולה.',
  connection:'קשר',connectTo:'חברו את {name} אל…',searchSecondPh:'חפשו את האדם השני…',
  buildConnection:'בניית הקשר',
- modeUpShort:'שרשרת רב־תלמיד — מתלמיד אל רבו',
+ modeUpShort:'שרשרת רב־תלמיד / מסורה — מתלמיד אל רבו',
  modeDown:'שרשרת רב־תלמיד — מרב אל תלמידו',
  modeOneUp:'כיוון אחד — למעלה אל רב, אב או קודם בתפקיד',
  modeOneDown:'כיוון אחד — למטה אל תלמיד, בן או יורש בתפקיד',
@@ -733,9 +737,9 @@ searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב…',
  notYetFilled:'טרם מולא',unsure:'לא ודאי',more:'עוד {n}',source:'מקור',
  catStudentOf:'תלמיד של:',catTeacherOf:'רב של:',catSonOf:'בן של:',catFatherOf:'אב של:',
  catBrotherOf:'אח של:',catSucceeded:'ירש בתפקיד את:',catPassedOffice:'העביר את התפקיד ל:',
- catSpouseOf:'בן זוג של:',catGrandsonOf:'נכד של:',catNephewOf:'אחיין של:',catCousinOf:'בן דוד של:',catGrandfatherOf:'סב של:',
+ catSpouseOf:'בן זוג של:',catGrandsonOf:'נכד של:',catNephewOf:'אחיין של:',catCousinOf:'בן דוד של:',catGrandfatherOf:'סב של:',catAncestorOf:'אב קדמון של:',catDescendantOf:'צאצא של:',catPassedMesorah:'העביר את המסורה ל:',catReceivedMesorah:'קיבל את המסורה מ:',
  relTeacherOf:'רב של',relStudentOf:'תלמיד של',relParentOf:'אב של',relSonOf:'בן של',
- relSpouseOf:'בן זוג של',relSiblingOf:'אח של',relCousinOf:'בן דוד של',relAuthorOf:'מחבר של',relWrittenBy:'נכתב על ידי',
+ relSpouseOf:'בן זוג של',relSiblingOf:'אח של',relCousinOf:'בן דוד של',relAncestorOf:'אב קדמון של',relDescendantOf:'צאצא של',relPassedMesorah:'העביר את המסורה ל',relReceivedMesorah:'קיבל את המסורה מ',relAuthorOf:'מחבר של',relWrittenBy:'נכתב על ידי',
  relCommentaryOn:'פירוש על',relHasCommentary:'יש עליו פירוש',
  relPredecessor:'קדם בתפקיד ל',relSuccessor:'ירש בתפקיד את',
  sentThanks:'נשלח — תודה, נבדוק את זה',sendFailed:'השליחה נכשלה — נסו שוב',sending:'שולח…',close:'סגירה',send:'שליחה',sendReport:'שליחת הדיווח',
@@ -881,7 +885,7 @@ function bind(){
     $(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));state[key]=key==='reach'?+b.dataset.v:b.dataset.v;fn()});
   seg('#mode','mode',render);seg('#reach','reach',render);
   document.querySelectorAll('#langtop button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
-  ['teach','fam','succ'].forEach(k=>$('#f-'+k).addEventListener('change',e=>{state.f[k]=e.target.checked;render()}));
+  ['teach','mesorah','fam','succ'].forEach(k=>$('#f-'+k).addEventListener('change',e=>{state.f[k]=e.target.checked;render()}));
   addEventListener('hashchange',()=>{if(!entered){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return}
     const h=location.hash.slice(1);if(h&&node(h)&&h!==state.sel){lineage=null;state.sel=h;setReach(1);render()}else if(!h&&state.sel){state.sel=null;render()}});
   $('#reset').addEventListener('click',resetAll);
@@ -949,7 +953,7 @@ function layers(ids,edges){
   return lay;
 }
 const REL_I18N={'teacher of':['relTeacherOf','relStudentOf'],'parent of':['relParentOf','relSonOf'],
- 'spouse of':['relSpouseOf','relSpouseOf'],'sibling of':['relSiblingOf','relSiblingOf'],'cousin of':['relCousinOf','relCousinOf'],
+ 'spouse of':['relSpouseOf','relSpouseOf'],'sibling of':['relSiblingOf','relSiblingOf'],'cousin of':['relCousinOf','relCousinOf'],'ancestor of':['relAncestorOf','relDescendantOf'],'passed mesorah to':['relPassedMesorah','relReceivedMesorah'],
  'wrote':['relAuthorOf','relWrittenBy'],'commentary on':['relCommentaryOn','relHasCommentary'],
  'passed office to':['relPredecessor','relSuccessor']};
 function describe(l,from){const k=REL_I18N[l.type];return k?t(k[l.a===from?0:1]):l.type}
@@ -975,7 +979,7 @@ const layoutCache=new Map();
 const pointers=new Map();let dragState=null,pinchState=null;
 function cssColors(){const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
   return {bg:g('--bg'),panel:g('--panel'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),
-    teach:g('--teach'),fam:g('--fam'),work:g('--work'),succ:g('--succ'),sel:g('--sel'),chip:g('--chip'),unsure:g('--unsure')}}
+    teach:g('--teach'),mesorah:g('--mesorah'),fam:g('--fam'),work:g('--work'),succ:g('--succ'),sel:g('--sel'),chip:g('--chip'),unsure:g('--unsure')}}
 function ensureCanvas(){
   if(cv)return cv;
   cv=$('#cv');ctx=cv.getContext('2d');
@@ -1051,8 +1055,8 @@ function paint(){
     ctx.strokeStyle=key==='pending'||key==='lineage'?C.sel:C[key];
     /* Option 1 (Aaron 2026-12-17): first search page = dim dots+lines only */
     ctx.globalAlpha=key==='pending'||key==='lineage'?1:(isMainView()?0.26:scene.big?0.55:0.75);
-    ctx.lineWidth=key==='lineage'?3.4:key==='pending'?2.6:key==='teach'?(scene.big?1.4:2.2):key==='succ'?1.8:key==='work'?1.2:1.6;
-    ctx.setLineDash(key==='fam'?[5,4]:key==='succ'?[2,4]:key==='pending'?[3,5]:[]);
+    ctx.lineWidth=key==='lineage'?3.4:key==='pending'?2.6:key==='teach'||key==='mesorah'?(scene.big?1.4:2.2):key==='succ'?1.8:key==='work'?1.2:1.6;
+    ctx.setLineDash(key==='fam'?[5,4]:key==='mesorah'?[8,4]:key==='succ'?[2,4]:key==='pending'?[3,5]:[]);
     ctx.beginPath();
     edges.forEach(e=>{e.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y))});
     ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=isMainView()?0.32:1;
@@ -1369,7 +1373,7 @@ function drawGraph(){
     layoutCache.set(cacheKey,new Map(nodes.map(n=>[n.id,[n.x,n.y]])));
     if(layoutCache.size>24)layoutCache.delete(layoutCache.keys().next().value);
   }
-  const drawLinks=state.sel?links:links.filter(d=>d.e.links.some(l=>l.type==='teacher of'));
+  const drawLinks=state.sel?links:links.filter(d=>d.e.links.some(l=>l.type==='teacher of'||l.type==='passed mesorah to'));
   const cedges=drawLinks.map(d=>{
     const dx=d.target.x-d.source.x,dy=d.target.y-d.source.y,len=Math.hypot(dx,dy)||1;
     const trim=Math.min((d.target.r||8)+5,len/2);
@@ -1488,10 +1492,14 @@ function connections(id){
   const cats=[
     [t('catStudentOf'),pickIds('teacher of','in')],
     [t('catTeacherOf'),pickIds('teacher of','out')],
+    [t('catReceivedMesorah'),pickIds('passed mesorah to','in')],
+    [t('catPassedMesorah'),pickIds('passed mesorah to','out')],
     [t('catSonOf'),uniq(PAR.get(id)||[])],
     [t('catFatherOf'),uniq(CHI.get(id)||[])],
     [t('catBrotherOf'),uniq(SIB.get(id)||[])],
     [t('catCousinOf'),uniq(adj.filter(l=>l.type==='cousin of').map(l=>l.a===id?l.b:l.a))],
+    [t('catAncestorOf'),pickIds('ancestor of','out')],
+    [t('catDescendantOf'),pickIds('ancestor of','in')],
     [t('catSucceeded'),pickIds('passed office to','in')],
     [t('catPassedOffice'),pickIds('passed office to','out')]
   ].filter(([,a])=>a.length);
@@ -1705,16 +1713,16 @@ function validRabbi(){
       teacher/father/predecessor, or all down to student/son/successor).
    3. If that fails, any-direction path through all relationships.
    "Show another way" then cycles distinct alternatives after this result. */
-const DIR_TYPES=new Set(['teacher of','parent of','passed office to']);
+const DIR_TYPES=new Set(['teacher of','passed mesorah to','parent of','passed office to']);
 function routeNeighbors(id,graph){
   const adj=ADJ.get(id)||[];
-  if(graph==='teacherUp')return adj.filter(l=>l.type==='teacher of'&&l.b===id)
+  if(graph==='teacherUp')return adj.filter(l=>(l.type==='teacher of'||l.type==='passed mesorah to')&&l.b===id)
     .map(l=>({o:l.a,link:l}));
   if(graph==='oneUp')return adj.filter(l=>DIR_TYPES.has(l.type)&&l.b===id)
     .map(l=>({o:l.a,link:l}));
   if(graph==='oneDown')return adj.filter(l=>DIR_TYPES.has(l.type)&&l.a===id)
     .map(l=>({o:l.b,link:l}));
-  return adj.filter(l=>l.type!=='wrote'&&l.type!=='commentary on'&&l.type!=='cousin of'&&(graph!=='teachers'||l.type==='teacher of'))
+  return adj.filter(l=>l.type!=='wrote'&&l.type!=='commentary on'&&l.type!=='cousin of'&&l.type!=='ancestor of'&&(graph!=='teachers'||l.type==='teacher of'||l.type==='passed mesorah to'))
     .map(l=>({o:l.a===id?l.b:l.a,link:l}));
 }
 function bfsRoute(a,b,graph,bannedNodes,bannedEdges){
@@ -1743,7 +1751,7 @@ function stepsToRoute(a,steps,label){
 function classifyRoute(r){
   const up=r.steps.every(st=>DIR_TYPES.has(st.link.type)&&st.link.b===st.from);
   const down=r.steps.every(st=>DIR_TYPES.has(st.link.type)&&st.link.a===st.from);
-  const teach=r.steps.every(st=>st.link.type==='teacher of');
+  const teach=r.steps.every(st=>st.link.type==='teacher of'||st.link.type==='passed mesorah to');
   if(teach&&up)return 'modeUpShort';
   if(teach&&down)return 'modeDown';
   if(up)return 'modeOneUp';

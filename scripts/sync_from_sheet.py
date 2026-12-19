@@ -38,7 +38,8 @@ TABS = {"people": "People!A1:I6000", "links": "Links!A1:E9000", "books": "Books!
 # gid of each tab, for the public-CSV route
 TAB_GIDS = {"people": "0", "links": "1", "books": "2"}
 LINK_TYPES = {"teacher of", "parent of", "spouse of", "sibling of",
-              "wrote", "commentary on", "passed office to", "cousin of"}
+              "wrote", "commentary on", "passed office to", "cousin of",
+              "ancestor of", "passed mesorah to"}
 
 
 def cell(row, i):

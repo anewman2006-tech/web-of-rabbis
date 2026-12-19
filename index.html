@@ -589,6 +589,7 @@ const REL={
  'parent of':{fwd:'parent of',back:'child of',tone:'fam',dir:true},
  'spouse of':{fwd:'spouse of',back:'spouse of',tone:'fam',dir:false},
  'sibling of':{fwd:'sibling of',back:'sibling of',tone:'fam',dir:false},
+ 'cousin of':{fwd:'cousin of',back:'cousin of',tone:'fam',dir:false,profileOnly:true}, /* Aaron 2026-12-19: rare cases only, profile family only — never web/tree/layout/connection */
  'wrote':{fwd:'author of',back:'written by',tone:'work',dir:true},
  'commentary on':{fwd:'commentary on',back:'has commentary',tone:'work',dir:true},
  'passed office to':{fwd:'predecessor in office to',back:'successor in office to',tone:'succ',dir:true}
@@ -643,7 +644,7 @@ searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi…',
  catBrotherOf:'Brother of:',catSucceeded:'Succeeded in office after:',catPassedOffice:'Passed office to:',
  catSpouseOf:'Spouse of:',catGrandsonOf:'Grandson of:',catNephewOf:'Nephew of:',catCousinOf:'Cousin of:',catGrandfatherOf:'Grandfather of:',
  relTeacherOf:'teacher of',relStudentOf:'student of',relParentOf:'parent of',relSonOf:'son of',
- relSpouseOf:'spouse of',relSiblingOf:'sibling of',relAuthorOf:'author of',relWrittenBy:'written by',
+ relSpouseOf:'spouse of',relSiblingOf:'sibling of',relCousinOf:'cousin of',relAuthorOf:'author of',relWrittenBy:'written by',
  relCommentaryOn:'commentary on',relHasCommentary:'has commentary',
  relPredecessor:'predecessor in office to',relSuccessor:'successor in office to',
  sentThanks:"Sent — thank you, we'll check it",sendFailed:'Could not send — please try again',sending:'Sending…',close:'Close',send:'Send',sendReport:'Send report',
@@ -734,7 +735,7 @@ searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב…',
  catBrotherOf:'אח של:',catSucceeded:'ירש בתפקיד את:',catPassedOffice:'העביר את התפקיד ל:',
  catSpouseOf:'בן זוג של:',catGrandsonOf:'נכד של:',catNephewOf:'אחיין של:',catCousinOf:'בן דוד של:',catGrandfatherOf:'סב של:',
  relTeacherOf:'רב של',relStudentOf:'תלמיד של',relParentOf:'אב של',relSonOf:'בן של',
- relSpouseOf:'בן זוג של',relSiblingOf:'אח של',relAuthorOf:'מחבר של',relWrittenBy:'נכתב על ידי',
+ relSpouseOf:'בן זוג של',relSiblingOf:'אח של',relCousinOf:'בן דוד של',relAuthorOf:'מחבר של',relWrittenBy:'נכתב על ידי',
  relCommentaryOn:'פירוש על',relHasCommentary:'יש עליו פירוש',
  relPredecessor:'קדם בתפקיד ל',relSuccessor:'ירש בתפקיד את',
  sentThanks:'נשלח — תודה, נבדוק את זה',sendFailed:'השליחה נכשלה — נסו שוב',sending:'שולח…',close:'סגירה',send:'שליחה',sendReport:'שליחת הדיווח',
@@ -907,7 +908,7 @@ function setReach(v){state.reach=v;const r=$('#reach');if(r)r.querySelectorAll('
 const isMainView=()=>!state.sel&&!lineage;
 function go(id){lineage=null;connState=null;state.sel=id;setReach(1);const _p=$('#panel');if(_p)_p.scrollTop=0;try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}render()}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function allowed(l){return state.f[REL[l.type].tone]===true}
+function allowed(l){return !REL[l.type].profileOnly&&state.f[REL[l.type].tone]===true}
 
 function visible(){
   if(!state.sel){
@@ -948,7 +949,7 @@ function layers(ids,edges){
   return lay;
 }
 const REL_I18N={'teacher of':['relTeacherOf','relStudentOf'],'parent of':['relParentOf','relSonOf'],
- 'spouse of':['relSpouseOf','relSpouseOf'],'sibling of':['relSiblingOf','relSiblingOf'],
+ 'spouse of':['relSpouseOf','relSpouseOf'],'sibling of':['relSiblingOf','relSiblingOf'],'cousin of':['relCousinOf','relCousinOf'],
  'wrote':['relAuthorOf','relWrittenBy'],'commentary on':['relCommentaryOn','relHasCommentary'],
  'passed office to':['relPredecessor','relSuccessor']};
 function describe(l,from){const k=REL_I18N[l.type];return k?t(k[l.a===from?0:1]):l.type}
@@ -1337,7 +1338,7 @@ function drawGraph(){
     // regardless of the Teachers/Family/Succession checkboxes, which govern
     // the selected-person neighborhood view.
     const all=new Map();
-    L.forEach(l=>{if(!ids.has(l.a)||!ids.has(l.b))return;
+    L.forEach(l=>{if(REL[l.type].profileOnly||!ids.has(l.a)||!ids.has(l.b))return;
       const k=[l.a,l.b].sort().join('|');if(!all.has(k))all.set(k,{a:l.a,b:l.b,links:[]});all.get(k).links.push(l)});
     PENDING.forEach(x=>{if(ids.has(x.a)&&ids.has(x.b))all.set('pend|'+x.a+'|'+x.b,{a:x.a,b:x.b,links:[{a:x.a,b:x.b,type:x.type}],pending:true})});
     edges=[...all.values()];
@@ -1490,6 +1491,7 @@ function connections(id){
     [t('catSonOf'),uniq(PAR.get(id)||[])],
     [t('catFatherOf'),uniq(CHI.get(id)||[])],
     [t('catBrotherOf'),uniq(SIB.get(id)||[])],
+    [t('catCousinOf'),uniq(adj.filter(l=>l.type==='cousin of').map(l=>l.a===id?l.b:l.a))],
     [t('catSucceeded'),pickIds('passed office to','in')],
     [t('catPassedOffice'),pickIds('passed office to','out')]
   ].filter(([,a])=>a.length);
@@ -1712,7 +1714,7 @@ function routeNeighbors(id,graph){
     .map(l=>({o:l.a,link:l}));
   if(graph==='oneDown')return adj.filter(l=>DIR_TYPES.has(l.type)&&l.a===id)
     .map(l=>({o:l.b,link:l}));
-  return adj.filter(l=>l.type!=='wrote'&&l.type!=='commentary on'&&(graph!=='teachers'||l.type==='teacher of'))
+  return adj.filter(l=>l.type!=='wrote'&&l.type!=='commentary on'&&l.type!=='cousin of'&&(graph!=='teachers'||l.type==='teacher of'))
     .map(l=>({o:l.a===id?l.b:l.a,link:l}));
 }
 function bfsRoute(a,b,graph,bannedNodes,bannedEdges){

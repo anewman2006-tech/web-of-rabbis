@@ -483,19 +483,18 @@ header h1 span{text-shadow:0 0 6px rgba(169,200,242,.55),0 0 14px rgba(120,170,2
 <nav id="menu" hidden aria-label="Menu">
   <button class="x" id="menuclose" aria-label="Close menu">✕</button>
   <h2 data-i18n="siteName">Our Mesorah</h2>
-  <button class="menuitem" id="menusearch"><span data-i18n="menuSearch">🔎 Search</span><small><span data-i18n="menuSearchSub">Find a rabbi by name</span></small></button>
-  <button class="menuitem" id="connect"><span data-i18n="menuConnection">🔗 Connection</span><small><span data-i18n="menuConnectionSub">How are they connected?</span></small></button>
-  <button class="menuitem" id="addlink"><span data-i18n="menuAddLink">＋ Add link</span><small><span data-i18n="menuAddLinkSub">Suggest a teacher, family or succession link</span></small></button>
-  <button class="menuitem" id="addrabbi"><span data-i18n="menuAddPerson">＋ Add person</span><small><span data-i18n="menuAddPersonSub">Suggest a rabbi missing from the web</span></small></button>
-  <button class="menuitem" id="addnote"><span data-i18n="menuAddNote">＋ Add a note</span><small><span data-i18n="menuAddNoteSub">Add information about a rabbi</span></small></button>
-  <button class="menuitem" id="report"><span data-i18n="menuReport">⚑ Report mistake</span><small><span data-i18n="menuReportSub">Something wrong? Tell us</span></small></button>
-  <button class="menuitem" id="share">↗ <span data-i18n="share">Share</span></button>
-  <div class="menuitem" id="installbox" style="cursor:default">⬇ <span data-i18n="installApp">Install app</span>
+  <button class="menuitem" id="menusearch"><span data-i18n="menuSearch">Search</span><small><span data-i18n="menuSearchSub">Find a rabbi by name</span></small></button>
+  <button class="menuitem" id="connect"><span data-i18n="menuConnection">Connection</span><small><span data-i18n="menuConnectionSub">How are they connected?</span></small></button>
+  <button class="menuitem" id="addlink"><span data-i18n="menuAddLink">Add link</span><small><span data-i18n="menuAddLinkSub">Suggest a teacher, family or succession link</span></small></button>
+  <button class="menuitem" id="addrabbi"><span data-i18n="menuAddPerson">Add person</span><small><span data-i18n="menuAddPersonSub">Suggest a rabbi missing from the web</span></small></button>
+  <button class="menuitem" id="addnote"><span data-i18n="menuAddNote">Add a note</span><small><span data-i18n="menuAddNoteSub">Add information about a rabbi</span></small></button>
+  <button class="menuitem" id="report"><span data-i18n="menuReport">Report mistake</span><small><span data-i18n="menuReportSub">Something wrong? Tell us</span></small></button>
+  <div class="menuitem" id="installbox" style="cursor:default"><span data-i18n="installApp">Install app</span>
     <small><b data-i18n="installIos">iPhone / iPad:</b> <span data-i18n="installIosSub">open in Safari, tap Share, then “Add to Home Screen” → Add</span></small>
     <small><b data-i18n="installAndroid">Android:</b> <span data-i18n="installAndroidSub">tap the Install button below in Chrome</span></small>
     <small><b data-i18n="installComputer">Computer:</b> <span data-i18n="installComputerSub">in Chrome/Edge, use the install icon in the address bar</span></small>
   </div>
-  <button class="menuitem" id="installapp" hidden>⬇ <span data-i18n="installAndroidBtn">Install on Android / computer</span></button>
+  <button class="menuitem" id="installapp" hidden><span data-i18n="installAndroidBtn">Install on Android / computer</span></button>
 </nav>
 <div class="bar">
   <button id="reset" class="resetbtn" hidden>⟲ <span data-i18n="resetBig">Reset to big web</span></button>
@@ -617,7 +616,7 @@ let P=new Map(),B=new Map(),L=[],ADJ=new Map(),PAR=new Map(),CHI=new Map(),SIB=n
 let state={sel:null,reach:1,mode:'web',lang:(function(){try{return localStorage.getItem('om-lang')==='he'?'he':'en'}catch(e){return 'en'}})(),era:'',f:{teach:true,mesorah:true,fam:true,succ:true,work:true}};
 /* ---------- i18n: UI + names (EN | עברית); long notes stay English ---------- */
 const I18N={
-en:{siteName:'Our Mesorah',randomRabbi:'Random rabbi',share:'Share',installApp:'Install app',
+en:{siteName:'Our Mesorah',randomRabbi:'Random rabbi',installApp:'Install app',
  installSub:'Put Our Mesorah on your home screen',iosInstallSub:'Tap Share, then “Add to Home Screen”',
  installIos:'iPhone / iPad:',installIosSub:'open in Safari, tap Share, then “Add to Home Screen” → Add',
  installAndroid:'Android:',installAndroidSub:'tap the Install button below in Chrome',
@@ -665,7 +664,7 @@ searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi…',
  relCommentaryOn:'commentary on',relHasCommentary:'has commentary',
  relPredecessor:'predecessor in office to',relSuccessor:'successor in office to',
  sentThanks:"Sent — thank you, we'll check it",sendFailed:'Could not send — please try again',sending:'Sending…',close:'Close',send:'Send',sendReport:'Send report',
- addLinkTitle:'＋ Add link',addPersonTitle:'＋ Add person',connectionTitle:'Connection',reportTitle:'⚑ Report mistake',addNoteTitle:'＋ Add a note',
+ addLinkTitle:'Add link',addPersonTitle:'Add person',connectionTitle:'Connection',reportTitle:'Report mistake',addNoteTitle:'Add a note',
  addLinkSub:'Suggested links are checked before entering the database, so nobody can vandalize it.',
  personA:'Person A',personB:'Person B',relationshipAB:'Relationship — A is the … of B',swapAB:'Swap A and B',
  noteSource:'Note / source (how do you know?)',yourName:'Your name (optional)',
@@ -711,7 +710,7 @@ searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi…',
  sentIsTeacherOf:'is the teacher of',sentIsParentOf:'is the parent of',sentIsSiblingOf:'is the sibling of',sentPassedOffice:'passed office to',
  updateAvailable:'A new version of Our Mesorah is available.',refresh:'Refresh',later:'Later',
  eraBiblical:'Biblical',eraNavi:'Navi',eraTanna:'Tanna',eraAmora:'Amora',eraSavora:'Savora',eraGaon:'Gaon',eraRishon:'Rishon',eraAcharon:'Acharon'},
-he:{siteName:'המסורה שלנו',randomRabbi:'רב אקראי',share:'שיתוף',installApp:'התקנת האפליקציה',
+he:{siteName:'המסורה שלנו',randomRabbi:'רב אקראי',installApp:'התקנת האפליקציה',
  installSub:'שימו את המסורה שלנו על מסך הבית',iosInstallSub:'הקישו שיתוף, ואז ״הוסף למסך הבית״',
  installIos:'אייפון / אייפד:',installIosSub:'פתחו בספארי, הקישו שיתוף, ואז ״הוסף למסך הבית״ ← הוסף',
  installAndroid:'אנדרואיד:',installAndroidSub:'הקישו את כפתור ההתקנה למטה בכרום',
@@ -759,7 +758,7 @@ searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב…',
  relCommentaryOn:'פירוש על',relHasCommentary:'יש עליו פירוש',
  relPredecessor:'קדם בתפקיד ל',relSuccessor:'ירש בתפקיד את',
  sentThanks:'נשלח — תודה, נבדוק את זה',sendFailed:'השליחה נכשלה — נסו שוב',sending:'שולח…',close:'סגירה',send:'שליחה',sendReport:'שליחת הדיווח',
- addLinkTitle:'＋ הוספת קשר',addPersonTitle:'＋ הוספת אדם',connectionTitle:'קשר',reportTitle:'⚑ דיווח על טעות',addNoteTitle:'＋ הוספת הערה',
+ addLinkTitle:'הוספת קשר',addPersonTitle:'הוספת אדם',connectionTitle:'קשר',reportTitle:'דיווח על טעות',addNoteTitle:'הוספת הערה',
  addLinkSub:'קשרים מוצעים נבדקים לפני כניסתם למאגר, כדי שאף אחד לא יוכל להשחית אותו.',
  personA:'אדם א׳',personB:'אדם ב׳',relationshipAB:'הקשר — א׳ הוא ה… של ב׳',swapAB:'החליפו א׳ וב׳',
  noteSource:'הערה / מקור (איך אתם יודעים?)',yourName:'השם שלכם (לא חובה)',
@@ -2020,8 +2019,6 @@ function bindTools(){
     buildConnection(pick.c,pick.d,out)};
   const goRandom=()=>{closeMenu();closeTool();const ids=[...P.keys()];go(ids[Math.floor(Math.random()*ids.length)])};
   $('#randomtop').onclick=goRandom;
-  $('#share').onclick=async()=>{closeMenu();const url=location.href;
-    try{await navigator.clipboard.writeText(url);toast(t(state.sel?'pageLinkCopied':'linkCopied'))}catch(e){prompt(t('linkCopied')+':',url)}};
   document.addEventListener('keydown',e=>{
     const tag=(e.target.tagName||'').toLowerCase(),typing=tag==='input'||tag==='textarea'||tag==='select';
     if(e.key==='/'&&!typing){e.preventDefault();focusSearch()}

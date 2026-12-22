@@ -1,9 +1,9 @@
 /* Our Mesorah worker: static site + suggestion inbox.
-   Visitors POST /api/suggest (Add link / Add person / Report mistake);
+   Visitors POST /api/suggest (Add link / Add person / Add a note / Report mistake);
    submissions land in KV for Muse to confirm and enter — visitors never
    need an account or GitHub. Muse reads them via the authenticated
    /api/inbox endpoints (INBOX_TOKEN secret binding). */
-const TYPES = new Set(['link', 'person', 'report']);
+const TYPES = new Set(['link', 'person', 'report', 'add-note']);
 const MAX_BODY = 16384, MAX_TEXT = 8000, RATE_LIMIT = 20; // per IP per hour
 
 function json(obj, status = 200) {

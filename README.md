@@ -9,8 +9,10 @@ predecessor → successor.
 
 ## How it works
 
-- **The Google Sheet is the database.** People, Books, and Links tabs hold
-  everything. The sheet itself is never public; only a snapshot of it ships
+- **The Google Sheet is the database.** People, Books, Links, and Schools tabs hold
+  everything. Schools are nodes (pilot: Yeshivat HaKotel); person→school
+  `affiliated with` rows in Links carry role/years/group/as-of in the note
+  and never count as teacher links or connection-finder steps. The sheet itself is never public; only a snapshot of it ships
   with the site.
 - **This repo is the website.** A static site: `index.html` (page + graph
   code), `d3.min.js`, and `data.json` (the sheet snapshot). No server, no

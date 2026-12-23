@@ -24,7 +24,7 @@
 <style>
 :root{
   --bg:#04122e; --panel:#071a3d; --ink:#eaf4ff; --muted:#a9c8f2; --line:#2a4a7f;
-  --teach:#7db4ff; --mesorah:#c9a7ff; --fam:#ffb08a; --work:#a8d8a8; --succ:#c3d4ea; --sel:#ffd75e;
+  --school:#ffd166; --teach:#7db4ff; --mesorah:#c9a7ff; --fam:#ffb08a; --work:#a8d8a8; --succ:#c3d4ea; --sel:#ffd75e;
   --unsure:#f2c94c; --missing:#ff8a80; --chip:#0d2a57;
   --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
   --heb:'Frank Ruhl Libre','Times New Roman',serif;
@@ -506,7 +506,7 @@ header h1 span{text-shadow:0 0 6px rgba(169,200,242,.55),0 0 14px rgba(120,170,2
   <label><input type="checkbox" id="f-succ" checked><span class="sw" style="border-top-style:dotted;border-color:var(--succ)"></span><span data-i18n="succession">Succession</span></label>
 </div>
 <div class="main">
-  <div id="stage"><div id="hero"><h2 class="herotitle" data-i18n="siteName">Our Mesorah</h2><div class="search"><input id="q" type="search" data-i18n-ph="searchRabbiPh" placeholder="Search a rabbi…" autocomplete="off" aria-label="Search a rabbi"><div class="results" id="res" hidden></div></div></div><canvas id="cv" data-renderer="canvas-v1" aria-label="Our Mesorah — interactive web of rabbis"></canvas></div>
+  <div id="stage"><div id="hero"><h2 class="herotitle" data-i18n="siteName">Our Mesorah</h2><div class="search"><input id="q" type="search" data-i18n-ph="searchRabbiPh" placeholder="Search a rabbi or school…" autocomplete="off" aria-label="Search a rabbi"><div class="results" id="res" hidden></div></div></div><canvas id="cv" data-renderer="canvas-v1" aria-label="Our Mesorah — interactive web of rabbis"></canvas></div>
   <aside class="panel" id="panel"><div id="panelSearch" hidden><div class="search"><input id="pq" type="search" data-i18n-ph="searchElsePh" placeholder="Search someone else…" autocomplete="off" aria-label="Search someone else"><div class="results" id="pres" hidden></div></div></div><div id="panelBody"><div class="empty" data-i18n="loadingWeb">Loading the web…</div></div></aside>
 </div>
 
@@ -609,11 +609,13 @@ const REL={
  'commentary on':{fwd:'commentary on',back:'has commentary',tone:'work',dir:true},
  'passed office to':{fwd:'predecessor in office to',back:'successor in office to',tone:'succ',dir:true}
 };
+/* School affiliation is deliberately NOT in REL/L/ADJ: it never counts
+   as a teacher link and never enters How-are-they-connected. */
 const TONE_ORDER={teach:0,mesorah:1,succ:2,fam:3,work:4};
 const sid=x=>x&&typeof x==='object'?x.id:x;
 const $=s=>document.querySelector(s);
-let P=new Map(),B=new Map(),L=[],ADJ=new Map(),PAR=new Map(),CHI=new Map(),SIB=new Map();
-let state={sel:null,reach:1,mode:'web',lang:(function(){try{return localStorage.getItem('om-lang')==='he'?'he':'en'}catch(e){return 'en'}})(),era:'',f:{teach:true,mesorah:true,fam:true,succ:true,work:true}};
+let P=new Map(),B=new Map(),S=new Map(),L=[],AFF=[],AFF_P=new Map(),AFF_S=new Map(),ADJ=new Map(),PAR=new Map(),CHI=new Map(),SIB=new Map();
+let state={sel:null,reach:1,mode:'web',lang:(function(){try{return localStorage.getItem('om-lang')==='he'?'he':'en'}catch(e){return 'en'}})(),era:'',f:{teach:true,mesorah:true,fam:true,succ:true,work:true,school:true}};
 /* ---------- i18n: UI + names (EN | עברית); long notes stay English ---------- */
 const I18N={
 en:{siteName:'Our Mesorah',randomRabbi:'Random rabbi',installApp:'Install app',
@@ -622,16 +624,16 @@ en:{siteName:'Our Mesorah',randomRabbi:'Random rabbi',installApp:'Install app',
  installAndroid:'Android:',installAndroidSub:'tap the Install button below in Chrome',
  installComputer:'Computer:',installComputerSub:'in Chrome/Edge, use the install icon in the address bar',
  installAndroidBtn:'Install on Android / computer',
- menuSearch:'Search',menuSearchSub:'Find a rabbi by name',menuConnection:'Connection',menuConnectionSub:'How are they connected?',
+ menuSearch:'Search',menuSearchSub:'Find a rabbi or school by name',menuConnection:'Connection',menuConnectionSub:'How are they connected?',
  menuAddLink:'Add link',menuAddLinkSub:'Suggest a teacher, family or succession link',
  menuAddPerson:'Add person',menuAddPersonSub:'Suggest a rabbi missing from the web',
  menuAddNote:'Add a note',menuAddNoteSub:'Add information about a rabbi',
  menuReport:'Report mistake',menuReportSub:'Something wrong? Tell us',
  resetBig:'Reset to big web',web:'Web',tree:'Tree',reach:'Reach',teachers:'Teachers',family:'Family',
  succession:'Succession',mesorah:'Mesorah',era:'Era',allEras:'All eras',
-searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi…',
+searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi or school…',
  loadingWeb:'Loading the web…',counts:'{p} people · {b} sefarim · {l} links',snapshot:'snapshot {d}',
- present:'present',book:'book',noMatch:'No match',noMatchToast:'No match — try another spelling',
+ present:'present',book:'book',school:'School',schools:'Schools',founded:'Founded',schoolType:'Type',schoolHeads:'Heads',schoolFaculty:'Faculty',schoolStudents:'Students & alumni',affiliatedPeople:'{n} people connected to this school',affiliationNote:'School affiliation shows where someone learned or taught. It is not a teacher link.',roleFounder:'Founder',roleRoshYeshiva:'Rosh Yeshiva',roleHead:'Head',roleRam:'Ram',roleFaculty:'Faculty',roleDean:'Dean',roleMashgiach:'Mashgiach',rolePosek:'Posek',roleStudent:'Student',roleAlumnus:'Alumnus',roleHeadNightSeder:'Head of Night Seder',roleDeanOverseas:'Dean of Overseas Students',roleSeniorRam:'Senior Ram',roleFormerRoshYeshiva:'Former Rosh Yeshiva',roleFormerFaculty:'Former faculty',roleCoFounder:'Co-founder',roleOverseasHead:'Head of Overseas Program',noMatch:'No match',noMatchToast:'No match — try another spelling',
  hintIndividual:"Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.",
  lineage:'Lineage',closeLineage:'✕ Close lineage',dragZoom:'drag to pan, scroll to zoom',
  steps:'{n} step',stepsPlural:'{n} steps',wayOf:'Way {i} of {n}',anotherWay:'⟳ Show another way',
@@ -716,16 +718,16 @@ he:{siteName:'המסורה שלנו',randomRabbi:'רב אקראי',installApp:'�
  installAndroid:'אנדרואיד:',installAndroidSub:'הקישו את כפתור ההתקנה למטה בכרום',
  installComputer:'מחשב:',installComputerSub:'בכרום/אדג׳, השתמשו בסמל ההתקנה בשורת הכתובת',
  installAndroidBtn:'התקנה באנדרואיד / מחשב',
- menuSearch:'חיפוש',menuSearchSub:'מצאו רב לפי שם',menuConnection:'קשר',menuConnectionSub:'איך הם קשורים?',
+ menuSearch:'חיפוש',menuSearchSub:'מצאו רב או מוסד לפי שם',menuConnection:'קשר',menuConnectionSub:'איך הם קשורים?',
  menuAddLink:'הוספת קשר',menuAddLinkSub:'הציעו קשר של רב, משפחה או ירושת תפקיד',
  menuAddPerson:'הוספת אדם',menuAddPersonSub:'הציעו רב שחסר ברשת',
  menuAddNote:'הוספת הערה',menuAddNoteSub:'הוסיפו מידע על רב',
  menuReport:'דיווח על טעות',menuReportSub:'משהו לא נכון? ספרו לנו',
  resetBig:'חזרה לרשת הגדולה',web:'רשת',tree:'עץ',reach:'מרחק',teachers:'רבותיו ותלמידיו',family:'משפחה',
  succession:'ירושת תפקיד',mesorah:'מסורה',era:'תקופה',allEras:'כל התקופות',
-searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב…',
+searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב או מוסד…',
  loadingWeb:'טוען את הרשת…',counts:'{p} אנשים · {b} ספרים · {l} קשרים',snapshot:'צילום מצב {d}',
- present:'היום',book:'ספר',noMatch:'אין התאמה',noMatchToast:'אין התאמה — נסו כתיב אחר',
+ present:'היום',book:'ספר',school:'מוסד',schools:'מוסדות',founded:'נוסד',schoolType:'סוג',schoolHeads:'ראשי המוסד',schoolFaculty:'צוות ההוראה',schoolStudents:'תלמידים ובוגרים',affiliatedPeople:'{n} אנשים קשורים למוסד זה',affiliationNote:'שיוך למוסד מראה היכן למד או לימד. זה אינו קשר רב־תלמיד.',roleFounder:'מייסד',roleRoshYeshiva:'ראש ישיבה',roleHead:'ראש המוסד',roleRam:'ר״מ',roleFaculty:'צוות הוראה',roleDean:'דיקן',roleMashgiach:'משגיח',rolePosek:'פוסק',roleStudent:'תלמיד',roleAlumnus:'בוגר',roleHeadNightSeder:'ראש סדר ערב',roleDeanOverseas:'דיקן תלמידי חו״ל',roleSeniorRam:'ר״מ בכיר',roleFormerRoshYeshiva:'ראש ישיבה לשעבר',roleFormerFaculty:'צוות הוראה לשעבר',roleCoFounder:'ממייסדי הישיבה',roleOverseasHead:'ראש תוכנית חו״ל',noMatch:'אין התאמה',noMatchToast:'אין התאמה — נסו כתיב אחר',
  hintIndividual:'הקישו על שם כדי לפתוח אותו. גררו כדי לזוז, גללו כדי להגדיל. הספרים בעמוד של כל רב.',
  lineage:'שושלת',closeLineage:'✕ סגירת השושלת',dragZoom:'גררו להזזה, גללו להגדלה',
  steps:'צעד {n}',stepsPlural:'{n} צעדים',wayOf:'דרך {i} מתוך {n}',anotherWay:'⟳ הראו דרך אחרת',
@@ -855,7 +857,8 @@ function loadNotesHe(){if(NOTES_HE||notesHeLoading)return;notesHeLoading=true;
   fetch('notes-he.json').then(r=>r.json()).then(nt=>{NOTES_HE=nt;
     Object.entries(nt.p||{}).forEach(([id,v])=>{if(P.has(id))P.get(id).noteHe=v});
     Object.entries(nt.b||{}).forEach(([id,v])=>{if(B.has(id))B.get(id).noteHe=v});
-    if(state.sel)drawPanel()}).catch(()=>{NOTES_HE={p:{},b:{}}})}
+    Object.entries(nt.s||{}).forEach(([id,v])=>{if(S.has(id))S.get(id).noteHe=v});
+    if(state.sel)drawPanel()}).catch(()=>{NOTES_HE={p:{},b:{},s:{}}})}
 const noteText=n=>(state.lang==='he'&&n.noteHe)?n.noteHe:(n.note||'');
 const noteDir=n=>(state.lang==='he'&&n.noteHe)?'rtl':'ltr';
 function updateCounts(){const c=window.__dataCounts;if(!c)return;
@@ -864,9 +867,12 @@ function updateCounts(){const c=window.__dataCounts;if(!c)return;
 function buildEraOptions(){state.era=''; /* Era filter removed from toolbar (Aaron) — always all eras */
   const re=$('#r-era');if(re)[...re.options].forEach(o=>{if(o.value)o.textContent=eraText(o.value)});}
 function init(d){
-  window.__dataCounts={p:d.people.length,b:d.books.length,l:d.links.length,snap:d.snapshot};updateCounts();
+  window.__dataCounts={p:d.people.length,b:d.books.length,l:d.links.length,sc:(d.schools||[]).length,aff:(d.affiliations||[]).length,snap:d.snapshot};updateCounts();
   d.people.forEach(a=>P.set(a[0],{id:a[0],he:a[1],en:a[2],other:a[3],born:a[4],died:a[5],places:a[6],era:a[7]||'',note:'',unsure:new Set(),kind:'p'}));
   d.books.forEach(a=>B.set(a[0],{id:a[0],he:a[1],en:a[2],author:a[3],year:a[4],note:'',kind:'b',unsure:new Set()}));
+  (d.schools||[]).forEach(a=>S.set(a[0],{id:a[0],he:a[1],en:a[2],other:a[3],founded:a[4],closed:a[5],places:a[6],type:a[7]||'',note:'',kind:'s',unsure:new Set()}));
+  {const pids=[...P.keys()],sids=[...S.keys()];AFF=(d.affiliations||[]).map(a=>({person:pids[a[0]],school:sids[a[1]],role:a[2]||'',years:a[3]||'',group:a[4]||'faculty',asOf:a[5]||''})).filter(x=>x.person&&x.school);
+   const addA=(m,k,v)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(v)};AFF.forEach(x=>{addA(AFF_P,x.person,x);addA(AFF_S,x.school,x)});}
   const ids=[...P.keys(),...B.keys()];
   L=d.links.map(a=>({a:ids[a[0]],b:ids[a[1]],type:d.types[a[2]],unsure:false})).filter(l=>REL[l.type]&&l.a&&l.b);
   const add=(m,k,v)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(v)};
@@ -877,14 +883,16 @@ function init(d){
   P.forEach((_,id)=>{const s=sibSets.get(id)||new Set();
     (PAR.get(id)||[]).forEach(p=>(CHI.get(p)||[]).forEach(c=>{if(c!==id)s.add(c)}));
     SIB.set(id,[...s])});
-  SEARCH=[...P.values(),...B.values()].map(n=>({n,hay:[n.en,n.he,n.other,n.id,n.kind==='b'&&P.get(n.author)?P.get(n.author).en+' '+P.get(n.author).he:''].join(' ').toLowerCase()}));
+  SEARCH=[...P.values(),...B.values(),...S.values()].map(n=>({n,hay:[n.en,n.he,n.other,n.id,n.kind==='b'&&P.get(n.author)?P.get(n.author).en+' '+P.get(n.author).he:''].join(' ').toLowerCase()}));
   const loadNotes=()=>fetch('notes.json').then(r=>r.json()).then(nt=>{NOTES=nt;
     Object.entries(nt.p||{}).forEach(([id,v])=>{if(P.has(id))P.get(id).note=v});
     Object.entries(nt.b||{}).forEach(([id,v])=>{if(B.has(id))B.get(id).note=v});
-    if(state.sel)drawPanel()}).catch(()=>{NOTES={p:{},b:{}}});
+    Object.entries(nt.s||{}).forEach(([id,v])=>{if(S.has(id))S.get(id).note=v});
+    if(state.sel)drawPanel()}).catch(()=>{NOTES={p:{},b:{},s:{}}});
   if(window.requestIdleCallback)requestIdleCallback(loadNotes,{timeout:2500});else setTimeout(loadNotes,300);
   if(NOTES_HE){Object.entries(NOTES_HE.p||{}).forEach(([id,v])=>{if(P.has(id))P.get(id).noteHe=v});
-    Object.entries(NOTES_HE.b||{}).forEach(([id,v])=>{if(B.has(id))B.get(id).noteHe=v})}
+    Object.entries(NOTES_HE.b||{}).forEach(([id,v])=>{if(B.has(id))B.get(id).noteHe=v});
+    Object.entries(NOTES_HE.s||{}).forEach(([id,v])=>{if(S.has(id))S.get(id).noteHe=v})}
   else if(state.lang==='he')loadNotesHe();
   fetch('images.json').then(r=>r.ok?r.json():{}).then(im=>{IMAGES=im||{};if(state.sel)drawPanel()}).catch(()=>{IMAGES={}});
   buildEraOptions();
@@ -893,7 +901,10 @@ function init(d){
   applyI18n();bind();render();
   startWelcome();
 }
-const node=id=>P.get(id)||B.get(id);
+const node=id=>P.get(id)||B.get(id)||S.get(id);
+const ROLE_I18N={'founder':'roleFounder','co-founder':'roleCoFounder','rosh yeshiva':'roleRoshYeshiva','former rosh yeshiva':'roleFormerRoshYeshiva','head':'roleHead','ram':'roleRam','senior ram':'roleSeniorRam','faculty':'roleFaculty','former faculty':'roleFormerFaculty','dean':'roleDean','dean of overseas students':'roleDeanOverseas','head of overseas program':'roleOverseasHead','head of night seder':'roleHeadNightSeder','mashgiach':'roleMashgiach','posek':'rolePosek','student':'roleStudent','alumnus':'roleAlumnus'};
+const roleText=r=>ROLE_I18N[String(r||'').toLowerCase()]?t(ROLE_I18N[String(r||'').toLowerCase()]):(r||'');
+const affLabel=x=>[roleText(x.role),x.years].filter(Boolean).join(' · ');
 const nm=(n,lang)=>{lang=lang||state.lang;return lang==='he'?(n.he||n.en):(n.en||n.he)};
 const uniq=a=>[...new Set(a)];
 
@@ -920,7 +931,7 @@ function bindSearch(q,res){
       else if(names.some(x=>x.includes(v)))sc=2;else if(n.id.includes(v.replace(/\s+/g,'-')))sc=3;
       scored.push([sc+(n.kind==='b'?0.5:0),n])}
     scored.sort((a,b)=>a[0]-b[0]);const hits=scored.slice(0,12).map(x=>x[1]);q._hits=hits;
-    res.innerHTML=hits.map(n=>{const yrs=n.kind==='p'?((n.born||n.died)?' <small>('+esc(n.born||'?')+' – '+esc(n.died||t('present'))+')</small>':''):(n.year?' <small>('+esc(n.year)+')</small>':'');return `<button data-id="${n.id}">${esc(nm(n))}${yrs}${n.kind==='b'?' <small>('+esc(t('book'))+')</small>':''}${n.other?'<br><small>'+esc(n.other.split(';').slice(0,3).join(';'))+'</small>':''}</button>`}).join('')||'<div class="empty">'+esc(t('noMatch'))+'</div>';
+    res.innerHTML=hits.map(n=>{const yrs=n.kind==='p'?((n.born||n.died)?' <small>('+esc(n.born||'?')+' – '+esc(n.died||t('present'))+')</small>':''):n.kind==='s'?(' <small>('+esc([t('school'),n.places,n.founded].filter(Boolean).join(' · '))+')</small>'):(n.year?' <small>('+esc(n.year)+')</small>':'');return `<button data-id="${n.id}">${esc(nm(n))}${yrs}${n.kind==='b'?' <small>('+esc(t('book'))+')</small>':''}${n.other?'<br><small>'+esc(n.other.split(';').slice(0,3).join(';'))+'</small>':''}</button>`}).join('')||'<div class="empty">'+esc(t('noMatch'))+'</div>';
     res.hidden=false},70)});
   res.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;res.hidden=true;q.value='';go(b.dataset.id)});
   q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const h=q._hits&&q._hits[0];if(h){res.hidden=true;q.value='';go(h.id)}else toast(t('noMatchToast'))}});
@@ -939,6 +950,19 @@ function visible(){
       const k=[l.a,l.b].sort().join('|');if(!edges.has(k))edges.set(k,{a:l.a,b:l.b,links:[]});edges.get(k).links.push(l)});
     PENDING.forEach(x=>{if(ids.has(x.a)&&ids.has(x.b))edges.set('pend|'+x.a+'|'+x.b,{a:x.a,b:x.b,links:[{a:x.a,b:x.b,type:x.type}],pending:true})});
     return {ids,edges:[...edges.values()],dist:new Map()};
+  }
+  if(S.has(state.sel)){
+    const aff=AFF_S.get(state.sel)||[];
+    const dist=new Map([[state.sel,0]]);aff.forEach(x=>dist.set(x.person,1));
+    if(state.reach>1){const q=aff.map(x=>x.person);
+      while(q.length){const id=q.shift(),d=dist.get(id);if(d>=state.reach)continue;
+        (ADJ.get(id)||[]).forEach(l=>{if(!allowed(l))return;const o=l.a===id?l.b:l.a;
+          if(B.has(o))return;if(!dist.has(o)){dist.set(o,d+1);q.push(o)}})}}
+    const ids=new Set(dist.keys());const edges=new Map();
+    aff.forEach(x=>edges.set('aff|'+x.person+'|'+x.role+'|'+x.years,{a:x.person,b:state.sel,links:[{a:x.person,b:state.sel,type:'affiliated with',role:x.role,years:x.years,group:x.group}],affiliation:true}));
+    L.forEach(l=>{if(state.reach>1&&allowed(l)&&ids.has(l.a)&&ids.has(l.b)&&l.a!==state.sel&&l.b!==state.sel){
+      const k=[l.a,l.b].sort().join('|');if(!edges.has(k))edges.set(k,{a:l.a,b:l.b,links:[]});edges.get(k).links.push(l)}});
+    return {ids,edges:[...edges.values()],dist};
   }
   const dist=new Map([[state.sel,0]]),q=[state.sel];
   while(q.length){const id=q.shift(),d=dist.get(id);if(d>=state.reach)continue;
@@ -996,7 +1020,7 @@ const layoutCache=new Map();
 const pointers=new Map();let dragState=null,pinchState=null;
 function cssColors(){const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
   return {bg:g('--bg'),panel:g('--panel'),ink:g('--ink'),muted:g('--muted'),line:g('--line'),
-    teach:g('--teach'),mesorah:g('--mesorah'),fam:g('--fam'),work:g('--work'),succ:g('--succ'),sel:g('--sel'),chip:g('--chip'),unsure:g('--unsure')}}
+    teach:g('--teach'),school:g('--school'),mesorah:g('--mesorah'),fam:g('--fam'),work:g('--work'),succ:g('--succ'),sel:g('--sel'),chip:g('--chip'),unsure:g('--unsure')}}
 function ensureCanvas(){
   if(cv)return cv;
   cv=$('#cv');ctx=cv.getContext('2d');
@@ -1072,8 +1096,8 @@ function paint(){
     ctx.strokeStyle=key==='pending'||key==='lineage'?C.sel:C[key];
     /* Option 1 (Aaron 2026-12-17): first search page = dim dots+lines only */
     ctx.globalAlpha=key==='pending'||key==='lineage'?1:(isMainView()?0.26:scene.big?0.55:0.75);
-    ctx.lineWidth=key==='lineage'?3.4:key==='pending'?2.6:key==='teach'||key==='mesorah'?(scene.big?1.4:2.2):key==='succ'?1.8:key==='work'?1.2:1.6;
-    ctx.setLineDash(key==='fam'?[5,4]:key==='mesorah'?[8,4]:key==='succ'?[2,4]:key==='pending'?[3,5]:[]);
+    ctx.lineWidth=key==='lineage'?3.4:key==='pending'?2.6:key==='school'?2.4:key==='teach'||key==='mesorah'?(scene.big?1.4:2.2):key==='succ'?1.8:key==='work'?1.2:1.6;
+    ctx.setLineDash(key==='school'?[7,5]:key==='fam'?[5,4]:key==='mesorah'?[8,4]:key==='succ'?[2,4]:key==='pending'?[3,5]:[]);
     ctx.beginPath();
     edges.forEach(e=>{e.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y))});
     ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=isMainView()?0.32:1;
@@ -1090,14 +1114,19 @@ function paint(){
     ctx.font='italic 11px '+getComputedStyle(document.documentElement).getPropertyValue('--serif');
     ctx.lineWidth=3;ctx.strokeStyle=C.panel;ctx.strokeText(e.label,e.lx,e.ly);
     ctx.fillStyle=C.muted;ctx.fillText(e.label,e.lx,e.ly)});
+  (scene.groupLabels||[]).forEach(g=>{ctx.font='700 13px '+getComputedStyle(document.documentElement).getPropertyValue('--serif');
+    ctx.lineWidth=4;ctx.strokeStyle=C.panel;ctx.strokeText(g.text,g.x,g.y);ctx.fillStyle=C.school;ctx.fillText(g.text,g.x,g.y)});
   if(scene.kind==='web')paintWebNodes(C,inView);else paintBoxNodes(C,inView);
 }
 function paintWebNodes(C,inView){
   const big=!state.sel,main=isMainView();
   scene.nodes.forEach(n=>{if(!inView(n.x,n.y,40))return;
     ctx.globalAlpha=main?0.38:big?0.8:n.n.kind==='b'?0.85:n.d===0?1:n.d===1?0.85:0.55;
-    ctx.fillStyle=n.n.kind==='b'?C.work:(!big&&n.id!==state.sel&&n.d>1)?C.muted:C.teach;
-    ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,6.2832);ctx.fill();
+    ctx.fillStyle=n.n.kind==='s'?C.school:n.n.kind==='b'?C.work:(!big&&n.id!==state.sel&&n.d>1)?C.muted:C.teach;
+    ctx.beginPath();
+    if(n.n.kind==='s'){const r=n.r*1.25;ctx.moveTo(n.x,n.y-r);ctx.lineTo(n.x+r,n.y);ctx.lineTo(n.x,n.y+r);ctx.lineTo(n.x-r,n.y);ctx.closePath()}
+    else ctx.arc(n.x,n.y,n.r,0,6.2832);
+    ctx.fill();
     ctx.globalAlpha=main?0.45:1;
     ctx.lineWidth=n.id===state.sel?4:2;ctx.strokeStyle=n.id===state.sel?C.sel:C.bg;ctx.stroke();
     ctx.globalAlpha=1;
@@ -1114,6 +1143,9 @@ function paintWebNodes(C,inView){
   ctx.textAlign='center';ctx.textBaseline='top';
   scene.nodes.forEach(n=>{if(!inView(n.x,n.y,60))return;
     if(big&&n.deg<degMin&&n!==hoverNode)return;
+    /* School web: 59 people around one centre — label heads always,
+       faculty/students as you zoom in (panel lists everyone). */
+    if(scene.school&&n.id!==state.sel&&n!==hoverNode&&n.group!=='heads'&&view.k<(n.group==='faculty'?1.15:1.6))return;
     const he=state.lang==='he'&&n.n.he;
     ctx.font=(n.id===state.sel?'700 ':'')+((big?10.5:he?14:12)/view.k)+'px '+(he?heb:serif);
     const t=short(nm(n.n));
@@ -1347,8 +1379,64 @@ function startWelcome(){
   addEventListener('keydown',onKey,true);
   addEventListener('wheel',onWheel,{capture:true,passive:true});
 }
+function drawSchoolGraph(){
+  ensureCanvas();if(sim){sim.stop();sim=null}
+  const W=$('#stage').clientWidth,H=$('#stage').clientHeight;
+  const vis=visible(),aff=AFF_S.get(state.sel)||[];
+  const groups=[['heads',t('schoolHeads')],['faculty',t('schoolFaculty')],['students',t('schoolStudents')]];
+  const byPerson=new Map();
+  aff.forEach(x=>{const rank={heads:0,faculty:1,students:2}[x.group]??1;
+    if(!byPerson.has(x.person)||rank<byPerson.get(x.person).rank)byPerson.set(x.person,{...x,rank})});
+  const cx=W/2,cy=H/2,base=Math.max(150,Math.min(W,H)*0.34);
+  const nodes=[{id:state.sel,n:node(state.sel),deg:aff.length,r:24,d:0,x:cx,y:cy}];
+  const groupLabels=[];
+  // Three role arcs around the school: heads top, faculty sides, students bottom.
+  const arcs={heads:[-2.55,-0.59],faculty:[-0.45,0.45],students:[0.59,2.55]};
+  // faculty split left/right for readability
+  groups.forEach(([g,label],gi)=>{
+    const people=[...byPerson.values()].filter(x=>x.group===g)
+      .sort((a,b)=>nm(node(a.person)).localeCompare(nm(node(b.person))));
+    if(!people.length)return;
+    const radius=base*(g==='heads'?0.78:g==='faculty'?1.0:1.22);
+    people.forEach((x,i)=>{
+      let ang;
+      if(g==='faculty'){const side=i%2?Math.PI:0;const j=Math.floor(i/2),m=Math.ceil(people.length/2);
+        ang=side+(m===1?0:(j/(m-1)-0.5)*1.15)}
+      else{const [a0,a1]=arcs[g];ang=people.length===1?(a0+a1)/2:a0+(a1-a0)*i/(people.length-1)}
+      const rr=radius*(1+((i%3)-1)*0.07);
+      nodes.push({id:x.person,n:node(x.person),deg:(ADJ.get(x.person)||[]).length,
+        r:11+Math.min(7,(ADJ.get(x.person)||[]).length*.5),d:1,
+        x:cx+Math.cos(ang)*rr*1.18,y:cy+Math.sin(ang)*rr*0.82,group:g});
+    });
+    const mid=g==='heads'?-Math.PI/2:g==='students'?Math.PI/2:0;
+    if(g!=='faculty')groupLabels.push({text:label+' ('+people.length+')',
+      x:cx+Math.cos(mid)*radius*1.18,y:cy+Math.sin(mid)*(radius*0.82+34)*(g==='heads'?1:1)});
+    else groupLabels.push({text:label+' ('+people.length+')',x:cx+radius*1.18+18,y:cy-radius*0.52});
+  });
+  // Reach>1 neighbours: small outer ring, normal links only.
+  const placed=new Set(nodes.map(n=>n.id));let extra=[...vis.ids].filter(id=>!placed.has(id));
+  extra.forEach((id,i)=>{const ang=i*2.39996,rr=base*1.48;
+    nodes.push({id,n:node(id),deg:(ADJ.get(id)||[]).length,r:8,d:vis.dist.get(id),
+      x:cx+Math.cos(ang)*rr*1.15,y:cy+Math.sin(ang)*rr*0.8})});
+  const byId=new Map(nodes.map(n=>[n.id,n]));
+  const cedges=[];
+  vis.edges.forEach(e=>{
+    const a=byId.get(e.a),b=byId.get(e.b);if(!a||!b)return;
+    if(e.affiliation){cedges.push({pts:[{x:a.x,y:a.y},{x:b.x,y:b.y}],tone:'school',dir:false,
+      label:e.links[0].group==='heads'?affLabel(e.links[0]):null,lx:(a.x+b.x)/2,ly:(a.y+b.y)/2-5})}
+    else{const dl=e.links.filter(l=>REL[l.type]&&REL[l.type].dir)[0];
+      const tone=e.links.map(l=>REL[l.type].tone).sort((x,y)=>TONE_ORDER[x]-TONE_ORDER[y])[0];
+      cedges.push({pts:[{x:a.x,y:a.y},{x:b.x,y:b.y}],tone,dir:!!dl})}
+  });
+  const key=JSON.stringify(['school',state.sel,state.reach,state.lang,aff.length]);
+  setScene({kind:'web',big:false,school:true,key,cacheKey:key,nodes,edges:cedges,groupLabels,minK:.25,maxK:3},W,H,()=>{
+    const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);
+    fitView(Math.min(...xs)-90,Math.max(...xs)+90,Math.min(...ys)-70,Math.max(...ys)+70,1.05,W,H)});
+  if(cv)cv.style.cursor='grab';
+}
 function drawGraph(){
   if(lineage)return drawLineage();
+  if(state.sel&&S.has(state.sel))return drawSchoolGraph();
   if(state.mode==='tree')return drawTree();
   ensureCanvas();if(sim){sim.stop();sim=null}
   const W=$('#stage').clientWidth,H=$('#stage').clientHeight;
@@ -1558,7 +1646,21 @@ function drawPanel(){
   if(!state.sel){el.innerHTML=`<h2>${esc(t('bigWeb'))}</h2><p class="note">${esc(t('bigWebNote',{n:P.size.toLocaleString()}))}</p><p class="also">${esc(t('bigWebAlso'))}</p>`;return}
   if(!n){el.innerHTML='<div class="empty">'+esc(t('pickName'))+'</div>';return}
   let h='';
-  if(n.kind==='b'){
+  if(n.kind==='s'){
+    const aff=AFF_S.get(n.id)||[];
+    h+=`<p class="heb">${esc(state.lang==='he'?(n.en||''):n.he||'')}</p><h2>${esc(nm(n))}</h2>`;
+    h+=`<div class="also">${esc(t('school'))}${n.places?' · '+esc(n.places):''}${n.founded?' · '+esc(t('founded'))+' '+esc(n.founded):''}${n.closed?'–'+esc(n.closed):''}</div>`;
+    if(n.other)h+=`<div class="also">${esc(t('alsoKnownAs'))} ${esc(n.other.split(';').map(x=>x.trim()).join(' · '))}</div>`;
+    if(n.type)h+=sec(t('schoolType'),esc(n.type));
+    h+=`<p class="note">${esc(t('affiliatedPeople',{n:new Set(aff.map(x=>x.person)).size}))}. ${esc(t('affiliationNote'))}</p>`;
+    [['heads',t('schoolHeads')],['faculty',t('schoolFaculty')],['students',t('schoolStudents')]].forEach(([g,label])=>{
+      const rows=aff.filter(x=>x.group===g).sort((a,b)=>nm(node(a.person)).localeCompare(nm(node(b.person))));
+      if(rows.length)h+=sec(label+' ('+new Set(rows.map(x=>x.person)).size+')',
+        rows.map(x=>`<div class="pathstep"><button class="chip" data-go="${x.person}">${esc(nm(node(x.person)))}</button> <small>${esc(affLabel(x))}</small></div>`).join(''));
+    });
+    if(noteText(n))h+=sec(t('notes'),`<div class="note" dir="${noteDir(n)}">${esc(noteText(n))}</div>`);
+    else if(!NOTES)h+=sec(t('notes'),'<div class="miss">'+esc(t('loadingNotes'))+'</div>');
+  }else if(n.kind==='b'){
     h+=`<p class="heb">${esc(state.lang==='he'?(n.en||''):n.he||'')}</p><h2>${esc(nm(n))}</h2>`;
     if(!n.he)h+=`<div class="also">${miss(t('hebrewTitle'))}</div>`;
     const au=(ADJ.get(n.id)||[]).filter(l=>l.type==='wrote').map(l=>l.a);
@@ -1581,6 +1683,8 @@ function drawPanel(){
     h+=sec(t('connections'),connections(n.id));
     h+=sec(t('yearsAlive'),yrs?yrs+unsure(n,'born')+unsure(n,'died'):miss(t('years')));
     h+=sec(t('livedIn'),n.places?esc(n.places.split(';').map(s=>s.trim()).join(' · '))+unsure(n,'places'):miss(t('places')));
+    const aff=AFF_P.get(n.id)||[];
+    if(aff.length)h+=sec(t('schools'),aff.map(x=>`<div class="pathstep"><button class="chip" data-go="${x.school}">${esc(nm(node(x.school)))}</button> <small>${esc(affLabel(x))}</small></div>`).join(''));
     const bk=(ADJ.get(n.id)||[]).filter(l=>l.type==='wrote'&&l.a===n.id).map(l=>l.b);
     h+=sec(t('books'),bk.length?`<div class="chips">${bk.map(b=>chip(b)).join('')}</div>`:miss(t('books')));
     const mf=moreFamily(n.id);

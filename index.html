@@ -617,8 +617,8 @@ const REL={
  'parent of':{fwd:'parent of',back:'child of',tone:'fam',dir:true},
  'spouse of':{fwd:'spouse of',back:'spouse of',tone:'fam',dir:false},
  'sibling of':{fwd:'sibling of',back:'sibling of',tone:'fam',dir:false},
- 'cousin of':{fwd:'cousin of',back:'cousin of',tone:'fam',dir:false,profileOnly:true}, /* Aaron 2026-12-19: rare cases only, profile family only — never web/tree/layout/connection */
- 'ancestor of':{fwd:'ancestor of',back:'descendant of',tone:'fam',dir:true,profileOnly:true}, /* Aaron 2026-12-19: same as cousin — rare, profile family only, never web/tree/layout/connection */
+ 'cousin of':{fwd:'cousin of',back:'cousin of',tone:'fam',dir:false,profileOnly:true}, /* rare cases only, profile family only — never web/tree/layout/connection */
+ 'ancestor of':{fwd:'ancestor of',back:'descendant of',tone:'fam',dir:true,profileOnly:true}, /* same as cousin — rare, profile family only, never web/tree/layout/connection */
  'passed mesorah to':{fwd:'passed mesorah to',back:'received mesorah from',tone:'mesorah',dir:true}, /* Aaron 2026-12-19: mesorah reception, not documented personal study */
  'wrote':{fwd:'author of',back:'written by',tone:'work',dir:true},
  'commentary on':{fwd:'commentary on',back:'has commentary',tone:'work',dir:true},
@@ -648,7 +648,7 @@ en:{siteName:'Our Mesorah',randomRabbi:'Random rabbi',installApp:'Install app',
  succession:'Succession',mesorah:'Mesorah',era:'Era',allEras:'All eras',
 searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi or school…',
  loadingWeb:'Loading the web…',counts:'{p} people · {b} sefarim · {l} links',snapshot:'snapshot {d}',
- present:'present',book:'book',school:'School',schools:'Schools',founded:'Founded',schoolType:'Type',schoolHeads:'Heads',schoolHeadsShort:'Heads',schoolStaff:'Heads + Faculty',schoolAll:'All',schoolStudentsShort:'Students',schoolFaculty:'Faculty',schoolStudents:'Students & alumni',schoolRingsNote:'Closer to the centre = closer to the yeshiva. Former roles sit further out.',affiliatedPeople:'{n} people connected to this school',affiliationNote:'School affiliation shows where someone learned or taught. It is not a teacher link.',roleFounder:'Founder',roleRoshYeshiva:'Rosh Yeshiva',roleHead:'Head',roleRam:'Ram',roleFaculty:'Faculty',roleDean:'Dean',roleMashgiach:'Mashgiach',rolePosek:'Posek',roleStudent:'Student',roleAlumnus:'Alumnus',roleHeadNightSeder:'Head of Night Seder',roleDeanOverseas:'Dean of Overseas Students',roleSeniorRam:'Senior Ram',roleFormerRoshYeshiva:'Former Rosh Yeshiva',roleFormerFaculty:'Former faculty',roleCoFounder:'Co-founder',roleOverseasHead:'Head of Overseas Program',noMatch:'No match',noMatchToast:'No match — try another spelling',
+ present:'present',book:'book',school:'School',schools:'Schools',founded:'Founded',schoolType:'Type',schoolHeads:'Heads',schoolHeadsShort:'Heads',schoolStaff:'Heads + Faculty',schoolAll:'All',schoolStudentsShort:'Students',schoolFaculty:'Faculty',schoolStudents:'Students & alumni',schoolRingsNote:'Closer to the centre = closer to the yeshiva. Former roles sit further out.',affiliatedPeople:'{n} people connected to this school',affiliationNote:'School affiliation shows where someone learned or taught. It is not a teacher link.',roleFounder:'Founder',roleRoshYeshiva:'Rosh Yeshiva',roleHead:'Head',roleRam:'Ram',roleFaculty:'Faculty',roleDean:'Dean',roleMashgiach:'Mashgiach',rolePosek:'Posek',roleStudent:'Student',roleAlumnus:'Alumnus',roleHeadNightSeder:'Head of Night Seder',roleDeanOverseas:'Dean of Overseas Students',roleSeniorRam:'Senior Ram',roleFormerRoshYeshiva:'Former Rosh Yeshiva',roleFormerFaculty:'Former faculty',roleCoFounder:'Co-founder',roleOverseasHead:'Head of Overseas Program',rolePrincipal:'Principal',roleHeadOfSchool:'Head of School',roleRoshKollel:'Rosh Kollel',roleRebbe:'Rebbe',roleTeacher:'Teacher',roleLecturer:'Lecturer',roleAssistantRosh:'Assistant Rosh Yeshiva',roleFoundingRosh:'Founding Rosh Yeshiva',rolePresident:'President',roleChancellor:'Chancellor',roleSeniorFaculty:'Senior Faculty',roleFormerHead:'Former Head',roleFormerPrincipal:'Former Principal',roleFormerDean:'Former Dean',roleFormerMashgiach:'Former Mashgiach',roleFormerRam:'Former Ram',roleKollelStudent:'Kollel Student',roleSemichaStudent:'Semicha Student',noMatch:'No match',noMatchToast:'No match — try another spelling',
  hintIndividual:"Click a name to open it. Drag to move, scroll to zoom. Books are on each rabbi's page.",
  lineage:'Lineage',closeLineage:'✕ Close lineage',dragZoom:'drag to pan, scroll to zoom',
  steps:'{n} step',stepsPlural:'{n} steps',wayOf:'Way {i} of {n}',anotherWay:'⟳ Show another way',
@@ -742,7 +742,7 @@ he:{siteName:'המסורה שלנו',randomRabbi:'רב אקראי',installApp:'�
  succession:'ירושת תפקיד',mesorah:'מסורה',era:'תקופה',allEras:'כל התקופות',
 searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב או מוסד…',
  loadingWeb:'טוען את הרשת…',counts:'{p} אנשים · {b} ספרים · {l} קשרים',snapshot:'צילום מצב {d}',
- present:'היום',book:'ספר',school:'מוסד',schools:'מוסדות',founded:'נוסד',schoolType:'סוג',schoolHeads:'ראשי המוסד',schoolHeadsShort:'ראשים',schoolStaff:'ראשים + צוות',schoolAll:'הכול',schoolStudentsShort:'תלמידים',schoolFaculty:'צוות ההוראה',schoolStudents:'תלמידים ובוגרים',schoolRingsNote:'קרוב יותר למרכז = קרוב יותר לישיבה. תפקידים לשעבר רחוקים יותר.',affiliatedPeople:'{n} אנשים קשורים למוסד זה',affiliationNote:'שיוך למוסד מראה היכן למד או לימד. זה אינו קשר רב־תלמיד.',roleFounder:'מייסד',roleRoshYeshiva:'ראש ישיבה',roleHead:'ראש המוסד',roleRam:'ר״מ',roleFaculty:'צוות הוראה',roleDean:'דיקן',roleMashgiach:'משגיח',rolePosek:'פוסק',roleStudent:'תלמיד',roleAlumnus:'בוגר',roleHeadNightSeder:'ראש סדר ערב',roleDeanOverseas:'דיקן תלמידי חו״ל',roleSeniorRam:'ר״מ בכיר',roleFormerRoshYeshiva:'ראש ישיבה לשעבר',roleFormerFaculty:'צוות הוראה לשעבר',roleCoFounder:'ממייסדי הישיבה',roleOverseasHead:'ראש תוכנית חו״ל',noMatch:'אין התאמה',noMatchToast:'אין התאמה — נסו כתיב אחר',
+ present:'היום',book:'ספר',school:'מוסד',schools:'מוסדות',founded:'נוסד',schoolType:'סוג',schoolHeads:'ראשי המוסד',schoolHeadsShort:'ראשים',schoolStaff:'ראשים + צוות',schoolAll:'הכול',schoolStudentsShort:'תלמידים',schoolFaculty:'צוות ההוראה',schoolStudents:'תלמידים ובוגרים',schoolRingsNote:'קרוב יותר למרכז = קרוב יותר לישיבה. תפקידים לשעבר רחוקים יותר.',affiliatedPeople:'{n} אנשים קשורים למוסד זה',affiliationNote:'שיוך למוסד מראה היכן למד או לימד. זה אינו קשר רב־תלמיד.',roleFounder:'מייסד',roleRoshYeshiva:'ראש ישיבה',roleHead:'ראש המוסד',roleRam:'ר״מ',roleFaculty:'צוות הוראה',roleDean:'דיקן',roleMashgiach:'משגיח',rolePosek:'פוסק',roleStudent:'תלמיד',roleAlumnus:'בוגר',roleHeadNightSeder:'ראש סדר ערב',roleDeanOverseas:'דיקן תלמידי חו״ל',roleSeniorRam:'ר״מ בכיר',roleFormerRoshYeshiva:'ראש ישיבה לשעבר',roleFormerFaculty:'צוות הוראה לשעבר',roleCoFounder:'ממייסדי הישיבה',roleOverseasHead:'ראש תוכנית חו״ל',rolePrincipal:'מנהל',roleHeadOfSchool:'ראש בית הספר',roleRoshKollel:'ראש כולל',roleRebbe:'רבי',roleTeacher:'מורה',roleLecturer:'מרצה',roleAssistantRosh:'סגן ראש ישיבה',roleFoundingRosh:'ראש הישיבה המייסד',rolePresident:'נשיא',roleChancellor:'נגיד',roleSeniorFaculty:'צוות בכיר',roleFormerHead:'ראש לשעבר',roleFormerPrincipal:'מנהל לשעבר',roleFormerDean:'דיקן לשעבר',roleFormerMashgiach:'משגיח לשעבר',roleFormerRam:'ר״מ לשעבר',roleKollelStudent:'אברך כולל',roleSemichaStudent:'תלמיד סמיכה',noMatch:'אין התאמה',noMatchToast:'אין התאמה — נסו כתיב אחר',
  hintIndividual:'הקישו על שם כדי לפתוח אותו. גררו כדי לזוז, גללו כדי להגדיל. הספרים בעמוד של כל רב.',
  lineage:'שושלת',closeLineage:'✕ סגירת השושלת',dragZoom:'גררו להזזה, גללו להגדלה',
  steps:'צעד {n}',stepsPlural:'{n} צעדים',wayOf:'דרך {i} מתוך {n}',anotherWay:'⟳ הראו דרך אחרת',
@@ -917,7 +917,7 @@ function init(d){
   startWelcome();
 }
 const node=id=>P.get(id)||B.get(id)||S.get(id);
-const ROLE_I18N={'founder':'roleFounder','co-founder':'roleCoFounder','rosh yeshiva':'roleRoshYeshiva','former rosh yeshiva':'roleFormerRoshYeshiva','head':'roleHead','ram':'roleRam','senior ram':'roleSeniorRam','faculty':'roleFaculty','former faculty':'roleFormerFaculty','dean':'roleDean','dean of overseas students':'roleDeanOverseas','head of overseas program':'roleOverseasHead','head of night seder':'roleHeadNightSeder','mashgiach':'roleMashgiach','posek':'rolePosek','student':'roleStudent','alumnus':'roleAlumnus'};
+const ROLE_I18N={'founder':'roleFounder','co-founder':'roleCoFounder','rosh yeshiva':'roleRoshYeshiva','former rosh yeshiva':'roleFormerRoshYeshiva','head':'roleHead','ram':'roleRam','senior ram':'roleSeniorRam','faculty':'roleFaculty','former faculty':'roleFormerFaculty','dean':'roleDean','dean of overseas students':'roleDeanOverseas','head of overseas program':'roleOverseasHead','head of night seder':'roleHeadNightSeder','mashgiach':'roleMashgiach','posek':'rolePosek','student':'roleStudent','alumnus':'roleAlumnus','principal':'rolePrincipal','head of school':'roleHeadOfSchool','rosh kollel':'roleRoshKollel','rebbe':'roleRebbe','teacher':'roleTeacher','lecturer':'roleLecturer','assistant rosh yeshiva':'roleAssistantRosh','founding rosh yeshiva':'roleFoundingRosh','president':'rolePresident','chancellor':'roleChancellor','senior faculty':'roleSeniorFaculty','former head':'roleFormerHead','former principal':'roleFormerPrincipal','former dean':'roleFormerDean','former mashgiach':'roleFormerMashgiach','former ram':'roleFormerRam','kollel student':'roleKollelStudent','semicha student':'roleSemichaStudent'};
 const roleText=r=>ROLE_I18N[String(r||'').toLowerCase()]?t(ROLE_I18N[String(r||'').toLowerCase()]):(r||'');
 const affLabel=x=>[roleText(x.role),x.years].filter(Boolean).join(' · ');
 const nm=(n,lang)=>{lang=lang||state.lang;return lang==='he'?(n.he||n.en):(n.en||n.he)};
@@ -1458,7 +1458,13 @@ function drawSchoolGraph(){
   /* Concentric rings (Aaron, 2026-12-23): distance from the centre =
      closeness to the yeshiva. Current heads innermost, then former
      heads, current faculty, former faculty, current students, alumni. */
-  const RING_R=[175,260,365,450,545,630];
+  /* Ring radius grows with headcount so big schools (RIETS, Lakewood)
+     keep clear spacing instead of crowding one fixed circle. */
+  const ringCounts=[0,1,2,3,4,5].map(rank=>[...byPerson.values()].filter(x=>x.rank===rank).length);
+  const RING_R=[];let prevR=0;
+  [175,260,365,450,545,630].forEach((base,rank)=>{
+    const need=ringCounts[rank]*30/(2*Math.PI);
+    const R=Math.max(base,need,prevR?prevR+78:0);RING_R.push(R);prevR=R});
   const ringGroup=['heads','heads','faculty','faculty','students','students'];
   const ringLabel={heads:t('schoolHeads'),faculty:t('schoolFaculty'),students:t('schoolStudents')};
   const labeledGroups=new Set();
@@ -1486,7 +1492,7 @@ function drawSchoolGraph(){
   // Reach>1 neighbours: one faint outer ring, normal links only.
   const placed=new Set(nodes.map(n=>n.id));
   const extra=[...vis.ids].filter(id=>!placed.has(id));
-  extra.forEach((id,i)=>{const ang=-Math.PI/2+2*Math.PI*(i+0.5)/Math.max(1,extra.length),R=725;
+  extra.forEach((id,i)=>{const ang=-Math.PI/2+2*Math.PI*(i+0.5)/Math.max(1,extra.length),R=Math.max(725,(RING_R[5]||630)+110,extra.length*26/(2*Math.PI));
     nodes.push({id,n:node(id),deg:(ADJ.get(id)||[]).length,r:6.5,d:vis.dist.get(id),
       group:'extra',rank:6,x:Math.cos(ang)*R*ex,y:Math.sin(ang)*R*ey})});
   const byId=new Map(nodes.map(n=>[n.id,n]));

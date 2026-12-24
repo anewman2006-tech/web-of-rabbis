@@ -274,7 +274,7 @@ a{color:#7db4ff}
 }
 
 /* ---------- split-screen tabs: panel and web side by side, no overlap ----------
-   Exception (Aaron, 2026-12-17): the ☰ menu pops up as an overlay drawer;
+   Exception (2026-12-17): the ☰ menu pops up as an overlay drawer;
    the main screen behind it does not resize, shift or split. */
 :root{--splitL:0px;--splitR:0px;--splitB:0px}
 body.has-sel{--splitR:min(420px,94vw)}
@@ -393,7 +393,7 @@ body.rtl .overlay .x{right:auto;left:12px}
 #updatetoast .dismiss{background:none;color:#06204d;padding:6px 4px}
 
 /* ---------- top bar on every page except intro + bigger search +
-   centered update prompt (Aaron, 2026-12-17) ---------- */
+   centered update prompt (2026-12-17) ---------- */
 :root{--topbarH:calc(64px + env(safe-area-inset-top,0px))}
 body:not(.entered) header{display:none}
 header{left:0;right:0;height:var(--topbarH);z-index:55;pointer-events:auto;
@@ -415,7 +415,7 @@ body.tool-open #topright{right:16px} /* tab sits below the top bar now */
 #hero .results button{padding:13px 18px;font-size:17px}
 /* panel search: fixed under the top bar, filling the panel (right) side
    only — never crossing the split line into the map; a bit shorter
-   (Aaron, 2026-12-17). Panel width is min(420px,94vw). */
+   (2026-12-17). Panel width is min(420px,94vw). */
 @media (min-width:821px){
   body.has-sel .panel{padding-top:80px}
   body.has-sel #panelSearch{position:fixed;top:calc(var(--topbarH) + 12px);right:16px;left:auto;
@@ -450,7 +450,7 @@ body.tool-open #topright{right:16px} /* tab sits below the top bar now */
   #panelSearch .results button{padding:10px 14px;font-size:15px}
 }
 
-/* counts up top on the title line; no snapshot date (Aaron 2026-12-17) */
+/* counts up top on the title line; no snapshot date (2026-12-17) */
 .titleblock{display:flex;align-items:baseline;gap:14px;min-width:0}
 header .counts{font-size:13.5px;color:#a9c8f2}
 @media (max-width:820px){
@@ -466,12 +466,12 @@ header .counts{font-size:13.5px;color:#a9c8f2}
   #randomtop{padding:8px 9px;font-size:12.5px}
   #hero .search input{padding:16px 14px;font-size:16.5px}
 }
-/* slight light around Our Mesorah title (Aaron 2026-12-17) */
+/* slight light around Our Mesorah title (2026-12-17) */
 header h1 span{text-shadow:0 0 6px rgba(169,200,242,.55),0 0 14px rgba(120,170,240,.35)}
 .welcome-text h2{text-shadow:0 0 10px rgba(169,200,242,.45),0 0 26px rgba(120,170,240,.28)}
 #hero .herotitle{text-shadow:0 1px 0 rgba(2,10,32,.9),0 0 18px rgba(150,195,250,.35),0 0 40px rgba(2,10,32,.75)}
 
-/* ---------- school web: calm rings + group tabs (Aaron, 2026-12-23) ---------- */
+/* ---------- school web: calm rings + group tabs (2026-12-23) ---------- */
 #schooltabs{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:7;
   display:flex;gap:2px;padding:3px;border-radius:999px;max-width:calc(100% - 16px);
   background:rgba(7,26,61,.88);border:1px solid #2a4a7f;box-shadow:0 8px 28px rgba(0,0,0,.4);backdrop-filter:blur(8px)}
@@ -619,7 +619,7 @@ const REL={
  'sibling of':{fwd:'sibling of',back:'sibling of',tone:'fam',dir:false},
  'cousin of':{fwd:'cousin of',back:'cousin of',tone:'fam',dir:false,profileOnly:true}, /* rare cases only, profile family only — never web/tree/layout/connection */
  'ancestor of':{fwd:'ancestor of',back:'descendant of',tone:'fam',dir:true,profileOnly:true}, /* same as cousin — rare, profile family only, never web/tree/layout/connection */
- 'passed mesorah to':{fwd:'passed mesorah to',back:'received mesorah from',tone:'mesorah',dir:true}, /* Aaron 2026-12-19: mesorah reception, not documented personal study */
+ 'passed mesorah to':{fwd:'passed mesorah to',back:'received mesorah from',tone:'mesorah',dir:true}, /* mesorah reception, not documented personal study */
  'wrote':{fwd:'author of',back:'written by',tone:'work',dir:true},
  'commentary on':{fwd:'commentary on',back:'has commentary',tone:'work',dir:true},
  'passed office to':{fwd:'predecessor in office to',back:'successor in office to',tone:'succ',dir:true}
@@ -855,7 +855,7 @@ let PENDING=[]; // device-only pending suggestions removed (one Send button)
 let sim=null,zoomer=null;
 let lineage=null; // {ids:[],steps:[{from,to,link,label}]} — connection chain shown on the map
 let entered=false; // true only after the welcome screen is dismissed
-// Aaron (2026-12-17): entering always lands on the search page. A rabbi opens
+// entering always lands on the search page. A rabbi opens
 // only after an active search/selection, so any stored #rabbi hash from a
 // previous visit or shared link is cleared and never auto-restored.
 try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
@@ -863,7 +863,7 @@ try{if(location.hash)history.replaceState(null,'',location.pathname+location.sea
 fetch('data.json').then(r=>r.json()).then(init).catch(e=>{$('#panel').innerHTML='<div class="empty">Could not load data.json ('+e+')</div>'});
 
 let NOTES=null,NOTES_HE=null,SEARCH=[],IMAGES=null;
-// Hebrew notes (Aaron 2026-12-17: put them on the site). Loaded lazily in
+// Hebrew notes (on the site). Loaded lazily in
 // Hebrew mode; a missing Hebrew note (new rabbi not yet translated) falls
 // back to the English note. New rabbis/books must get a Hebrew note stored
 // in research/hebrew-notes/notes-he.json and shipped here in the same change.
@@ -879,7 +879,7 @@ const noteDir=n=>(state.lang==='he'&&n.noteHe)?'rtl':'ltr';
 function updateCounts(){const c=window.__dataCounts;if(!c)return;
   $('#counts').textContent=innerWidth<=820?(c.p.toLocaleString()+' · '+c.b.toLocaleString()+' · '+c.l.toLocaleString()):t('counts',{p:c.p.toLocaleString(),b:c.b.toLocaleString(),l:c.l.toLocaleString()});
   const wc=$('#welcomecounts');if(wc)wc.textContent=c.p.toLocaleString()+' people · '+c.b.toLocaleString()+' sefarim · '+c.l.toLocaleString()+' links';}
-function buildEraOptions(){state.era=''; /* Era filter removed from toolbar (Aaron) — always all eras */
+function buildEraOptions(){state.era=''; /* Era filter removed from toolbar — always all eras */
   const re=$('#r-era');if(re)[...re.options].forEach(o=>{if(o.value)o.textContent=eraText(o.value)});}
 function init(d){
   window.__dataCounts={p:d.people.length,b:d.books.length,l:d.links.length,sc:(d.schools||[]).length,aff:(d.affiliations||[]).length,snap:d.snapshot};updateCounts();
@@ -971,7 +971,7 @@ function visible(){
     return {ids,edges:[...edges.values()],dist:new Map()};
   }
   if(S.has(state.sel)){
-    /* Calm default (Aaron, 2026-12-23): heads + faculty only; students &
+    /* Calm default (2026-12-23): heads + faculty only; students &
        alumni wait behind their tab. */
     const want=state.schoolView==='all'?['heads','faculty','students']
       :state.schoolView==='staff'?['heads','faculty']:[state.schoolView];
@@ -1031,7 +1031,7 @@ function render(){
   document.body.classList.toggle('has-school',!!(state.sel&&S.has(state.sel)&&!lineage));
   const hero=$('#hero');if(hero)hero.hidden=!!(state.sel||lineage||!$('#overlay').hidden); // menu pops over, hero stays
   $('#reset').hidden=!(state.sel||lineage);$('#reachwrap').style.visibility=(state.sel&&!lineage)?'visible':'hidden';
-  /* No lineage box over the map (Aaron 2026-12-17): way label,
+  /* No lineage box over the map (2026-12-17): way label,
      Show another way and Close lineage live in the lineage panel. */
   const ps=$('#panelSearch');if(ps)ps.hidden=!(state.sel||lineage);
   const stb=$('#schooltabs');if(stb)stb.hidden=!(state.sel&&S.has(state.sel)&&!lineage);
@@ -1130,14 +1130,14 @@ function paint(){
     if(!groups.has(key))groups.set(key,[]);groups.get(key).push(e)});
   groups.forEach((edges,key)=>{
     ctx.strokeStyle=key==='pending'||key==='lineage'?C.sel:C[key];
-    /* Option 1 (Aaron 2026-12-17): first search page = dim dots+lines only */
+    /* Option 1 (2026-12-17): first search page = dim dots+lines only */
     ctx.globalAlpha=key==='pending'||key==='lineage'?1:key==='school'?0.32:(isMainView()?0.26:scene.big?0.55:0.75);
     ctx.lineWidth=key==='lineage'?3.4:key==='pending'?2.6:key==='school'?1.1/view.k:key==='teach'||key==='mesorah'?(scene.big?1.4:2.2):key==='succ'?1.8:key==='work'?1.2:1.6;
     ctx.setLineDash(key==='fam'?[5,4]:key==='mesorah'?[8,4]:key==='succ'?[2,4]:key==='pending'?[3,5]:[]);
     ctx.beginPath();
     edges.forEach(e=>{e.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y))});
     ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=isMainView()?0.32:1;
-    /* Aaron 2026-12-17: no arrows on the first search page, lines only;
+    /* no arrows on the first search page, lines only;
        arrows remain on rabbi map/tree/lineage where direction matters */
     if(!isMainView())edges.forEach(e=>{if(!e.dir)return;const b=e.pts[e.pts.length-1],a=e.pts[e.pts.length-2]||e.pts[0];
       arrowHead(b.x,b.y,Math.atan2(b.y-a.y,b.x-a.x),key==='lineage'?11:9,
@@ -1177,7 +1177,7 @@ function paintWebNodes(C,inView){
   const serif=getComputedStyle(document.documentElement).getPropertyValue('--serif');
   const heb=getComputedStyle(document.documentElement).getPropertyValue('--heb');
   ctx.textAlign='center';ctx.textBaseline='top';
-  /* School web labels (Aaron, 2026-12-23): heads first, then faculty,
+  /* School web labels (2026-12-23): heads first, then faculty,
      then students — a label is drawn only if it fits without touching
      an already-drawn one, so zooming in reveals more names and the
      panel list carries the full detail. Hover always labels. */
@@ -1430,7 +1430,7 @@ function startWelcome(){
   const dismiss=()=>{if(welcomeDone)return;welcomeDone=true;entered=true;document.body.classList.add('entered');applyI18n();
     cancelAnimationFrame(welcomeRaf);ov.classList.add('gone');
     // Land on the first page (zoomed web + center search) and stay there;
-    // a profile opens only when Aaron searches/selects someone.
+    // a profile opens only when a visitor searches/selects someone.
     state.sel=null;lineage=null;
     setTimeout(()=>{ov.hidden=true;render()},700);
     removeEventListener('keydown',onKey,true);removeEventListener('wheel',onWheel,true)};
@@ -1455,7 +1455,7 @@ function drawSchoolGraph(){
   aff.forEach(x=>{const rank=rankOf(x);
     if(!byPerson.has(x.person)||rank<byPerson.get(x.person).rank)
       byPerson.set(x.person,{...x,rank,current:isCurrent(x)})});
-  /* Concentric rings (Aaron, 2026-12-23): distance from the centre =
+  /* Concentric rings (2026-12-23): distance from the centre =
      closeness to the yeshiva. Current heads innermost, then former
      heads, current faculty, former faculty, current students, alumni. */
   /* Ring radius grows with headcount so big schools (RIETS, Lakewood)
@@ -1615,7 +1615,7 @@ function drawLineage(){
 function drawTree(){
   ensureCanvas();if(sim){sim.stop();sim=null}
   const W=$('#stage').clientWidth,H=$('#stage').clientHeight;
-  /* Tree = people only (Aaron 2026-12-17): no works/books nodes.
+  /* Tree = people only (2026-12-17): no works/books nodes.
      Web mode and the profile panel book list are unchanged. */
   const vis=visible();
   const ids=new Set([...vis.ids].filter(id=>!B.has(id)||id===state.sel));
@@ -2130,7 +2130,7 @@ function openMenu(){$('#menu').hidden=false;$('#scrim').hidden=true;document.bod
 function closeMenu(){const m=$('#menu');if(!m||m.hidden)return;m.hidden=true;const sc=$('#scrim');if(sc)sc.hidden=true;document.body.classList.remove('menu-open')}
 function focusSearch(){closeMenu();closeTool();
   setTimeout(()=>{const q=(state.sel||lineage)?$('#pq'):$('#q');if(q){q.focus();q.select&&q.select()}},60)}
-/* Aaron 2026-12-17: menu Search takes you back to the starting page */
+/* menu Search takes you back to the starting page */
 function goStartingPage(){closeMenu();closeTool();resetAll();
   setTimeout(()=>{const q=$('#q');if(q)q.focus()},60)}
 function reportText(){

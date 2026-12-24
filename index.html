@@ -1519,6 +1519,13 @@ function drawGraph(){
   const W=$('#stage').clientWidth,H=$('#stage').clientHeight;
   const vis=visible();const ids=vis.ids,dist=vis.dist;
   let edges=vis.edges;
+  if(state.sel&&state.reach===1){
+    /* Personal web, first degree (2026-12-24): only lines touching the
+       centre person. Neighbours still appear (e.g. The Rav on Rav
+       Hershel Schachter's web), but no lines between two neighbours.
+       Reach 2+ keeps the broader web; Tree/school/lineage unchanged. */
+    edges=edges.filter(e=>e.a===state.sel||e.b===state.sel);
+  }
   if(!state.sel){
     // Full web: layout from every person-to-person link (stable positioning),
     // regardless of the Teachers/Family/Succession checkboxes, which govern

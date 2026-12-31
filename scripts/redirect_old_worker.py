@@ -15,7 +15,7 @@ CODE = """
 export default {
   fetch(request) {
     const url = new URL(request.url);
-    const target = 'https://our-mesorah.anewman2006.workers.dev'
+    const target = 'https://app.ourmesorah.workers.dev'
       + url.pathname + url.search;
     return Response.redirect(target, 301);
   }

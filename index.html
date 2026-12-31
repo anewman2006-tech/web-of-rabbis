@@ -120,6 +120,10 @@ details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:4px}
 .modal .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
 .fld{margin:10px 0;position:relative}
 .fld label{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.fbopt{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;margin:6px 0;border:1px solid #2a4a7f;border-radius:6px;background:#0d2a57;cursor:pointer}
+.fbopt input{margin-top:3px;flex:none}
+.fbopt b{display:block;font-size:14px;color:#eaf4ff}
+.fbopt small{display:block;font-size:12px;color:var(--muted)}
 .fld input[type=text],.fld input[type=search],.fld input[type=number],.fld select,.fld textarea{width:100%;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;font:inherit}
 .pickres{position:absolute;z-index:5;left:0;right:0;top:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px;max-height:40vh;overflow:auto}
 .pickres button{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-bottom:1px solid var(--line)}
@@ -432,6 +436,15 @@ body.tool-open #topright{right:16px} /* tab sits below the top bar now */
   box-shadow:0 24px 80px rgba(0,0,0,.65),0 0 0 100vmax rgba(2,10,32,.55)}
 #updatetoast button{padding:12px 34px;font-size:17px;border-radius:999px}
 #updatetoast .dismiss{padding:6px 14px;font-size:15px}
+/* post-submit notice: pops up after Add / Send feedback succeeds */
+#sentnotice{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;
+  background:rgba(2,10,32,.55);padding:18px}
+#sentnotice[hidden]{display:none}
+#sentnotice .sentcard{background:#071a3d;color:#eaf4ff;border:1px solid #2a4a7f;border-radius:18px;
+  padding:28px 30px;max-width:min(420px,92vw);text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.65)}
+#sentnotice h2{margin:0 0 12px;font-size:22px}
+#sentnotice p{margin:0 0 20px;font-size:16px;line-height:1.5;color:#cfe4ff}
+#sentnotice button{padding:12px 40px;font-size:16px;border-radius:999px;cursor:pointer}
 @media (max-width:820px){
   :root{--topbarH:calc(72px + env(safe-area-inset-top,0px))}
   header{padding:env(safe-area-inset-top,0px) 8px 0;gap:8px}
@@ -500,10 +513,8 @@ body.has-school .bar #mode,body.has-school .bar label{display:none}
   <h2 data-i18n="siteName">Our Mesorah</h2>
   <button class="menuitem" id="menusearch"><span data-i18n="menuSearch">Search</span><small><span data-i18n="menuSearchSub">Find a rabbi by name</span></small></button>
   <button class="menuitem" id="connect"><span data-i18n="menuConnection">Connection</span><small><span data-i18n="menuConnectionSub">How are they connected?</span></small></button>
-  <button class="menuitem" id="addlink"><span data-i18n="menuAddLink">Add link</span><small><span data-i18n="menuAddLinkSub">Suggest a teacher, family or succession link</span></small></button>
-  <button class="menuitem" id="addrabbi"><span data-i18n="menuAddPerson">Add person</span><small><span data-i18n="menuAddPersonSub">Suggest a rabbi missing from the web</span></small></button>
-  <button class="menuitem" id="addnote"><span data-i18n="menuAddNote">Add a note</span><small><span data-i18n="menuAddNoteSub">Add information about a rabbi</span></small></button>
-  <button class="menuitem" id="report"><span data-i18n="menuReport">Report mistake</span><small><span data-i18n="menuReportSub">Something wrong? Tell us</span></small></button>
+  <button class="menuitem" id="addmenu"><span data-i18n="menuAdd">Add</span><small><span data-i18n="menuAddSub">A link, a person or a note</span></small></button>
+  <button class="menuitem" id="report"><span data-i18n="menuReport">Send feedback</span><small><span data-i18n="menuReportSub">Mistake, site problem or idea</span></small></button>
   <div class="menuitem" id="installbox" style="cursor:default"><span data-i18n="installApp">Install app</span>
     <small><b data-i18n="installIos">iPhone / iPad:</b> <span data-i18n="installIosSub">open in Safari, tap Share, then “Add to Home Screen” → Add</span></small>
     <small><b data-i18n="installAndroid">Android:</b> <span data-i18n="installAndroidSub">tap the Install button below in Chrome</span></small>
@@ -537,7 +548,18 @@ body.has-school .bar #mode,body.has-school .bar label{display:none}
 </div>
 <div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="false">
   <button class="x" id="closex" title="Close" aria-label="Close">✕</button>
-  <h2 id="mtitle">Add a link</h2>
+  <h2 id="mtitle">Add</h2>
+  <div id="addpicker" hidden>
+    <div class="fld"><label data-i18n="addWhat">What would you like to add? *</label>
+      <label class="fbopt"><input type="radio" name="add-sub" value="add"><span><b data-i18n="addOptLink">A link</b><small data-i18n="addOptLinkSub">A teacher, student or family connection</small></span></label>
+      <label class="fbopt"><input type="radio" name="add-sub" value="rabbi"><span><b data-i18n="addOptPerson">A person</b><small data-i18n="addOptPersonSub">A rabbi who is missing</small></span></label>
+      <label class="fbopt"><input type="radio" name="add-sub" value="note"><span><b data-i18n="addOptNote">A note</b><small data-i18n="addOptNoteSub">Information about a rabbi</small></span></label>
+    </div>
+    <div class="rowbtns" id="addpickbtns" hidden>
+      <button class="toolbtn primary" id="send-addpick" data-i18n="send">Send</button>
+      <span class="sp"></span><button class="toolbtn" id="close0" data-i18n="close">Close</button>
+    </div>
+  </div>
   <div id="pane-add">
     <p class="sub" data-i18n="addLinkSub">Suggested links are checked before entering the database, so nobody can vandalize it.</p>
     <div class="fld"><label data-i18n="personA">Person A</label><input type="search" id="pick-a" data-i18n-ph="searchNamePh" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-a" hidden></div><span id="chosen-a"></span></div>
@@ -586,13 +608,18 @@ body.has-school .bar #mode,body.has-school .bar label{display:none}
     <div id="pathout" style="margin-top:12px"></div>
   </div>
   <div id="pane-report" hidden>
-    <p class="sub" data-i18n="reportSub">Found a mistake — a wrong teacher, date, name or link? Report it here. Reports go for review and are checked against sources before anything changes.</p>
-    <div class="fld"><label data-i18n="whichRabbi">Which rabbi / page?</label><input type="search" id="pick-f" data-i18n-ph="searchNamePh" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-f" hidden></div><span id="chosen-f"></span></div>
-    <div class="fld"><label data-i18n="whatsWrong">What's wrong? *</label><textarea id="rep-wrong" rows="3" data-i18n-ph="wrongPh" placeholder="e.g. It says X was his teacher, but he actually learned by Y"></textarea></div>
-    <div class="fld"><label data-i18n="correctInfo">Correct information / source</label><textarea id="rep-correct" rows="2" data-i18n-ph="correctPh" placeholder="What should it say, and how do you know? (book, website, family knowledge…)"></textarea></div>
-    <div class="fld"><label data-i18n="yourName">Your name (optional)</label><input type="text" id="rep-by" placeholder="" autocomplete="off"></div>
+    <p class="sub" data-i18n="reportSub">A mistake, a problem with the site, or an idea — tell us here. Everything is checked before anything changes.</p>
+    <div class="fld"><label data-i18n="fbAbout">What is this about? *</label>
+      <label class="fbopt"><input type="radio" name="fb-sub" value="mistake"><span><b data-i18n="fbMistake">Mistake in the information</b><small data-i18n="fbMistakeSub">Wrong date, wrong teacher, wrong name…</small></span></label>
+      <label class="fbopt"><input type="radio" name="fb-sub" value="website"><span><b data-i18n="fbWebsite">Website problem</b><small data-i18n="fbWebsiteSub">Layout, format, something broken or hard to read</small></span></label>
+      <label class="fbopt"><input type="radio" name="fb-sub" value="idea"><span><b data-i18n="fbIdea">Idea or suggestion</b><small data-i18n="fbIdeaSub">A feature or improvement you'd like to see</small></span></label>
+      <label class="fbopt"><input type="radio" name="fb-sub" value="other"><span><b data-i18n="fbOther">Other</b><small data-i18n="fbOtherSub">Anything else</small></span></label>
+    </div>
+    <div class="fld"><label data-i18n="fbRabbiOpt">Rabbi (optional — leave blank if it's about the site)</label><input type="search" id="pick-f" data-i18n-ph="searchNamePh" placeholder="Search a name…" autocomplete="off"><div class="pickres" id="res-f" hidden></div><span id="chosen-f"></span></div>
+    <div class="fld"><label data-i18n="fbText">What's wrong / your feedback *</label><textarea id="rep-wrong" rows="3" data-i18n-ph="fbTextPh" placeholder="e.g. On my phone the tree names overlap and I can't read them"></textarea></div>
+    <div class="fld"><label data-i18n="fbSourceName">Source / your name (optional)</label><input type="text" id="rep-by" placeholder="" autocomplete="off"></div>
     <div class="rowbtns">
-      <input class="hp" id="hp-report" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="toolbtn primary" id="send-report" data-i18n="sendReport">Send report</button>
+      <input class="hp" id="hp-report" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="toolbtn primary" id="send-report" data-i18n="send">Send</button>
       <span class="sp"></span><button class="toolbtn" id="close4" data-i18n="close">Close</button>
     </div>
   </div>
@@ -607,6 +634,11 @@ body.has-school .bar #mode,body.has-school .bar label{display:none}
       <span class="sp"></span><button class="toolbtn" id="close5" data-i18n="close">Close</button>
     </div>
   </div>
+</div></div>
+<div id="sentnotice" hidden><div class="sentcard" role="dialog" aria-modal="true" aria-labelledby="senttitle">
+  <h2 id="senttitle" data-i18n="sentTitle">Thank you — received</h2>
+  <p data-i18n="sentBody">Submissions are checked by hand, so it will take a few hours before anything appears or changes on the site.</p>
+  <button class="toolbtn primary" id="sentok" data-i18n="ok">OK</button>
 </div></div>
 <div class="foot">A snapshot of the “Our Mesorah” database. Dates and relationships are sourced where possible; biblical-era dates follow traditional chronology and are labeled as such in the notes. <span class="tag m">red</span> means not yet filled in. Corrections and additions are welcome.</div>
 
@@ -640,10 +672,8 @@ en:{siteName:'Our Mesorah',randomRabbi:'Random rabbi',installApp:'Install app',
  installComputer:'Computer:',installComputerSub:'in Chrome/Edge, use the install icon in the address bar',
  installAndroidBtn:'Install on Android / computer',
  menuSearch:'Search',menuSearchSub:'Find a rabbi or school by name',menuConnection:'Connection',menuConnectionSub:'How are they connected?',
- menuAddLink:'Add link',menuAddLinkSub:'Suggest a teacher, family or succession link',
- menuAddPerson:'Add person',menuAddPersonSub:'Suggest a rabbi missing from the web',
- menuAddNote:'Add a note',menuAddNoteSub:'Add information about a rabbi',
- menuReport:'Report mistake',menuReportSub:'Something wrong? Tell us',
+ menuAdd:'Add',menuAddSub:'A link, a person or a note',
+ menuReport:'Send feedback',menuReportSub:'Mistake, site problem or idea',
  resetBig:'Reset to big web',web:'Web',tree:'Tree',reach:'Reach',teachers:'Teachers',family:'Family',
  succession:'Succession',mesorah:'Mesorah',era:'Era',allEras:'All eras',
 searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi or school…',
@@ -667,7 +697,7 @@ searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi or school…
  noConnection:'No connection found between {a} and {b}. They may be in separate islands of the web — a missing link suggestion could join them.',
  shownOnMap:'{steps} from {a} to {b} — shown as a lineage on the map:',
  bigWeb:'The big web',bigWebNote:'{n} people, from Adam HaRishon to today. Search for a name to see that person and how they connect to others. Everything is described from the point of view of the person you open.',
- bigWebAlso:'Use the search box in the middle to jump to someone, or open the ☰ menu (top left) for Connection, Add link, Add person, Add a note and Report mistake.',
+ bigWebAlso:'Use the search box in the middle to jump to someone, or open the ☰ menu (top left) for Connection, Add and Send feedback.',
  pickName:'Pick a name',author:'Author',year:'Year',commentaryOn:'Commentary on',commentariesOn:'Commentaries on this book',
  notes:'Notes',loadingNotes:'Loading notes…',hebrewTitle:'Hebrew title',hebrewName:'Hebrew name',
  alsoKnownAs:'Also known as:',otherNames:'Other names',connections:'Connections',yearsAlive:'Years alive',
@@ -680,8 +710,8 @@ searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi or school…
  relSpouseOf:'spouse of',relSiblingOf:'sibling of',relCousinOf:'cousin of',relAncestorOf:'ancestor of',relDescendantOf:'descendant of',relPassedMesorah:'passed mesorah to',relReceivedMesorah:'received mesorah from',relAuthorOf:'author of',relWrittenBy:'written by',
  relCommentaryOn:'commentary on',relHasCommentary:'has commentary',
  relPredecessor:'predecessor in office to',relSuccessor:'successor in office to',
- sentThanks:"Sent — thank you, we'll check it",sendFailed:'Could not send — please try again',sending:'Sending…',close:'Close',send:'Send',sendReport:'Send report',
- addLinkTitle:'Add link',addPersonTitle:'Add person',connectionTitle:'Connection',reportTitle:'Report mistake',addNoteTitle:'Add a note',
+ sentTitle:'Thank you — received',sentBody:'Submissions are checked by hand, so it will take a few hours before anything appears or changes on the site.',ok:'OK',sendFailed:'Could not send — please try again',sending:'Sending…',close:'Close',send:'Send',sendReport:'Send report',
+ addLinkTitle:'Add link',addPersonTitle:'Add person',connectionTitle:'Connection',reportTitle:'Send feedback',addNoteTitle:'Add a note',
  addLinkSub:'Suggested links are checked before entering the database, so nobody can vandalize it.',
  personA:'Person A',personB:'Person B',relationshipAB:'Relationship — A is the … of B',swapAB:'Swap A and B',
  noteSource:'Note / source (how do you know?)',yourName:'Your name (optional)',
@@ -708,7 +738,9 @@ searchElsePh:'Search someone else…',searchRabbiPh:'Search a rabbi or school…
  pathSub:'Trace the chain between two people.',
  fromStudent:'First person',upToTeacher:'Second person',findConnection:'Find connection',
  pickBothFirst:'Pick both people first.',
- reportSub:'Found a mistake — a wrong teacher, date, name or link? Report it here. Reports go for review and are checked against sources before anything changes.',
+ reportSub:'A mistake, a problem with the site, or an idea — tell us here. Everything is checked before anything changes.',
+ fbAbout:'What is this about? *',fbMistake:'Mistake in the information',fbMistakeSub:'Wrong date, wrong teacher, wrong name…',fbWebsite:'Website problem',fbWebsiteSub:'Layout, format, something broken or hard to read',fbIdea:'Idea or suggestion',fbIdeaSub:"A feature or improvement you'd like to see",fbOther:'Other',fbOtherSub:'Anything else',fbRabbiOpt:"Rabbi (optional — leave blank if it's about the site)",fbText:"What's wrong / your feedback *",fbTextPh:"e.g. On my phone the tree names overlap and I can't read them",fbSourceName:'Source / your name (optional)',fbPickFirst:'Pick what this is about first',fbTellFirst:'Write your feedback first',
+ addTitle:'Add',addWhat:'What would you like to add? *',addOptLink:'A link',addOptLinkSub:'A teacher, student or family connection',addOptPerson:'A person',addOptPersonSub:'A rabbi who is missing',addOptNote:'A note',addOptNoteSub:'Information about a rabbi',addPickFirst:'Pick what you would like to add first',
  whichRabbi:'Which rabbi / page?',whatsWrong:"What's wrong? *",correctInfo:'Correct information / source',
  wrongPh:'e.g. It says X was his teacher, but he actually learned by Y',
  correctPh:'What should it say, and how do you know? (book, website, family knowledge…)',
@@ -734,10 +766,8 @@ he:{siteName:'המסורה שלנו',randomRabbi:'רב אקראי',installApp:'�
  installComputer:'מחשב:',installComputerSub:'בכרום/אדג׳, השתמשו בסמל ההתקנה בשורת הכתובת',
  installAndroidBtn:'התקנה באנדרואיד / מחשב',
  menuSearch:'חיפוש',menuSearchSub:'מצאו רב או מוסד לפי שם',menuConnection:'קשר',menuConnectionSub:'איך הם קשורים?',
- menuAddLink:'הוספת קשר',menuAddLinkSub:'הציעו קשר של רב, משפחה או ירושת תפקיד',
- menuAddPerson:'הוספת אדם',menuAddPersonSub:'הציעו רב שחסר ברשת',
- menuAddNote:'הוספת הערה',menuAddNoteSub:'הוסיפו מידע על רב',
- menuReport:'דיווח על טעות',menuReportSub:'משהו לא נכון? ספרו לנו',
+ menuAdd:'הוספה',menuAddSub:'קשר, אדם או הערה',
+ menuReport:'שליחת משוב',menuReportSub:'טעות, בעיה באתר או רעיון',
  resetBig:'חזרה לרשת הגדולה',web:'רשת',tree:'עץ',reach:'מרחק',teachers:'רבותיו ותלמידיו',family:'משפחה',
  succession:'ירושת תפקיד',mesorah:'מסורה',era:'תקופה',allEras:'כל התקופות',
 searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב או מוסד…',
@@ -761,7 +791,7 @@ searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב או �
  noConnection:'לא נמצא קשר בין {a} ל{b}. ייתכן שהם באיים נפרדים של הרשת — הצעת קשר חסר יכולה לחבר אותם.',
  shownOnMap:'{steps} מ{a} אל {b} — מוצג כשושלת על המפה:',
  bigWeb:'הרשת הגדולה',bigWebNote:'{n} אנשים, מאדם הראשון ועד היום. חפשו שם כדי לראות את האדם ואת קשריו. הכול מתואר מנקודת המבט של האדם שפתחתם.',
- bigWebAlso:'השתמשו בתיבת החיפוש באמצע כדי לקפוץ למישהו, או פתחו את תפריט ☰ (למעלה משמאל) לקשר, הוספת קשר, הוספת אדם, הוספת הערה ודיווח על טעות.',
+ bigWebAlso:'השתמשו בתיבת החיפוש באמצע כדי לקפוץ למישהו, או פתחו את תפריט ☰ (למעלה משמאל) לקשר, הוספה ושליחת משוב.',
  pickName:'בחרו שם',author:'מחבר',year:'שנה',commentaryOn:'פירוש על',commentariesOn:'פירושים על ספר זה',
  notes:'הערות',loadingNotes:'טוען הערות…',hebrewTitle:'שם הספר בעברית',hebrewName:'שם בעברית',
  alsoKnownAs:'ידוע גם כ:',otherNames:'שמות נוספים',connections:'קשרים',yearsAlive:'שנות חיים',
@@ -774,8 +804,8 @@ searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב או �
  relSpouseOf:'בן זוג של',relSiblingOf:'אח של',relCousinOf:'בן דוד של',relAncestorOf:'אב קדמון של',relDescendantOf:'צאצא של',relPassedMesorah:'העביר את המסורה ל',relReceivedMesorah:'קיבל את המסורה מ',relAuthorOf:'מחבר של',relWrittenBy:'נכתב על ידי',
  relCommentaryOn:'פירוש על',relHasCommentary:'יש עליו פירוש',
  relPredecessor:'קדם בתפקיד ל',relSuccessor:'ירש בתפקיד את',
- sentThanks:'נשלח — תודה, נבדוק את זה',sendFailed:'השליחה נכשלה — נסו שוב',sending:'שולח…',close:'סגירה',send:'שליחה',sendReport:'שליחת הדיווח',
- addLinkTitle:'הוספת קשר',addPersonTitle:'הוספת אדם',connectionTitle:'קשר',reportTitle:'דיווח על טעות',addNoteTitle:'הוספת הערה',
+ sentTitle:'תודה — התקבל',sentBody:'ההגשות נבדקות ידנית, ולכן יעברו כמה שעות לפני שמשהו יופיע או ישתנה באתר.',ok:'אישור',sendFailed:'השליחה נכשלה — נסו שוב',sending:'שולח…',close:'סגירה',send:'שליחה',sendReport:'שליחת הדיווח',
+ addLinkTitle:'הוספת קשר',addPersonTitle:'הוספת אדם',connectionTitle:'קשר',reportTitle:'שליחת משוב',addNoteTitle:'הוספת הערה',
  addLinkSub:'קשרים מוצעים נבדקים לפני כניסתם למאגר, כדי שאף אחד לא יוכל להשחית אותו.',
  personA:'אדם א׳',personB:'אדם ב׳',relationshipAB:'הקשר — א׳ הוא ה… של ב׳',swapAB:'החליפו א׳ וב׳',
  noteSource:'הערה / מקור (איך אתם יודעים?)',yourName:'השם שלכם (לא חובה)',
@@ -802,7 +832,9 @@ searchElsePh:'חפשו מישהו אחר…',searchRabbiPh:'חפשו רב או �
  pathSub:'עקבו אחרי השרשרת בין שני אנשים.',
  fromStudent:'אדם ראשון',upToTeacher:'אדם שני',findConnection:'מציאת קשר',
  pickBothFirst:'בחרו קודם את שני האנשים.',
- reportSub:'מצאתם טעות — רב, תאריך, שם או קשר שגויים? דווחו כאן. דיווחים עוברים בדיקה מול מקורות לפני שמשהו משתנה.',
+ reportSub:'טעות, בעיה באתר או רעיון — ספרו לנו כאן. הכול נבדק לפני שמשהו משתנה.',
+ fbAbout:'במה מדובר? *',fbMistake:'טעות במידע',fbMistakeSub:'תאריך שגוי, רב שגוי, שם שגוי…',fbWebsite:'בעיה באתר',fbWebsiteSub:'פריסה, עיצוב, משהו שבור או קשה לקריאה',fbIdea:'רעיון או הצעה',fbIdeaSub:'תכונה או שיפור שהייתם רוצים לראות',fbOther:'אחר',fbOtherSub:'כל דבר אחר',fbRabbiOpt:'רב (לא חובה — השאירו ריק אם זה על האתר)',fbText:'מה שגוי / המשוב שלכם *',fbTextPh:'למשל: בטלפון שלי שמות העץ חופפים ואי אפשר לקרוא אותם',fbSourceName:'מקור / השם שלכם (לא חובה)',fbPickFirst:'בחרו קודם במה מדובר',fbTellFirst:'כתבו קודם את המשוב',
+ addTitle:'הוספה',addWhat:'מה תרצו להוסיף? *',addOptLink:'קשר',addOptLinkSub:'קשר של רב, תלמיד או משפחה',addOptPerson:'אדם',addOptPersonSub:'רב שחסר',addOptNote:'הערה',addOptNoteSub:'מידע על רב',addPickFirst:'בחרו קודם מה תרצו להוסיף',
  whichRabbi:'איזה רב / עמוד?',whatsWrong:'מה שגוי? *',correctInfo:'המידע הנכון / מקור',
  wrongPh:'למשל: כתוב ש־X היה רבו, אבל למעשה למד אצל Y',
  correctPh:'מה צריך להיות כתוב, ואיך אתם יודעים? (ספר, אתר, ידע משפחתי…)',
@@ -1265,7 +1297,7 @@ function startWelcome(){
   // one line of light: depth-first walk spot to spot along the connections,
   // jumping between separate clusters, until the whole web is lit.
   // Each cycle starts from a RANDOM place in the web.
-  const FILL=3600000,HOLD=30000,FADE=12000,CYCLE=FILL+HOLD+FADE;
+  const FILL=4500000,HOLD=30000,FADE=12000,CYCLE=FILL+HOLD+FADE;
   let walk=[],nodeLitAt=null,edgeLitAt=null,edgeLitFrom=null,scale=1,startNode=0;
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   function buildWalk(){
@@ -2106,7 +2138,7 @@ function bindConnectBuilder(fromId,prefix){
     else st.msg=out.innerHTML;
   };
 }
-const TOOLTITLES={add:'addLinkTitle',rabbi:'addPersonTitle',path:'connectionTitle',report:'reportTitle',note:'addNoteTitle'};
+const TOOLTITLES={add:'addTitle',rabbi:'addTitle',path:'connectionTitle',report:'reportTitle',note:'addTitle',addmenu:'addTitle'};
 function syncSplit(){
   const tool=!$('#overlay').hidden;
   document.body.classList.toggle('tool-open',tool);
@@ -2123,6 +2155,10 @@ function openTool(tool){
   $('#pane-path').hidden=tool!=='path';
   $('#pane-report').hidden=tool!=='report';
   $('#pane-note').hidden=tool!=='note';
+  const isAdd=['add','rabbi','note','addmenu'].includes(tool);
+  $('#addpicker').hidden=!isAdd;
+  $('#addpickbtns').hidden=tool!=='addmenu';
+  if(isAdd)document.querySelectorAll('input[name="add-sub"]').forEach(r=>r.checked=(r.value===tool));
   $('#mtitle').textContent=t(TOOLTITLES[tool]||tool);
   if(tool==='add'){if(state.sel&&P.has(state.sel)&&!pick.a){pick.a=state.sel;showPickers.a()}refreshForm()}
   if(tool==='rabbi')refreshRabbi();
@@ -2140,16 +2176,19 @@ function focusSearch(){closeMenu();closeTool();
 /* menu Search takes you back to the starting page */
 function goStartingPage(){closeMenu();closeTool();resetAll();
   setTimeout(()=>{const q=$('#q');if(q)q.focus()},60)}
+function feedbackSubsection(){const r=document.querySelector('input[name="fb-sub"]:checked');return r?r.value:''}
 function reportText(){
-  const who=pick.f?pname(pick.f)+' (ID: '+pick.f+')':'(no rabbi picked)';
-  const wrong=$('#rep-wrong').value.trim(),correct=$('#rep-correct').value.trim(),by=$('#rep-by').value.trim();
-  return 'Mistake report for Our Mesorah\nRabbi/page: '+who+'\nWhat is wrong: '+wrong+(correct?'\nCorrect information/source: '+correct:'')+(by?'\nReported by: '+by:'');
+  const who=pick.f?pname(pick.f)+' (ID: '+pick.f+')':'(no rabbi picked — about the site)';
+  const wrong=$('#rep-wrong').value.trim(),by=$('#rep-by').value.trim();
+  return 'Feedback for Our Mesorah\nSubsection: '+feedbackSubsection()+'\nRabbi/page: '+who+'\nFeedback: '+wrong+(by?'\nSource / sent by: '+by:'');
 }
 function addNoteText(){
   const who=pick.g?pname(pick.g)+' (ID: '+pick.g+')':'(no rabbi picked)';
   const note=$('#note-text').value.trim(),source=$('#note-source').value.trim(),by=$('#note-by').value.trim();
   return 'Note suggestion for Our Mesorah\nRabbi: '+who+'\nNote: '+note+(source?'\nSource: '+source:'')+(by?'\nSuggested by: '+by:'');
 }
+function showSentNotice(){const n=$('#sentnotice');n.hidden=false;const b=$('#sentok');if(b)b.focus()}
+function hideSentNotice(){$('#sentnotice').hidden=true}
 /* Suggestions go straight to our inbox (worker /api/suggest -> KV);
    Muse confirms and enters them. Visitors need no account. */
 async function submitSuggestion(btn,type,title,text,fields,hpId){
@@ -2158,12 +2197,14 @@ async function submitSuggestion(btn,type,title,text,fields,hpId){
     const r=await fetch('/api/suggest',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({type,title,text,fields,lang:state.lang,website:document.getElementById(hpId).value})});
     if(!r.ok)throw new Error(r.status);
-    toast(t('sentThanks')); closeTool();
+    closeTool(); showSentNotice();
   }catch(e){toast(t('sendFailed'))}
   btn.disabled=false; btn.textContent=label;
 }
 function bindTools(){
   $('#menubtn').onclick=()=>{$('#menu').hidden?openMenu():closeMenu()};
+  $('#sentok').onclick=hideSentNotice;
+  $('#sentnotice').onclick=e=>{if(e.target.id==='sentnotice')hideSentNotice()};
   $('#menuclose').onclick=closeMenu;$('#scrim').onclick=closeMenu;
   document.addEventListener('click',e=>{
     const m=$('#menu');if(!m||m.hidden)return;
@@ -2172,20 +2213,23 @@ function bindTools(){
   },true);
   $('#menusearch').onclick=goStartingPage;
   $('#report').onclick=()=>openTool('report');
-  $('#addnote').onclick=()=>openTool('note');
+  $('#addmenu').onclick=()=>openTool('addmenu');
+  document.querySelectorAll('input[name="add-sub"]').forEach(r=>r.onchange=()=>{if(r.checked)openTool(r.value)});
+  $('#send-addpick').onclick=()=>toast(t('addPickFirst'));
+  $('#close0').onclick=closeTool;
   $('#close5').onclick=closeTool;
   $('#send-note').onclick=e=>{if(!pick.g){toast(t('pickRabbiFirst'));return}if(!$('#note-text').value.trim()){toast(t('tellNoteFirst'));return}
     submitSuggestion(e.currentTarget,'add-note','Note suggestion: '+pname(pick.g),addNoteText(),
       {rabbiId:pick.g,rabbiName:pname(pick.g),note:$('#note-text').value.trim(),source:$('#note-source').value.trim(),by:$('#note-by').value.trim()},'hp-note')};
   $('#close4').onclick=closeTool;
-  $('#send-report').onclick=e=>{if(!$('#rep-wrong').value.trim()){toast(t('tellWrongFirst'));return}
-    const title='Mistake report'+(pick.f?': '+pname(pick.f):'');
-    submitSuggestion(e.currentTarget,'report',title,reportText(),
-      {rabbiId:pick.f||'',rabbiName:pick.f?pname(pick.f):'',wrong:$('#rep-wrong').value.trim(),
-       correct:$('#rep-correct').value.trim(),by:$('#rep-by').value.trim()},'hp-report')};
+  $('#send-report').onclick=e=>{const sub=feedbackSubsection();
+    if(!sub){toast(t('fbPickFirst'));return}
+    if(!$('#rep-wrong').value.trim()){toast(t('fbTellFirst'));return}
+    const title='Feedback ('+sub+')'+(pick.f?': '+pname(pick.f):'');
+    submitSuggestion(e.currentTarget,'feedback',title,reportText(),
+      {subsection:sub,rabbiId:pick.f||'',rabbiName:pick.f?pname(pick.f):'',feedback:$('#rep-wrong').value.trim(),
+       sourceName:$('#rep-by').value.trim(),by:$('#rep-by').value.trim()},'hp-report')};
   ['a','b','c','d','e','f','g'].forEach(k=>showPickers[k]=setupPicker(k));
-  $('#addlink').onclick=()=>openTool('add');
-  $('#addrabbi').onclick=()=>openTool('rabbi');
   $('#connect').onclick=()=>openTool('path');
   $('#close1').onclick=closeTool;$('#close2').onclick=closeTool;$('#close3').onclick=closeTool;$('#closex').onclick=closeTool;
   ['r-name','r-heb','r-other','r-born','r-died','r-places','r-notes','r-books','r-source','r-by'].forEach(id=>$('#'+id).addEventListener('input',refreshRabbi));
@@ -2210,7 +2254,7 @@ function bindTools(){
   document.addEventListener('keydown',e=>{
     const tag=(e.target.tagName||'').toLowerCase(),typing=tag==='input'||tag==='textarea'||tag==='select';
     if(e.key==='/'&&!typing){e.preventDefault();focusSearch()}
-    if(e.key==='Escape'){$('#res').hidden=true;const pr=$('#pres');if(pr)pr.hidden=true;closeTool();closeMenu();if(typing)e.target.blur()}});
+    if(e.key==='Escape'){hideSentNotice();$('#res').hidden=true;const pr=$('#pres');if(pr)pr.hidden=true;closeTool();closeMenu();if(typing)e.target.blur()}});
 }
 window.__mesorah={get state(){return state},get scene(){return scene},get view(){return view},
   get lineage(){return lineage},get conn(){return connState}};

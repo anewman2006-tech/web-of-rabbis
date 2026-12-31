@@ -1,9 +1,10 @@
 /* Our Mesorah worker: static site + suggestion inbox.
-   Visitors POST /api/suggest (Add link / Add person / Add a note / Report mistake);
+   Visitors POST /api/suggest (Add link / Add person / Add a note / Send feedback);
    submissions land in KV for Muse to confirm and enter — visitors never
    need an account or GitHub. Muse reads them via the authenticated
    /api/inbox endpoints (INBOX_TOKEN secret binding). */
-const TYPES = new Set(['link', 'person', 'report', 'add-note']);
+const TYPES = new Set(['link', 'person', 'report', 'add-note', 'feedback']); // 'report' kept for cached old clients
+const FEEDBACK_SUBSECTIONS = new Set(['mistake', 'website', 'idea', 'other']);
 const MAX_BODY = 16384, MAX_TEXT = 8000, RATE_LIMIT = 20; // per IP per hour
 
 function json(obj, status = 200) {
@@ -28,7 +29,8 @@ async function sha256hex(s) {
 
 async function handleSuggest(request, env) {
   const origin = request.headers.get('Origin');
-  if (origin && new URL(origin).host !== new URL(request.url).host)
+  const okHosts = new Set([new URL(request.url).host, 'ourmesorah.pages.dev']);
+  if (origin && !okHosts.has(new URL(origin).host))
     return json({ ok: false, error: 'bad origin' }, 403);
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json({ ok: false, error: 'too large' }, 413);
@@ -42,11 +44,16 @@ async function handleSuggest(request, env) {
     return json({ ok: false, error: 'invalid submission' }, 400);
   const fields = (body.fields && typeof body.fields === 'object' && !Array.isArray(body.fields))
     ? body.fields : {};
+  if (type === 'feedback' && !FEEDBACK_SUBSECTIONS.has(fields.subsection))
+    return json({ ok: false, error: 'invalid subsection' }, 400);
   if (JSON.stringify(fields).length > MAX_TEXT)
     return json({ ok: false, error: 'fields too large' }, 413);
 
   // Simple per-IP rate limit (hashed IP, 1-hour window).
-  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  // X-Visitor-IP is set by the Pages proxy (ourmesorah.pages.dev front door);
+  // direct visitors to this worker fall back to CF-Connecting-IP.
+  const ip = request.headers.get('X-Visitor-IP')
+    || request.headers.get('CF-Connecting-IP') || 'unknown';
   const rateKey = 'rate:' + (await sha256hex(ip)).slice(0, 32);
   const count = parseInt(await env.SUGGESTIONS.get(rateKey) || '0', 10);
   if (count >= RATE_LIMIT) return json({ ok: false, error: 'rate limited' }, 429);
@@ -55,6 +62,7 @@ async function handleSuggest(request, env) {
   const id = Date.now().toString(36) + '-' + crypto.randomUUID();
   const sub = {
     id, type, title, text, fields,
+    ...(type === 'feedback' ? { subsection: fields.subsection } : {}),
     lang: body.lang === 'he' ? 'he' : 'en',
     ts: new Date().toISOString(), processed: false
   };

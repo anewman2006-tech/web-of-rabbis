@@ -138,13 +138,17 @@ splash, and offline use after the first visit.
    `~/workspace/web-of-rabbis/research/hebrew-notes/notes-he.json` AND copy
    it to this folder's `notes-he.json` in the same change/deploy.
 3. `python3 scripts/stamp_version.py` (bumps version.json + service-worker version)
-4. Push to GitHub and deploy ONLY the `our-mesorah` Cloudflare worker
-   (https://our-mesorah.anewman2006.workers.dev) with the usual helper.
-   The old `web-of-rabbis` link was retired 2026-12-17: that worker is now
-   only a redirect to Our Mesorah (preserving path/query; browsers carry the
-   `#hash` across), deployed by `scripts/redirect_old_worker.py` — do not
-   deploy the site to it again. When `ourmesorah.eu.org` is approved, add
-   it alongside `our-mesorah`.
+4. Deploy to BOTH Cloudflare targets (front door + API backend/fallback):
+   - Pages project `ourmesorah` — https://ourmesorah.pages.dev (the public
+     address since 2026-12-31):
+     `python3 ~/workspace/custom-connectors/custom.cloudflare/bin/pages_deploy.py ~/workspace/web-of-rabbis/website`
+     Its generated `_worker.js` proxies `/api/*` to the `app` worker.
+   - Worker `app` — https://app.ourmesorah.workers.dev (suggestion-inbox
+     backend + fallback):
+     `python3 ~/workspace/custom-connectors/custom.cloudflare/bin/cloudflare_deploy.py app ~/workspace/web-of-rabbis/website`
+   The old `web-of-rabbis` and `our-mesorah` workers are legacy/redirect
+   only — do not deploy the site to them. When `ourmesorah.eu.org` is
+   approved, add it alongside.
 
 Installed apps check `version.json` on open/refocus/hourly and show a gentle
 "A new version is available — Refresh" toast; the service worker also
@@ -156,7 +160,7 @@ Later, if app-store presence is wanted, wrap this same site with Capacitor
 
 ## Visitor suggestions (inbox, no GitHub for visitors)
 
-Add link / Add person / Report mistake each have one Send button. Sending
+The menu has one Add option (combined 2026-12-31) with subsections — a link / a person / a note — reusing the existing forms and submission types (`link` / `person` / `add-note`); Send feedback is separate. Each form has one Send button. Send feedback (renamed from Report mistake 2026-12-31) has subsections — mistake / website / idea / other — stored as type `feedback` + `subsection`; the rabbi field is optional so site/format problems can be reported without a person. The worker still accepts the old `report` type from cached clients. Sending
 POSTs to the worker's `/api/suggest`, which stores the submission in the
 Cloudflare KV namespace `our-mesorah-suggestions` (binding `SUGGESTIONS` in
 `worker.js`). Visitors need no account and never leave the site; they just
